@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-The dev server listens on port 3847.
+The dev server listens on port 3847. Furifont’s webfonts live in `public/fonts`. If those files are not in the checkout, `npm run dev` downloads Furifont 0.7.0 before the server starts.
 
 `npm run chapter` rebuilds `src/data/chapter.json` from `data/taisho-marked.txt`, `data/meiji-john1.wiki`, and `data/gloss-table.mjs`. The 1917 verses are checked against `data/taisho-plain.json` before the file is written.
 
