@@ -1,7 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  DEFAULT_SCRIPTURE_STEP,
+  FontSettings,
+  SCRIPTURE_SIZES,
+  type ScriptureFace,
+} from "@/components/font-size";
 import {
   Popover,
   PopoverContent,
@@ -25,33 +31,91 @@ const sourceLabel = {
   note: "文語の注",
 } as const;
 
+const FONT_STEP_KEY = "bungo-yomi-font-step";
+const FONT_FACE_KEY = "bungo-yomi-font-face";
+
+function nearestVerse(): string | undefined {
+  if (window.scrollY <= 120) return;
+  const marks = [...document.querySelectorAll<HTMLElement>(".verse-mark")];
+  if (!marks.length) return;
+  return marks.reduce((best, mark) => {
+    const goal = 96;
+    const dist = Math.abs(mark.getBoundingClientRect().top - goal);
+    const bestDist = Math.abs(best.getBoundingClientRect().top - goal);
+    return dist < bestDist ? mark : best;
+  }).dataset.verse;
+}
+
+function restoreVerse(verse: string | undefined) {
+  if (!verse) return;
+  document
+    .querySelector(`.verse-mark[data-verse="${verse}"]`)
+    ?.scrollIntoView({ block: "start" });
+}
+
 export function Reader({ chapter }: { chapter: Chapter }) {
   const [editionId, setEditionId] = useState<Edition["id"]>("taisho");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [fontStep, setFontStep] = useState(DEFAULT_SCRIPTURE_STEP);
+  const [fontFace, setFontFace] = useState<ScriptureFace>("serif");
+  const pendingVerse = useRef<string | undefined>(undefined);
   const edition =
     chapter.editions.find((item) => item.id === editionId) ??
     chapter.editions[0];
 
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem(FONT_STEP_KEY));
+      if (
+        Number.isInteger(saved) &&
+        saved >= 0 &&
+        saved < SCRIPTURE_SIZES.length
+      ) {
+        setFontStep(saved);
+      }
+      const face = localStorage.getItem(FONT_FACE_KEY);
+      if (face === "serif" || face === "sans") setFontFace(face);
+    } catch {
+      // Private browsing can block storage. The default size still works.
+    }
+  }, []);
+
+  useEffect(() => {
+    const verse = pendingVerse.current;
+    if (!verse) return;
+    pendingVerse.current = undefined;
+    restoreVerse(verse);
+  }, [fontStep, fontFace, editionId]);
+
   function chooseEdition(next: Edition["id"]) {
     if (next === edition.id) return;
-    const marks = [...document.querySelectorAll<HTMLElement>(".verse-mark")];
-    let verse: string | undefined;
-    if (window.scrollY > 120 && marks.length) {
-      verse = marks.reduce((best, mark) => {
-        const goal = 96;
-        const dist = Math.abs(mark.getBoundingClientRect().top - goal);
-        const bestDist = Math.abs(best.getBoundingClientRect().top - goal);
-        return dist < bestDist ? mark : best;
-      }).dataset.verse;
-    }
+    pendingVerse.current = nearestVerse();
     setOpenId(null);
     setEditionId(next);
-    if (!verse) return;
-    requestAnimationFrame(() => {
-      document
-        .querySelector(`.verse-mark[data-verse="${verse}"]`)
-        ?.scrollIntoView({ block: "start" });
-    });
+  }
+
+  function changeFontStep(next: number) {
+    if (next === fontStep || next < 0 || next >= SCRIPTURE_SIZES.length) return;
+    pendingVerse.current = nearestVerse();
+    setOpenId(null);
+    setFontStep(next);
+    try {
+      localStorage.setItem(FONT_STEP_KEY, String(next));
+    } catch {
+      // The size still changes for this visit.
+    }
+  }
+
+  function changeFontFace(next: ScriptureFace) {
+    if (next === fontFace) return;
+    pendingVerse.current = nearestVerse();
+    setOpenId(null);
+    setFontFace(next);
+    try {
+      localStorage.setItem(FONT_FACE_KEY, next);
+    } catch {
+      // The face still changes for this visit.
+    }
   }
 
   return (
@@ -79,6 +143,12 @@ export function Reader({ chapter }: { chapter: Chapter }) {
                 </Button>
               ))}
             </div>
+            <FontSettings
+              step={fontStep}
+              onStep={changeFontStep}
+              face={fontFace}
+              onFace={changeFontFace}
+            />
             <ThemeToggle />
           </div>
         </div>
@@ -98,7 +168,14 @@ export function Reader({ chapter }: { chapter: Chapter }) {
           {edition.note}
         </p>
 
-        <article className="scripture mt-10 text-[1.1875rem]">
+        <article
+          className={
+            fontFace === "sans"
+              ? "scripture scripture-sans mt-10"
+              : "scripture mt-10"
+          }
+          style={{ fontSize: SCRIPTURE_SIZES[fontStep] }}
+        >
           {edition.paragraphs.map((paragraph, index) => (
             <p key={`${edition.id}-${index}`}>
               {paragraph.map((verse) => (
@@ -132,7 +209,15 @@ export function Reader({ chapter }: { chapter: Chapter }) {
 
         <footer className="mt-16 space-y-3 border-t border-border pt-6 text-sm leading-relaxed text-muted-foreground">
           <p>
-            明治元訳の新約は1880年、旧約がそろったのは1887年です。大正改訳は1917年です。どちらも公表から著作権の保護期間が過ぎた本文です。明治元訳の底本は、明治37年刊『新約全書』の公開テキストです。振り仮名は現代かなづかいで、本文の字は変えていません。
+            明治元訳の新約は1880年、旧約がそろったのは1887年です。大正改訳は1917年です。どちらも公表から著作権の保護期間が過ぎた本文です。明治元訳の底本は、明治37年刊『新約全書』の公開テキストです。振り仮名は現代かなづかいで、本文の字は変えていません。書体は{" "}
+            <a
+              className="underline decoration-border underline-offset-4 hover:text-foreground"
+              href="https://furifont.antfu.me/"
+            >
+              Furifont
+            </a>{" "}
+            の明朝とゴシックです（SIL Open Font License、Source Han
+            をもとにしたフォント）。フォント自身の振り仮名は止めて、このページの読みを使います。
           </p>
           <p>
             英語の語義は{" "}

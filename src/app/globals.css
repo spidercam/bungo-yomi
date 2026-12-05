@@ -129,8 +129,33 @@
   }
 }
 
+@font-face {
+  font-family: "Furifont Serif";
+  src: url("/fonts/FurifontSerifVF.woff2") format("woff2");
+  font-weight: 250 900;
+  font-display: swap;
+  ascent-override: 88%;
+  descent-override: 12%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Furifont Sans";
+  src: url("/fonts/FurifontSansVF.woff2") format("woff2");
+  font-weight: 250 900;
+  font-display: swap;
+  ascent-override: 88%;
+  descent-override: 12%;
+  line-gap-override: 0%;
+}
+
 .scripture {
-  font-family: var(--font-serif), "Noto Serif JP", "Hiragino Mincho ProN", serif;
+  font-family: "Furifont Serif", var(--font-serif), "Noto Serif JP", "Hiragino Mincho ProN", serif;
+  font-feature-settings: "ss01";
+}
+
+.scripture-sans {
+  font-family: "Furifont Sans", var(--font-sans), "Noto Sans JP", "Hiragino Sans", sans-serif;
 }
 
 .scripture ruby {
@@ -153,7 +178,7 @@
 }
 
 .verse-mark {
-  scroll-margin-top: 5.75rem;
+  scroll-margin-top: 8rem;
   margin-right: 0.28em;
   font-family: var(--font-sans), "Noto Sans JP", sans-serif;
   font-size: 0.62em;
