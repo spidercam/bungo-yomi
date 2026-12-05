@@ -31,7 +31,7 @@ const sourceLabel = {
   note: "文語の注",
 } as const;
 
-const FONT_STEP_KEY = "bungo-yomi-font-step";
+const FONT_STEP_KEY = "bungo-yomi-font-step-v2";
 const FONT_FACE_KEY = "bungo-yomi-font-face";
 
 function nearestVerse(): string | undefined {

@@ -10,15 +10,13 @@ import {
 import { cn } from "cn";
 
 export const SCRIPTURE_SIZES = [
-  "1rem",
-  "1.1875rem",
   "1.4375rem",
   "1.75rem",
   "2.125rem",
   "2.5rem",
 ] as const;
 
-export const DEFAULT_SCRIPTURE_STEP = 1;
+export const DEFAULT_SCRIPTURE_STEP = 0;
 
 export type ScriptureFace = "serif" | "sans";
 
@@ -40,19 +38,19 @@ export function FontSettings({
     <Popover>
       <PopoverTrigger
         className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
-        aria-label="文字の設定"
+        aria-label="Font settings"
       >
         <ALargeSmall />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 gap-4 p-4">
         <div>
-          <p className="text-xs text-muted-foreground">大きさ</p>
+          <p className="text-xs text-muted-foreground">Size</p>
           <div className="mt-2 flex items-center gap-2">
             <Button
               variant="outline"
               size="sm"
               className="px-2"
-              aria-label="文字を小さくする"
+              aria-label="Decrease text size"
               disabled={atMin}
               onClick={() => onStep(step - 1)}
             >
@@ -75,7 +73,7 @@ export function FontSettings({
               variant="outline"
               size="sm"
               className="px-2"
-              aria-label="文字を大きくする"
+              aria-label="Increase text size"
               disabled={atMax}
               onClick={() => onStep(step + 1)}
             >
@@ -86,29 +84,34 @@ export function FontSettings({
           </div>
         </div>
         <div>
-          <p className="text-xs text-muted-foreground">書体</p>
+          <p className="text-xs text-muted-foreground">Typeface</p>
           <div className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-muted p-0.5">
             <Button
               size="sm"
+              className="h-auto py-2.5"
               variant={face === "serif" ? "default" : "ghost"}
               aria-pressed={face === "serif"}
               onClick={() => onFace("serif")}
             >
-              <span style={{ fontFamily: '"Furifont Serif", serif' }}>明朝</span>
+              <span style={{ fontFamily: '"Furifont Serif", serif' }}>
+                Serif
+              </span>
             </Button>
             <Button
               size="sm"
+              className="h-auto py-2.5"
               variant={face === "sans" ? "default" : "ghost"}
               aria-pressed={face === "sans"}
               onClick={() => onFace("sans")}
             >
               <span style={{ fontFamily: '"Furifont Sans", sans-serif' }}>
-                ゴシック
+                Sans
               </span>
             </Button>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Furifont の明朝とゴシックです。読みはページの振り仮名のままです。
+            Furifont Serif and Sans. The readings stay as the furigana on this
+            page.
           </p>
         </div>
       </PopoverContent>
