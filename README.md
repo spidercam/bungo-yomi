@@ -1,0 +1,27 @@
+# 文語読み
+
+A single-column reader for learning classical Japanese from the public-domain 文語訳 Bible. It starts with John 1.
+
+Two texts sit behind the switch at the top:
+
+- **大正改訳 (1917)** is the New Testament usually called 文語訳.
+- **明治元訳 (1880)** is the earlier New Testament. The Old Testament of that translation was finished in 1887, which is why the whole Bible is often dated 1887.
+
+Kanji carry furigana in modern kana. The characters of the text itself are unchanged. Press a kanji or a name and an English gloss opens. Word senses are shortened from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) and JMnedict. A link opens the same headword on Jisho. Light and dark follow the system theme until you switch them.
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+The dev server listens on port 3847.
+
+`npm run chapter` rebuilds `src/data/chapter.json` from `data/taisho-marked.txt`, `data/meiji-john1.wiki`, and `data/gloss-table.mjs`. The 1917 verses are checked against `data/taisho-plain.json` before the file is written.
+
+## Sources
+
+The 1917 wording is the Taishō revision. The 1880 wording follows the public transcription of the 1904 printing of the Meiji New Testament, including that edition’s ruby, with furigana respelled in modern kana.
+
+English glosses are shortened from JMdict and JMnedict, Electronic Dictionary Research and Development Group, and are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Notes marked 文語の注 are study notes for literary Japanese, not dictionary entries.
