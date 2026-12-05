@@ -1,0 +1,14 @@
+# Settings-only file for this single package. With no packages list, pnpm
+# includes only the root.
+
+# 24-hour delay before a newly published version can be installed. Setting
+# minimumReleaseAge explicitly turns minimumReleaseAgeStrict on, so resolution
+# fails instead of falling back to a too-new release. To take an emergency
+# patch early, add that package to minimumReleaseAgeExclude, then remove the
+# entry once the release is old enough.
+minimumReleaseAge: 1440
+
+# Already pinned by the imported npm lockfile. Published 2026-12-05; remove
+# this entry once that release is older than minimumReleaseAge.
+minimumReleaseAgeExclude:
+  - lucide-react@1.88.0
