@@ -22,7 +22,7 @@ The dev server listens on port 3847. If the Furifont files are not in the checko
 
 `pnpm chapter` rebuilds `src/data/chapter.json` from `data/taisho-marked.txt`, `data/meiji-john1.wiki`, and `data/gloss-table.mjs`. The 1917 verses are checked against `data/taisho-plain.json` before the file is written.
 
-`pnpm build` writes a static site to `out/`. Pushes to `main` run that build and deploy it to GitHub Pages at <https://spidercam.github.io/bungo-yomi/>.
+`pnpm build` writes a static site to `out/`. Pushes to `master` run that build and deploy it to GitHub Pages at <https://spidercam.github.io/bungo-yomi/>.
 
 ## Sources
 
