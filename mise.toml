@@ -11,3 +11,8 @@ lockfile = true
 
 [env]
 _.path = ["{{config_root}}/node_modules/.bin"]
+
+[tasks.dev]
+description = "Start the Next.js dev server"
+run = "pnpm dev"
+raw = true
