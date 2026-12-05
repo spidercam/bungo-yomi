@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# Downloaded by scripts/fetch-fonts.mjs before dev and build.
+/src/fonts/*.woff2
+
 # production
 /build
 

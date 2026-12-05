@@ -10,7 +10,6 @@
     "dev": "node scripts/fetch-fonts.mjs && next dev --hostname 0.0.0.0 --port 3847",
     "chapter": "node scripts/build-chapter.mjs",
     "build": "node scripts/fetch-fonts.mjs && node scripts/build-chapter.mjs && next build",
-    "start": "next start --hostname 0.0.0.0 --port 3847",
     "lint": "eslint"
   },
   "dependencies": {

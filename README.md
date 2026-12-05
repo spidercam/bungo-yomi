@@ -18,9 +18,11 @@ pnpm install
 pnpm dev
 ```
 
-The dev server listens on port 3847. Furifont’s webfonts live in `public/fonts`. If those files are not in the checkout, `pnpm dev` downloads Furifont 0.7.0 before the server starts.
+The dev server listens on port 3847. If the Furifont files are not in the checkout, `pnpm dev` downloads Furifont 0.7.0 into `src/fonts` before the server starts. The license notices stay in `public/fonts`.
 
 `pnpm chapter` rebuilds `src/data/chapter.json` from `data/taisho-marked.txt`, `data/meiji-john1.wiki`, and `data/gloss-table.mjs`. The 1917 verses are checked against `data/taisho-plain.json` before the file is written.
+
+`pnpm build` writes a static site to `out/`. Pushes to `main` run that build and deploy it to GitHub Pages at <https://spidercam.github.io/bungo-yomi/>.
 
 ## Sources
 

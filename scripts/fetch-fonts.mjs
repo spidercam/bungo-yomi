@@ -5,7 +5,7 @@ import { pipeline } from "node:stream/promises";
 
 const release = "https://github.com/antfu/furifont/releases/download/v0.7.0";
 const files = ["FurifontSansVF.woff2", "FurifontSerifVF.woff2"];
-const dir = new URL("../public/fonts/", import.meta.url);
+const dir = new URL("../src/fonts/", import.meta.url);
 
 await mkdir(dir, { recursive: true });
 
