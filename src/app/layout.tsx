@@ -5,7 +5,7 @@ import "./globals.css";
 
 const sans = Noto_Sans_JP({
   weight: ["400", "500"],
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-sans",
   display: "swap",
   preload: false,
@@ -20,7 +20,7 @@ const serif = Noto_Serif_JP({
 });
 
 export const metadata: Metadata = {
-  title: "文語読み — ヨハネ傳福音書 1",
+  title: "Classical Japanese — Gospel of John 1",
   description:
     "Read John 1 in the classical Japanese Bible, with furigana and English glosses from JMdict.",
 };
@@ -31,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ja" suppressHydrationWarning className={`${sans.variable} ${serif.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${serif.variable}`}>
       <body className="antialiased">
         <ThemeProvider>{children}</ThemeProvider>
       </body>

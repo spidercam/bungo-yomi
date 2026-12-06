@@ -28,7 +28,12 @@ import {
 const sourceLabel = {
   jmdict: "JMdict",
   jmnedict: "JMnedict",
-  note: "文語の注",
+  note: "Study note",
+} as const;
+
+const editionTitle = {
+  taisho: "Taishō Revision",
+  meiji: "Meiji Translation",
 } as const;
 
 const FONT_STEP_KEY = "bungo-yomi-font-step-v2";
@@ -123,12 +128,17 @@ export function Reader({ chapter }: { chapter: Chapter }) {
       <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div>
-            <p className="text-xs tracking-[0.28em] text-muted-foreground">
-              文語読み
+            <p
+              className="text-xs tracking-[0.18em] text-muted-foreground"
+              title="文語読み"
+            >
+              Classical Japanese
             </p>
-            <p className="font-serif text-lg leading-tight">{edition.book}</p>
+            <p className="font-serif text-lg leading-tight" title={edition.book}>
+              Gospel of John
+            </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <div className="flex rounded-lg bg-muted p-0.5">
               {chapter.editions.map((item) => (
                 <Button
@@ -136,10 +146,17 @@ export function Reader({ chapter }: { chapter: Chapter }) {
                   size="sm"
                   variant={item.id === edition.id ? "default" : "ghost"}
                   aria-pressed={item.id === edition.id}
+                  aria-label={`${editionTitle[item.id]} (${item.label}), ${item.year}`}
+                  className="h-auto flex-col gap-0 px-2.5 py-1 whitespace-normal"
                   onClick={() => chooseEdition(item.id)}
                 >
-                  {item.label}
-                  <span className="text-xs opacity-70">{item.year}</span>
+                  <span className="leading-tight">{editionTitle[item.id]}</span>
+                  <span
+                    className="text-[0.65rem] leading-tight font-normal opacity-70"
+                    lang="ja"
+                  >
+                    ({item.label}) {item.year}
+                  </span>
                 </Button>
               ))}
             </div>
@@ -156,19 +173,23 @@ export function Reader({ chapter }: { chapter: Chapter }) {
 
       <main className="mx-auto max-w-[40rem] px-5 pt-10 pb-24 sm:px-6">
         <p className="text-center text-sm tracking-[0.18em] text-muted-foreground">
+          Gospel of John
+        </p>
+        <p className="mt-1 text-center font-serif text-lg" lang="ja">
           {edition.book}
         </p>
         <h1 className="mt-2 text-center font-serif text-8xl leading-none font-normal">
           1
         </h1>
         <p className="mt-4 text-center text-sm text-muted-foreground">
-          漢字か名前を押すと、英語の意味が開きます。
+          Press a kanji or a name to open its English meaning.
         </p>
         <p className="mx-auto mt-3 max-w-md text-center text-sm leading-relaxed text-muted-foreground">
-          {edition.note}
+          <EditionNote id={edition.id} />
         </p>
 
         <article
+          lang="ja"
           className={
             fontFace === "sans"
               ? "scripture scripture-sans mt-10"
@@ -209,26 +230,36 @@ export function Reader({ chapter }: { chapter: Chapter }) {
 
         <footer className="mt-16 space-y-3 border-t border-border pt-6 text-sm leading-relaxed text-muted-foreground">
           <p>
-            明治元訳の新約は1880年、旧約がそろったのは1887年です。大正改訳は1917年です。どちらも公表から著作権の保護期間が過ぎた本文です。明治元訳の底本は、明治37年刊『新約全書』の公開テキストです。振り仮名は現代かなづかいで、本文の字は変えていません。書体は{" "}
+            The Meiji New Testament (<span lang="ja">明治元訳</span>) is from
+            1880. The Old Testament was finished in 1887, which is why the
+            whole Bible is often dated 1887. The Taishō Revision (
+            <span lang="ja">大正改訳</span>) is from 1917. Both texts are in
+            the public domain. The Meiji wording follows the public
+            transcription of the 1904 New Testament (
+            <span lang="ja">新約全書</span>). Furigana is in modern kana. The
+            characters of the text itself are unchanged. The typefaces are{" "}
             <a
               className="underline decoration-border underline-offset-4 hover:text-foreground"
               href="https://furifont.antfu.me/"
             >
               Furifont
             </a>{" "}
-            の明朝とゴシックです（SIL Open Font License、Source Han
-            をもとにしたフォント）。フォント自身の振り仮名は止めて、このページの読みを使います。
+            serif and sans (SIL Open Font License, built from Source Han).
+            Furifont&apos;s own furigana is turned off, so the reading above
+            each kanji is the one marked on this page.
           </p>
           <p>
-            英語の語義は{" "}
+            English glosses are shortened from{" "}
             <a
               className="underline decoration-border underline-offset-4 hover:text-foreground"
               href="https://www.edrdg.org/jmdict/j_jmdict.html"
             >
               JMdict
             </a>{" "}
-            と JMnedict（Electronic Dictionary Research and Development
-            Group）を短く引いたものです。CC BY-SA 4.0。文語の説明は学習用の注です。
+            and JMnedict (Electronic Dictionary Research and Development Group)
+            and are shared under CC BY-SA 4.0. Notes marked{" "}
+            <span lang="ja">文語の注</span> are study notes for literary
+            Japanese, not dictionary entries.
           </p>
         </footer>
       </main>
@@ -281,6 +312,27 @@ function TokenView({
   );
 }
 
+function EditionNote({ id }: { id: Edition["id"] }) {
+  if (id === "meiji") {
+    return (
+      <>
+        The Meiji New Testament (<span lang="ja">明治元訳</span>) dates from
+        1880. 1887 is the year the Old Testament was finished and the whole
+        Bible was complete. This text follows the public transcription of the
+        1904 New Testament.
+      </>
+    );
+  }
+
+  return (
+    <>
+      The 1917 Taishō Revision (<span lang="ja">大正改訳</span>). This is the
+      New Testament usually called the classical Japanese Bible (
+      <span lang="ja">文語訳</span>).
+    </>
+  );
+}
+
 function GlossCard({
   gloss,
   surface,
@@ -298,6 +350,9 @@ function GlossCard({
           {gloss.pos}
           <span className="mx-1.5">·</span>
           {sourceLabel[gloss.source]}
+          {gloss.source === "note" ? (
+            <span lang="ja"> (文語の注)</span>
+          ) : null}
         </p>
         <PopoverTitle className="font-serif text-2xl leading-tight">
           {gloss.lemma}
@@ -306,7 +361,7 @@ function GlossCard({
           {gloss.reading}
           {ruby && ruby !== gloss.reading ? (
             <span className="mt-0.5 block text-sm text-muted-foreground">
-              ここでの振り仮名は {ruby}
+              Furigana in this passage: {ruby}
             </span>
           ) : null}
         </PopoverDescription>
@@ -325,7 +380,7 @@ function GlossCard({
         target="_blank"
         rel="noreferrer"
       >
-        Jishoで「{surface}」を開く
+        Open &ldquo;{surface}&rdquo; on Jisho
       </a>
     </>
   );

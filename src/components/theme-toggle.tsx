@@ -19,7 +19,7 @@ export function ThemeToggle() {
     <Button
       variant="outline"
       size="icon"
-      aria-label={dark ? "ライトモードにする" : "ダークモードにする"}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={() => setTheme(dark ? "light" : "dark")}
     >
       {dark ? <Sun /> : <Moon />}
