@@ -1,6 +1,12 @@
 # Settings-only file for this single package. With no packages list, pnpm
 # includes only the root.
 
+# Next 15.5.29 depends on postcss 8.4.31 exactly. That release is vulnerable,
+# and Dependabot cannot move it while the pin remains. 8.5.34 is already used
+# by the rest of the tree.
+overrides:
+  postcss: 8.5.34
+
 # 24-hour delay before a newly published version can be installed. Setting
 # minimumReleaseAge explicitly turns minimumReleaseAgeStrict on, so resolution
 # fails instead of falling back to a too-new release. To take an emergency
