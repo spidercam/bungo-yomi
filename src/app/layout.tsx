@@ -5,7 +5,7 @@ import "./globals.css";
 
 const sans = Noto_Sans_JP({
   weight: ["400", "500"],
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
   preload: false,
