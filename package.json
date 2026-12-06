@@ -1,6 +1,7 @@
 {
   "name": "bungo-yomi",
   "version": "0.1.0",
+  "license": "MIT AND CC-BY-SA-4.0",
   "private": true,
   "packageManager": "pnpm@12.27.0",
   "engines": {

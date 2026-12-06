@@ -1,0 +1,88 @@
+MIT License
+
+Copyright (c) 2026 Cameron Morgan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The grant above covers the application source, the scripts, and the original
+study notes marked 文語の注. Those notes are the gloss rows whose source is
+"note", and the original note text on other rows. They are written in
+data/gloss-table.mjs and copied into the glosses of src/data/chapter.json.
+The short edition notes in that same JSON file are original work and are
+covered here as well.
+
+--------------------------------------------------------------------------------
+
+Material the MIT License does not cover
+
+The three groups below are in this repository and are not licensed under the
+MIT License above.
+
+1. English glosses shortened from JMdict and JMnedict
+
+   The English senses shortened from JMdict and JMnedict (Electronic
+   Dictionary Research and Development Group) are licensed under the Creative
+   Commons Attribution-ShareAlike 4.0 International License:
+   https://creativecommons.org/licenses/by-sa/4.0/
+
+   In this repository those senses are the sense lists on rows in
+   data/gloss-table.mjs whose source is "jmdict" or "jmnedict", and the same
+   gloss text copied into the glosses object of src/data/chapter.json.
+   `pnpm chapter` rebuilds that JSON file from data/gloss-table.mjs. No other
+   generated or derived gloss file is checked in. Senses on rows marked
+   文語の注 are original study notes and stay under the MIT License above.
+
+   Attribution: This project uses shortened English glosses from the JMdict
+   and JMnedict dictionary files. These files are the property of the
+   Electronic Dictionary Research and Development Group, and are used in
+   conformance with the Group's licence.
+
+   JMdict: https://www.edrdg.org/jmdict/j_jmdict.html
+   JMnedict: https://www.edrdg.org/enamdict/enamdict_doc.html
+   EDRDG: https://www.edrdg.org/
+   Group licence: https://www.edrdg.org/edrdg/licence.html
+   JMdict project: https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project
+
+   The senses are shortened and adapted. ShareAlike applies to them: if you
+   distribute those senses, or a further adaptation of them, do so under
+   CC BY-SA 4.0 and keep this attribution. This project does not claim
+   copyright over the Group's material.
+
+2. Bible texts
+
+   The Meiji 1880 and Taishō 1917 文語訳 New Testament wording is in the
+   public domain. In this repository that wording is in:
+
+   data/taisho-marked.txt
+   data/taisho-plain.json
+   data/meiji-john1.wiki
+   and the scripture text copied into src/data/chapter.json
+
+3. Furifont
+
+   The Furifont font files, and the dictionary data baked into them, are not
+   covered by the MIT License. The font software is under the SIL Open Font
+   License 1.1, as stated in public/fonts/OFL.txt. The readings baked into
+   the files are under the terms recorded in public/fonts/DATA-LICENSE.md.
+   Those two notices are unchanged.
+
+   This checkout does not store the font binaries in public/fonts.
+   scripts/fetch-fonts.mjs downloads Furifont 0.7.0 into src/fonts before
+   dev and build. Those binaries are gitignored and remain under the SIL
+   Open Font License 1.1.
