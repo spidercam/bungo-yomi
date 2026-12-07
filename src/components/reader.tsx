@@ -128,12 +128,6 @@ export function Reader({ chapter }: { chapter: Chapter }) {
       <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div>
-            <p
-              className="text-xs tracking-[0.18em] text-muted-foreground"
-              title="文語読み"
-            >
-              Classical Japanese
-            </p>
             <p className="font-serif text-lg leading-tight" title={edition.book}>
               Gospel of John
             </p>
