@@ -1,0 +1,55 @@
+# Dependabot version updates for npm (pnpm) and GitHub Actions.
+# https://docs.github.com/en/code-security/dependabot/dependabot-version-updates
+#
+# Dependabot does not bump package.json "packageManager". That request is
+# still open (dependabot-core#4830), and the draft that would update pnpm
+# itself (#7298) was closed without merging. .github/workflows/pnpm-pin.yml
+# opens the pin pull request on this same schedule.
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/Los_Angeles
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+    cooldown:
+      default-days: 3
+    groups:
+      next:
+        patterns:
+          - next
+          - eslint-config-next
+          - react
+          - react-dom
+          - "@types/react"
+          - "@types/react-dom"
+      eslint:
+        patterns:
+          - eslint
+          - "@eslint/*"
+      tailwind:
+        patterns:
+          - tailwindcss
+          - "@tailwindcss/*"
+          - tw-animate-css
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/Los_Angeles
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: deps
+    groups:
+      github-actions:
+        patterns:
+          - "*"
