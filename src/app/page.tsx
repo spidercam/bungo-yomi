@@ -1,7 +1,7 @@
 import { Reader } from "@/components/reader";
-import type { Chapter } from "@/lib/chapter";
-import chapter from "@/data/chapter.json";
+import type { Book } from "@/lib/chapter";
+import book from "@/data/john.json";
 
 export default function Home() {
-  return <Reader chapter={chapter as Chapter} />;
+  return <Reader book={book as Book} />;
 }

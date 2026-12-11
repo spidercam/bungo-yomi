@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DEFAULT_SCRIPTURE_STEP,
@@ -19,7 +20,7 @@ import {
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
   isClickable,
-  type Chapter,
+  type Book,
   type Edition,
   type Gloss,
   type Token,
@@ -58,12 +59,21 @@ function restoreVerse(verse: string | undefined) {
     ?.scrollIntoView({ block: "start" });
 }
 
-export function Reader({ chapter }: { chapter: Chapter }) {
+export function Reader({ book }: { book: Book }) {
+  const [chapterNumber, setChapterNumber] = useState(
+    book.chapters[0]?.number ?? 1,
+  );
   const [editionId, setEditionId] = useState<Edition["id"]>("taisho");
   const [openId, setOpenId] = useState<string | null>(null);
   const [fontStep, setFontStep] = useState(DEFAULT_SCRIPTURE_STEP);
   const [fontFace, setFontFace] = useState<ScriptureFace>("serif");
   const pendingVerse = useRef<string | undefined>(undefined);
+  const chapter =
+    book.chapters.find((item) => item.number === chapterNumber) ??
+    book.chapters[0];
+  const chapterIndex = book.chapters.indexOf(chapter);
+  const previousChapter = book.chapters[chapterIndex - 1];
+  const nextChapter = book.chapters[chapterIndex + 1];
   const edition =
     chapter.editions.find((item) => item.id === editionId) ??
     chapter.editions[0];
@@ -97,6 +107,14 @@ export function Reader({ chapter }: { chapter: Chapter }) {
     pendingVerse.current = nearestVerse();
     setOpenId(null);
     setEditionId(next);
+  }
+
+  function chooseChapter(next: number) {
+    if (next === chapter.number) return;
+    pendingVerse.current = undefined;
+    setOpenId(null);
+    setChapterNumber(next);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function changeFontStep(next: number) {
@@ -172,9 +190,44 @@ export function Reader({ chapter }: { chapter: Chapter }) {
         <p className="mt-1 text-center font-serif text-lg" lang="ja">
           {edition.book}
         </p>
-        <h1 className="mt-2 text-center font-serif text-8xl leading-none font-normal">
-          1
-        </h1>
+        <div className="mt-2 flex items-center justify-center gap-1 sm:gap-3">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-11 shrink-0 rounded-full"
+            disabled={!previousChapter}
+            aria-label={
+              previousChapter
+                ? `Previous chapter (${previousChapter.number})`
+                : "No previous chapter"
+            }
+            onClick={() =>
+              previousChapter && chooseChapter(previousChapter.number)
+            }
+          >
+            <ChevronLeft />
+          </Button>
+          <h1 className="min-w-24 text-center font-serif text-8xl leading-none font-normal">
+            {chapter.number}
+          </h1>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-11 shrink-0 rounded-full"
+            disabled={!nextChapter}
+            aria-label={
+              nextChapter
+                ? `Next chapter (${nextChapter.number})`
+                : "No next chapter"
+            }
+            onClick={() => nextChapter && chooseChapter(nextChapter.number)}
+          >
+            <ChevronRight />
+          </Button>
+        </div>
+        <p className="mt-1 text-center text-xs tracking-[0.18em] text-muted-foreground">
+          Chapter {chapter.number} of {book.chapters.length}
+        </p>
         <p className="mt-4 text-center text-sm text-muted-foreground">
           Press a kanji or a name to open its English meaning.
         </p>
@@ -204,9 +257,7 @@ export function Reader({ chapter }: { chapter: Chapter }) {
                       id={`${edition.id}-${verse.n}-${tokenIndex}`}
                       token={token}
                       gloss={
-                        isClickable(token)
-                          ? chapter.glosses[token.g]
-                          : undefined
+                        isClickable(token) ? book.glosses[token.g] : undefined
                       }
                       open={openId === `${edition.id}-${verse.n}-${tokenIndex}`}
                       onOpenChange={(next) =>

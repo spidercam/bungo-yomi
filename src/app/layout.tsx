@@ -3,9 +3,9 @@ import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Classical Japanese — Gospel of John 1",
+  title: "Classical Japanese — Gospel of John",
   description:
-    "Read John 1 in the classical Japanese Bible, with furigana and English glosses from JMdict.",
+    "Read John 1 and 2 in the classical Japanese Bible, with furigana and English glosses from JMdict.",
 };
 
 export default function RootLayout({

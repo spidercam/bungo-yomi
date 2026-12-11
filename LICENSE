@@ -23,7 +23,7 @@ SOFTWARE.
 The grant above covers the application source, the scripts, and the original
 study notes marked 文語の注. Those notes are the gloss rows whose source is
 "note", and the original note text on other rows. They are written in
-data/gloss-table.mjs and copied into the glosses of src/data/chapter.json.
+data/gloss-table.mjs and copied into the glosses of src/data/john.json.
 The short edition notes in that same JSON file are original work and are
 covered here as well.
 
@@ -43,7 +43,7 @@ MIT License above.
 
    In this repository those senses are the sense lists on rows in
    data/gloss-table.mjs whose source is "jmdict" or "jmnedict", and the same
-   gloss text copied into the glosses object of src/data/chapter.json.
+   gloss text copied into the glosses object of src/data/john.json.
    `pnpm chapter` rebuilds that JSON file from data/gloss-table.mjs. No other
    generated or derived gloss file is checked in. Senses on rows marked
    文語の注 are original study notes and stay under the MIT License above.
@@ -71,8 +71,8 @@ MIT License above.
 
    data/taisho-marked.txt
    data/taisho-plain.json
-   data/meiji-john1.wiki
-   and the scripture text copied into src/data/chapter.json
+   data/meiji-john.wiki
+   and the scripture text copied into src/data/john.json
 
 3. Furifont
 

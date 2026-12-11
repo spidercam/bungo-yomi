@@ -1,6 +1,6 @@
 # 文語読み
 
-A single-column reader for learning classical Japanese from the public-domain 文語訳 Bible. It starts with John 1.
+A single-column reader for learning classical Japanese from the public-domain 文語訳 Bible. It covers John 1 and 2, with chapter arrows above the text.
 
 Two texts sit behind the switch at the top:
 
@@ -20,7 +20,7 @@ pnpm dev
 
 The dev server listens on port 3847. If the Furifont files are not in the checkout, `pnpm dev` downloads Furifont 0.7.0 into `src/fonts` before the server starts. The license notices stay in `public/fonts`.
 
-`pnpm chapter` rebuilds `src/data/chapter.json` from `data/taisho-marked.txt`, `data/meiji-john1.wiki`, and `data/gloss-table.mjs`. The 1917 verses are checked against `data/taisho-plain.json` before the file is written.
+`pnpm chapter` rebuilds `src/data/john.json` from `data/taisho-marked.txt`, `data/meiji-john.wiki`, and `data/gloss-table.mjs`. Chapters are marked with `##` headings in the Taishō file and `== 第n章 ==` headings in the Meiji file. The 1917 verses are checked against `data/taisho-plain.json` before the file is written.
 
 `pnpm build` writes a static site to `out/`. Pushes to `master` run that build and deploy it to GitHub Pages at <https://spidercam.github.io/bungo-yomi/>.
 
@@ -36,4 +36,4 @@ The serif and sans faces are Furifont, by Anthony Fu, built from Source Han Seri
 
 Cameron Morgan’s application source, scripts, and study notes marked 文語の注 are under the [MIT License](LICENSE), copyright 2026.
 
-Borrowed material keeps its own terms, recorded in [LICENSE](LICENSE). English glosses shortened from JMdict and JMnedict, in `data/gloss-table.mjs` and in the gloss text of `src/data/chapter.json`, are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The 1880 and 1917 New Testament wording in `data/taisho-marked.txt`, `data/taisho-plain.json`, `data/meiji-john1.wiki`, and `src/data/chapter.json` is public domain. Furifont is unchanged under the [SIL Open Font License 1.1](public/fonts/OFL.txt); the notices in `public/fonts` stay as they are, including [public/fonts/DATA-LICENSE.md](public/fonts/DATA-LICENSE.md).
+Borrowed material keeps its own terms, recorded in [LICENSE](LICENSE). English glosses shortened from JMdict and JMnedict, in `data/gloss-table.mjs` and in the gloss text of `src/data/john.json`, are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The 1880 and 1917 New Testament wording in `data/taisho-marked.txt`, `data/taisho-plain.json`, `data/meiji-john.wiki`, and `src/data/john.json` is public domain. Furifont is unchanged under the [SIL Open Font License 1.1](public/fonts/OFL.txt); the notices in `public/fonts` stay as they are, including [public/fonts/DATA-LICENSE.md](public/fonts/DATA-LICENSE.md).

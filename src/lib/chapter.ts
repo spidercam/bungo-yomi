@@ -27,7 +27,13 @@ export type Edition = {
 };
 
 export type Chapter = {
+  number: number;
   editions: Edition[];
+};
+
+export type Book = {
+  book: string;
+  chapters: Chapter[];
   glosses: Record<string, Gloss>;
 };
 
