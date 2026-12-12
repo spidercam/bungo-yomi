@@ -84,7 +84,7 @@ MIT License above.
    the files are under the terms recorded in public/fonts/DATA-LICENSE.md.
    Those two notices are unchanged.
 
-   This checkout does not store the font binaries in public/fonts.
-   scripts/fetch-fonts.mjs downloads Furifont 0.7.0 into src/fonts before
-   dev and build. Those binaries are gitignored and remain under the SIL
-   Open Font License 1.1.
+   src/fonts/ScriptureSans.woff2 and ScriptureSerif.woff2 are regular-weight
+   subsets of Furifont 0.7.0 with plain Japanese glyphs selected.
+   scripts/fetch-fonts.mjs downloads the original fonts for regeneration.
+   The subsets remain under the SIL Open Font License 1.1.

@@ -175,8 +175,8 @@
 
 @font-face {
   font-family: "Furifont Serif";
-  src: url("../fonts/FurifontSerifVF.woff2") format("woff2");
-  font-weight: 250 900;
+  src: url("../fonts/ScriptureSerif.woff2") format("woff2");
+  font-weight: 400;
   font-display: swap;
   ascent-override: 88%;
   descent-override: 12%;
@@ -185,8 +185,8 @@
 
 @font-face {
   font-family: "Furifont Sans";
-  src: url("../fonts/FurifontSansVF.woff2") format("woff2");
-  font-weight: 250 900;
+  src: url("../fonts/ScriptureSans.woff2") format("woff2");
+  font-weight: 400;
   font-display: swap;
   ascent-override: 88%;
   descent-override: 12%;
@@ -195,7 +195,6 @@
 
 .scripture {
   font-family: "Furifont Serif", var(--font-serif);
-  font-feature-settings: "ss01";
   line-height: 2.45;
   text-autospace: normal;
 }

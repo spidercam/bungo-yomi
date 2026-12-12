@@ -8,9 +8,10 @@
     "node": ">=22.22.0"
   },
   "scripts": {
-    "dev": "node scripts/fetch-fonts.mjs && next dev --hostname 0.0.0.0 --port 3847",
+    "fonts": "python3 scripts/subset-fonts.py",
+    "dev": "python3 scripts/subset-fonts.py && next dev --hostname 0.0.0.0 --port 3847",
     "chapter": "node scripts/build-chapter.mjs",
-    "build": "node scripts/fetch-fonts.mjs && node scripts/build-chapter.mjs && next build",
+    "build": "node scripts/build-chapter.mjs && python3 scripts/subset-fonts.py && next build",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

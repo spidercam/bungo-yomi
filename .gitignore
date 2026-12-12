@@ -17,8 +17,8 @@
 /.next/
 /out/
 
-# Downloaded by scripts/fetch-fonts.mjs before dev and build.
-/src/fonts/*.woff2
+# Downloaded by scripts/fetch-fonts.mjs.
+/src/fonts/Furifont*VF.woff2
 
 # production
 /build
@@ -42,3 +42,4 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+/.font-venv/
