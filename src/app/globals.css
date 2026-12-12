@@ -263,3 +263,161 @@
 .gloss-hints-off .gloss-token[data-popup-open] {
   text-decoration-color: color-mix(in oklch, var(--primary) 55%, transparent);
 }
+
+/* Choreographed Parallel <-> Single-Column transition
+ *
+ * Principles applied:
+ * - Object continuity: the Japanese scripture stays mounted and glides smoothly
+ *   to center without re-wrapping lines (parallel left column ~620px vs
+ *   single-column ~624px on desktop).
+ * - Asymmetric staging: exiting KJV fades & nudges out quickly (140ms) before
+ *   the track closes (360ms); entering KJV waits for space to open (100ms delay)
+ *   before settling gently into view.
+ * - Constant text measure during collapse: --kjv-col-width pins the English
+ *   measure via container inline-size units (100cqi) so text never squishes.
+ */
+.reader-stage {
+  container-type: inline-size;
+  --ease-layout: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --kjv-col-width: calc((min(72rem, 100cqi) - 3rem) * 0.4386);
+}
+
+.reader-main {
+  max-width: 72rem;
+}
+
+.reader-main[data-kjv="false"] {
+  max-width: 42rem;
+}
+
+.reader-main[data-animate="true"] {
+  transition: max-width 360ms var(--ease-layout);
+}
+
+.parallel-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.parallel-header {
+  display: none;
+}
+
+.kjv-cell {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.reader-main[data-animate="true"] .kjv-cell {
+  transition: grid-template-rows 320ms var(--ease-layout);
+}
+
+.reader-main[data-kjv="false"] .kjv-cell {
+  grid-template-rows: 0fr;
+}
+
+.kjv-cell-clip {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.kjv-cell-inner {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.reader-main[data-animate="true"] .kjv-cell-inner {
+  transition:
+    opacity 240ms var(--ease-layout) 70ms,
+    transform 280ms var(--ease-layout) 70ms;
+}
+
+.reader-main[data-kjv="false"] .kjv-cell-inner {
+  opacity: 0;
+  transform: translate3d(0, -4px, 0);
+  pointer-events: none;
+}
+
+.reader-main[data-animate="true"][data-kjv="false"] .kjv-cell-inner {
+  transition:
+    opacity 130ms var(--ease-exit) 0ms,
+    transform 150ms var(--ease-exit) 0ms;
+}
+
+@media (min-width: 48rem) {
+  .parallel-header {
+    display: grid;
+  }
+
+  .parallel-grid {
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  }
+
+  .reader-main[data-animate="true"] .parallel-grid {
+    transition: grid-template-columns 360ms var(--ease-layout);
+  }
+
+  .reader-main[data-kjv="false"] .parallel-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+  }
+
+  .kjv-cell {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    border-left: 1px solid color-mix(in oklch, var(--border) 55%, transparent);
+  }
+
+  .reader-main[data-animate="true"] .kjv-cell {
+    transition: border-color 220ms var(--ease-layout) 80ms;
+  }
+
+  .reader-main[data-kjv="false"] .kjv-cell {
+    border-left-color: transparent;
+  }
+
+  .reader-main[data-animate="true"][data-kjv="false"] .kjv-cell {
+    transition: border-color 120ms var(--ease-exit) 0ms;
+  }
+
+  .kjv-cell-clip {
+    overflow: visible;
+  }
+
+  .kjv-cell-inner {
+    width: var(--kjv-col-width);
+  }
+
+  .reader-main[data-animate="true"] .kjv-cell-inner {
+    transition:
+      opacity 260ms var(--ease-layout) 100ms,
+      transform 300ms var(--ease-layout) 100ms;
+  }
+
+  .reader-main[data-kjv="false"] .kjv-cell-inner {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+    pointer-events: none;
+  }
+
+  .reader-main[data-animate="true"][data-kjv="false"] .kjv-cell-inner {
+    transition:
+      opacity 140ms var(--ease-exit) 0ms,
+      transform 160ms var(--ease-exit) 0ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-main,
+  .parallel-grid,
+  .kjv-cell,
+  .kjv-cell-inner {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .reader-main[data-kjv="false"] .kjv-cell-inner {
+    transform: none;
+  }
+}

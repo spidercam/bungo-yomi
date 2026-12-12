@@ -105,6 +105,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
   const [fontStep, setFontStep] = useState(DEFAULT_SCRIPTURE_STEP);
   const [fontFace, setFontFace] = useState<ScriptureFace>("serif");
   const [showKjv, setShowKjv] = useState(true);
+  const [animationsReady, setAnimationsReady] = useState(false);
   const [showFurigana, setShowFurigana] = useState(true);
   const [showGlossHints, setShowGlossHints] = useState(true);
   const [activeVerse, setActiveVerse] = useState(1);
@@ -196,15 +197,22 @@ export function Reader({ data }: { data: ChapterPageData }) {
         });
       }
     }
+
+    // Enable layout transitions only after initial preferences hydrate so
+    // saved single-column state does not animate on page load.
+    const raf = requestAnimationFrame(() => {
+      requestAnimationFrame(() => setAnimationsReady(true));
+    });
+    return () => cancelAnimationFrame(raf);
   }, [totalVerses]);
 
-  // Preserve reading position across layout/typography/edition changes
+  // Preserve reading position across typography/edition changes
   useLayoutEffect(() => {
     const verse = pendingVerse.current;
     if (!verse) return;
     pendingVerse.current = undefined;
     restoreVerseInstant(verse);
-  }, [fontStep, fontFace, editionId, showKjv, showFurigana]);
+  }, [fontStep, fontFace, editionId, showFurigana]);
 
   // Sync active verse and reading progress bar as the user scrolls
   useEffect(() => {
@@ -329,8 +337,8 @@ export function Reader({ data }: { data: ChapterPageData }) {
   );
 
   const toggleKjv = useCallback(() => {
-    pendingVerse.current = nearestVerse();
     glossHandle.close();
+    setAnimationsReady(true);
     setShowKjv((prev) => {
       const next = !prev;
       try {
@@ -540,60 +548,67 @@ export function Reader({ data }: { data: ChapterPageData }) {
         </div>
       </header>
 
-      <main
-        className={cn(
-          "mx-auto px-4 pt-8 pb-24 transition-[max-width] duration-200 sm:px-6 sm:pt-10",
-          showKjv ? "max-w-6xl" : "max-w-[44rem]",
-        )}
-      >
-        {/* Editorial Chapter Masthead */}
-        <section className="mx-auto max-w-2xl text-center">
-          <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
-            <span>Gospel of John</span>
-            <span className="text-border" aria-hidden>
-              ·
-            </span>
-            <span lang="ja" className="font-serif tracking-[0.12em] normal-case">
-              {edition.book}
-            </span>
-          </p>
+      <div className="reader-stage">
+        <main
+          data-kjv={showKjv ? "true" : "false"}
+          data-animate={animationsReady ? "true" : "false"}
+          className="reader-main mx-auto px-4 pt-8 pb-24 sm:px-6 sm:pt-10"
+        >
+          {/* Editorial Chapter Masthead */}
+          <section className="mx-auto max-w-2xl text-center">
+            <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
+              <span>Gospel of John</span>
+              <span className="text-border" aria-hidden>
+                ·
+              </span>
+              <span
+                lang="ja"
+                className="font-serif tracking-[0.12em] normal-case"
+              >
+                {edition.book}
+              </span>
+            </p>
 
-          <div className="mt-3 flex items-center justify-center gap-4 sm:gap-6">
-            <ChapterArrow
-              direction="previous"
-              targetChapter={previousChapter}
-              editionId={edition.id}
-            />
-            <div className="min-w-24">
-              <h1 className="font-serif text-6xl leading-none font-normal tracking-tight sm:text-7xl">
-                {chapter.number}
-              </h1>
-              <p className="mt-1.5 text-[0.7rem] tracking-[0.2em] text-muted-foreground uppercase">
-                Chapter {chapter.number} of {chapterCount}
-              </p>
+            <div className="mt-3 flex items-center justify-center gap-4 sm:gap-6">
+              <ChapterArrow
+                direction="previous"
+                targetChapter={previousChapter}
+                editionId={edition.id}
+              />
+              <div className="min-w-24">
+                <h1 className="font-serif text-6xl leading-none font-normal tracking-tight sm:text-7xl">
+                  {chapter.number}
+                </h1>
+                <p className="mt-1.5 text-[0.7rem] tracking-[0.2em] text-muted-foreground uppercase">
+                  Chapter {chapter.number} of {chapterCount}
+                </p>
+              </div>
+              <ChapterArrow
+                direction="next"
+                targetChapter={nextChapter}
+                editionId={edition.id}
+              />
             </div>
-            <ChapterArrow
-              direction="next"
-              targetChapter={nextChapter}
-              editionId={edition.id}
-            />
-          </div>
 
-          <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground">
-            <EditionNote id={edition.id} />
-          </p>
+            <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground">
+              <EditionNote id={edition.id} />
+            </p>
 
-          <p className="mt-2.5 text-xs text-muted-foreground/85">
-            Tap any kanji or name for its English gloss
-            {showKjv ? " · Scroll to read verse-by-verse with KJV" : ""}
-          </p>
-        </section>
+            <p className="mt-2.5 text-xs text-muted-foreground/85">
+              Tap any kanji or name for its English gloss · Scroll to track
+              verse-by-verse
+            </p>
+          </section>
 
-        {/* Parallel Column Header Bar (when KJV is visible) */}
-        {showKjv ? (
+          {/* Persistent Column Header Bar + Unified Scripture Layout */}
           <div className="mt-9">
-            <div className="hidden grid-cols-[minmax(0,1.28fr)_minmax(0,1fr)] items-end border-b border-border pb-3 md:grid">
-              <div className="flex items-baseline justify-between pr-7 pl-9">
+            <div className="parallel-grid parallel-header items-end border-b border-border pb-3">
+              <div
+                className={cn(
+                  "flex items-baseline justify-between pl-9 transition-[padding] duration-300",
+                  showKjv ? "pr-7" : "pr-4",
+                )}
+              >
                 <div className="flex items-baseline gap-2.5">
                   <span
                     className="font-serif text-base font-medium text-foreground"
@@ -609,22 +624,33 @@ export function Reader({ data }: { data: ChapterPageData }) {
                   Classical Japanese
                 </span>
               </div>
-              <div className="flex items-baseline justify-between border-l border-border/60 pl-7 pr-3">
-                <div className="flex items-baseline gap-2.5">
-                  <span className="font-serif text-base font-medium text-foreground">
-                    King James Version
-                  </span>
-                  <span className="text-xs text-muted-foreground">English</span>
+
+              <div
+                className="kjv-cell"
+                aria-hidden={!showKjv}
+                inert={!showKjv}
+              >
+                <div className="kjv-cell-clip">
+                  <div className="kjv-cell-inner flex items-baseline justify-between pr-3 pl-7">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="font-serif text-base font-medium text-foreground">
+                        King James Version
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        English
+                      </span>
+                    </div>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/60 px-2 py-0.5 text-[0.68rem] font-medium text-muted-foreground">
+                      <Link2 className="size-3 text-primary" />
+                      Synced
+                    </span>
+                  </div>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/60 px-2 py-0.5 text-[0.68rem] font-medium text-muted-foreground">
-                  <Link2 className="size-3 text-primary" />
-                  Synced
-                </span>
               </div>
             </div>
 
-            {/* Parallel Verse-by-Verse Reader */}
-            <div
+            {/* Verse-by-Verse Reader (continuous DOM across Parallel & Single Column) */}
+            <article
               className={cn(
                 "mt-2 sm:mt-3",
                 !showGlossHints && "gloss-hints-off",
@@ -648,7 +674,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                           id={`v${verse.n}`}
                           data-verse-anchor={verse.n}
                           data-active={isActive ? "true" : undefined}
-                          className="verse-row group relative rounded-lg md:grid md:grid-cols-[minmax(0,1.28fr)_minmax(0,1fr)]"
+                          className="verse-row parallel-grid group relative rounded-lg"
                         >
                           {/* Active / hover vertical accent indicator */}
                           <span
@@ -662,16 +688,19 @@ export function Reader({ data }: { data: ChapterPageData }) {
                           />
 
                           {/* Left column: Japanese Bungo verse */}
-                          <div className="flex items-start gap-2.5 py-2.5 pr-3 pl-3.5 md:gap-3 md:py-3 md:pr-7 md:pl-4">
+                          <div
+                            className={cn(
+                              "flex items-start gap-2.5 py-2.5 pr-3 pl-3.5 transition-[padding] duration-300 md:gap-3 md:py-3 md:pl-4",
+                              showKjv ? "md:pr-7" : "md:pr-5",
+                            )}
+                          >
                             <button
                               type="button"
                               onClick={() => jumpToVerse(verse.n, true)}
                               aria-label={`Verse ${verse.n}`}
                               className={cn(
                                 "verse-mark w-6 shrink-0 cursor-pointer text-right text-xs font-medium transition-colors sm:w-7",
-                                showFurigana
-                                  ? "pt-[0.88em]"
-                                  : "pt-[0.45em]",
+                                showFurigana ? "pt-[0.88em]" : "pt-[0.45em]",
                                 isActive
                                   ? "font-semibold text-primary"
                                   : "text-muted-foreground/75 hover:text-foreground",
@@ -704,43 +733,50 @@ export function Reader({ data }: { data: ChapterPageData }) {
                             </p>
                           </div>
 
-                          {/* Right column: English KJV verse */}
+                          {/* Right column: English KJV verse (collapses smoothly on toggle) */}
                           <div
                             lang="en"
-                            className={cn(
-                              "pb-3 pr-3 pl-11 md:border-l md:border-border/55 md:py-3 md:pr-4 md:pl-7",
-                            )}
+                            className="kjv-cell"
+                            aria-hidden={!showKjv}
+                            inert={!showKjv}
                           >
-                            <div
-                              className={cn(
-                                "border-l-2 border-border/65 pl-3.5 md:border-l-0 md:pl-0",
-                                showFurigana
-                                  ? "md:pt-[0.55em]"
-                                  : "md:pt-[0.15em]",
-                              )}
-                            >
-                              <p
-                                className={cn(
-                                  "scripture-en text-foreground/88",
-                                  fontFace === "sans" && "scripture-en-sans",
-                                )}
-                                style={{ fontSize: ENGLISH_SIZES[fontStep] }}
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => jumpToVerse(verse.n, true)}
-                                  aria-label={`KJV verse ${verse.n}`}
+                            <div className="kjv-cell-clip">
+                              <div className="kjv-cell-inner pb-3 pr-3 pl-11 md:py-3 md:pr-4 md:pl-7">
+                                <div
                                   className={cn(
-                                    "verse-mark mr-1.5 hidden cursor-pointer align-super text-[0.68em] font-medium transition-colors md:inline",
-                                    isActive
-                                      ? "font-semibold text-primary"
-                                      : "text-muted-foreground/75 hover:text-foreground",
+                                    "border-l-2 border-border/65 pl-3.5 md:border-l-0 md:pl-0",
+                                    showFurigana
+                                      ? "md:pt-[0.55em]"
+                                      : "md:pt-[0.15em]",
                                   )}
                                 >
-                                  {verse.n}
-                                </button>
-                                <span>{kjvText}</span>
-                              </p>
+                                  <p
+                                    className={cn(
+                                      "scripture-en text-foreground/88",
+                                      fontFace === "sans" && "scripture-en-sans",
+                                    )}
+                                    style={{
+                                      fontSize: ENGLISH_SIZES[fontStep],
+                                    }}
+                                  >
+                                    <button
+                                      type="button"
+                                      tabIndex={showKjv ? 0 : -1}
+                                      onClick={() => jumpToVerse(verse.n, true)}
+                                      aria-label={`KJV verse ${verse.n}`}
+                                      className={cn(
+                                        "verse-mark mr-1.5 hidden cursor-pointer align-super text-[0.68em] font-medium transition-colors md:inline",
+                                        isActive
+                                          ? "font-semibold text-primary"
+                                          : "text-muted-foreground/75 hover:text-foreground",
+                                      )}
+                                    >
+                                      {verse.n}
+                                    </button>
+                                    <span>{kjvText}</span>
+                                  </p>
+                                </div>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -749,61 +785,8 @@ export function Reader({ data }: { data: ChapterPageData }) {
                   </div>
                 </section>
               ))}
-            </div>
+            </article>
           </div>
-        ) : (
-          /* Single-column focused Japanese prose layout when KJV is toggled off */
-          <article
-            lang="ja"
-            className={cn(
-              "scripture scripture-prose mt-10",
-              fontFace === "sans" && "scripture-sans",
-              !showFurigana && "scripture-no-furigana",
-              !showGlossHints && "gloss-hints-off",
-            )}
-            style={{ fontSize: SCRIPTURE_SIZES[fontStep] }}
-          >
-            {edition.paragraphs.map((paragraph, index) => (
-              <p key={`${edition.id}-${index}`}>
-                {paragraph.map((verse) => {
-                  const isActive = activeVerse === verse.n;
-                  return (
-                    <span
-                      key={verse.n}
-                      id={`v${verse.n}`}
-                      data-verse-anchor={verse.n}
-                      className="scroll-mt-28"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => jumpToVerse(verse.n, true)}
-                        className={cn(
-                          "verse-mark verse-mark-inline cursor-pointer transition-colors",
-                          isActive
-                            ? "font-semibold text-primary"
-                            : "hover:text-foreground",
-                        )}
-                      >
-                        {verse.n}
-                      </button>
-                      {verse.tokens.map((token, tokenIndex) => (
-                        <TokenView
-                          key={`${verse.n}-${tokenIndex}`}
-                          id={`${edition.id}-${verse.n}-${tokenIndex}`}
-                          token={token}
-                          gloss={
-                            isClickable(token) ? glosses[token.g] : undefined
-                          }
-                          handle={glossHandle}
-                        />
-                      ))}
-                    </span>
-                  );
-                })}
-              </p>
-            ))}
-          </article>
-        )}
 
         {/* Bottom Chapter Navigation */}
         <nav
@@ -919,8 +902,9 @@ export function Reader({ data }: { data: ChapterPageData }) {
             <span lang="ja">文語の注</span> are study notes for literary
             Japanese.
           </p>
-        </footer>
-      </main>
+          </footer>
+        </main>
+      </div>
     </div>
   );
 }
