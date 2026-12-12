@@ -1,3 +1,5 @@
+import acts from "@/data/acts.json";
+import romans from "@/data/romans.json";
 import matthew from "@/data/matthew.json";
 import luke from "@/data/luke.json";
 import mark from "@/data/mark.json";
@@ -9,6 +11,8 @@ const books: Record<BookName, Book> = {
   Mark: mark as Book,
   Luke: luke as Book,
   John: john as Book,
+  Acts: acts as Book,
+  Romans: romans as Book,
 };
 
 // Only send the lengths to the picker, keeping the other chapters server-side.

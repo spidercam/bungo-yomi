@@ -1,8 +1,8 @@
 # 文語読み
 
-A parallel reader for learning classical Japanese from the public-domain 文語訳 Bible alongside the English King James Version (1611). It covers all 89 chapters of Matthew, Mark, Luke and John, with verse-by-verse synchronized alignment, live chapter and verse navigation, and a toggleable single-column Japanese view.
+A parallel reader for learning classical Japanese from the public-domain 文語訳 Bible alongside the English King James Version (1611). It covers all 133 chapters of Matthew, Mark, Luke, John, Acts and Romans, with verse-by-verse synchronized alignment, live chapter and verse navigation, and a toggleable single-column Japanese view.
 
-Open the chapter and verse menu to switch books. John remains at the home page. The other Gospels start at `/matthew/1/`, `/mark/1/` and `/luke/1/`. All four books support links to an edition and verse, such as `/mark/16/?ed=meiji#v20`.
+Open the chapter and verse menu to switch books. John remains at the home page. The other Gospels start at `/matthew/1/`, `/mark/1/` and `/luke/1/`. Acts starts at `/acts/1/` and Romans at `/romans/1/`. All six books support links to an edition and verse, such as `/mark/16/?ed=meiji#v20`.
 
 Two Japanese texts sit behind the switch at the top:
 
@@ -30,7 +30,7 @@ The script selects plain Japanese glyphs with `ss01` and checks glyphs and advan
 
 The same command builds `src/data/mark.json` from `data/taisho-mark.txt`, `data/taisho-mark-plain.json`, `data/meiji-mark.wiki` and `data/kjv-mark.txt`. Mark’s Meiji readings are already in modern kana. Entries in `data/mark-glosses.json` link additional readings to shared glosses and supply short English study notes for new vocabulary.
 
-Matthew and Luke use the same file naming pattern as Mark. They reuse the existing glosses and share additional entries in `data/matthew-luke-glosses.json`. The `dictionary` entries contain a JMdict headword, reading and short English sense. The `aliases` map other readings to existing entries, and `notes` supply contextual glosses.
+Matthew, Luke, Acts and Romans use the same file naming pattern as Mark. Matthew and Luke share additional entries in `data/matthew-luke-glosses.json`. Acts and Romans reuse the four Gospels’ glosses and share `data/acts-romans-glosses.json`. The `dictionary` entries contain a JMdict headword, reading and short English sense. The `aliases` map other readings to existing entries, and `notes` supply contextual glosses.
 
 `pnpm build` writes a static site to `out/`. Pushes to `master` run that build and deploy it to GitHub Pages at <https://spidercam.github.io/bungo-yomi/>.
 
@@ -40,14 +40,20 @@ The 1917 wording is the Taishō revision. The 1880 wording follows the public tr
 
 Mark follows the Wikisource transcriptions of [大正改訳](https://ja.wikisource.org/wiki/マルコ傳福音書_(文語訳)) and [明治元訳](https://ja.wikisource.org/wiki/馬可傳福音書(明治元訳)). Taishō readings draw on [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b41.html). The [KJV text](https://github.com/thiagobodruk/bible/blob/master/json/en_kjv.json) has normalized punctuation spacing. All 678 verse numbers are aligned. Taishō marks 7:16, 9:44, 9:46, 11:26 and 15:28 as `[なし]`. Meiji combines 1:43–44 and 5:3–4.
 
-Matthew and Luke use the same KJV source and the following Japanese texts.
+Matthew, Luke, Acts and Romans use the same KJV source and the following Japanese texts.
 
-| Gospel | Taishō | Meiji | Taishō readings |
+| Book | Taishō | Meiji | Taishō readings |
 | --- | --- | --- | --- |
 | Matthew | [マタイ傳福音書](https://ja.wikisource.org/wiki/マタイ傳福音書(文語訳)) | [馬太傳福音書](https://ja.wikisource.org/wiki/馬太傳福音書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b40.html) |
 | Luke | [ルカ傳福音書](https://ja.wikisource.org/wiki/ルカ傳福音書(文語訳)) | [路加傳福音書](https://ja.wikisource.org/wiki/路加傳福音書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b42.html) |
+| Acts | [使徒行傳](https://ja.wikisource.org/wiki/使徒行傳(文語訳)) | [使徒行傳](https://ja.wikisource.org/wiki/使徒行傳(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b44.html) |
+| Romans | [ロマ人への書](https://ja.wikisource.org/wiki/ロマ人への書(文語訳)) | [羅馬書](https://ja.wikisource.org/wiki/羅馬書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b45.html) |
 
 The reader aligns 1,071 verse numbers in Matthew and 1,151 in Luke. Taishō marks Matthew 17:21, 18:11, 23:14 and Luke 17:36, 23:17 as `[なし]`. Luke 2:4–5 follows the verse break in the ruby edition. Meiji combines Luke 8:41–42, 11:5–6, 20:42–43 and 24:6–7. Its final verse of Luke 17 is numbered 36 in the transcription. The reader places that sentence at 37 with the corresponding KJV and Taishō text and inserts `[なし]` at 36.
+
+Acts covers 1,007 verse numbers and Romans covers 433. Taishō marks Acts 8:37, 15:34, 24:7, 28:29 and Romans 16:24 as `[なし]`. The reader splits the combined Taishō prayer in Acts 1:24–25 before ユダ. Meiji Acts 15 skips the sentence at KJV verse 34, so the reader inserts `[なし]` there and displays the remaining verses at 35–41.
+
+Meiji combines Acts 2:34–35, 4:29–30, 15:25–26, 20:37–38, 21:35–36, 24:20–21 and 25:2–3, plus Romans 2:8–9, 3:25–26, 15:18–19 and 16:25–26.
 
 English glosses are shortened from JMdict and JMnedict, Electronic Dictionary Research and Development Group, and are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Notes marked 文語の注 are study notes for literary Japanese, not dictionary entries.
 
@@ -57,4 +63,4 @@ The serif and sans faces are Furifont, by Anthony Fu, built from Source Han Seri
 
 Cameron Morgan’s application source, scripts, and study notes marked 文語の注 are under the [MIT License](LICENSE), copyright 2026.
 
-Borrowed material keeps its own terms, recorded in [LICENSE](LICENSE). English glosses shortened from JMdict and JMnedict, in `data/gloss-table.mjs`, `data/matthew-luke-glosses.json` and the generated books in `src/data/`, are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The 1880 and 1917 New Testament wording in all four books is public domain. The Furifont subsets remain under the [SIL Open Font License 1.1](public/fonts/OFL.txt); the notices in `public/fonts` stay as they are, including [public/fonts/DATA-LICENSE.md](public/fonts/DATA-LICENSE.md).
+Borrowed material keeps its own terms, recorded in [LICENSE](LICENSE). English glosses shortened from JMdict and JMnedict, in `data/gloss-table.mjs`, `data/matthew-luke-glosses.json`, `data/acts-romans-glosses.json` and the generated books in `src/data/`, are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The 1880 and 1917 New Testament wording in all six books is public domain. The Furifont subsets remain under the [SIL Open Font License 1.1](public/fonts/OFL.txt); the notices in `public/fonts` stay as they are, including [public/fonts/DATA-LICENSE.md](public/fonts/DATA-LICENSE.md).

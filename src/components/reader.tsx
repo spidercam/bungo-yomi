@@ -36,6 +36,7 @@ import {
 import { ThemeToggle } from "@/components/theme-toggle";
 import { chapterHref, VerseNavigator } from "@/components/verse-navigator";
 import {
+  bookTitle,
   isClickable,
   type ChapterPageData,
   type Edition,
@@ -444,7 +445,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
             <Link
               href={chapterHref(book, 1, edition.id)}
               className="hidden items-baseline gap-2 transition-opacity hover:opacity-80 sm:flex"
-              title={`${edition.book} — Gospel of ${book}`}
+              title={`${edition.book} — ${bookTitle(book)}`}
             >
               <span
                 className="font-serif text-base font-medium tracking-wide text-foreground"
@@ -562,7 +563,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
           {/* Editorial Chapter Masthead */}
           <section className="mx-auto max-w-2xl text-center">
             <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
-              <span>Gospel of {book}</span>
+              <span>{bookTitle(book)}</span>
               <span className="text-border" aria-hidden>
                 ·
               </span>

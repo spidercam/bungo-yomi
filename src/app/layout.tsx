@@ -3,9 +3,9 @@ import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "文語読み — Classical Japanese & KJV Four Gospels",
+  title: "文語読み — Classical Japanese & KJV Bible",
   description:
-    "Read the Four Gospels in the classical Japanese Bible alongside the King James Version, with furigana, verse-by-verse sync, and English glosses from JMdict.",
+    "Read the four Gospels, Acts and Romans in the classical Japanese Bible alongside the King James Version, with furigana, verse-by-verse sync, and English glosses from JMdict.",
 };
 
 export default function RootLayout({

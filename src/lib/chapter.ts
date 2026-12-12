@@ -38,8 +38,14 @@ export type Book = {
   glosses: Record<string, Gloss>;
 };
 
-export const bookNames = ["Matthew", "Mark", "Luke", "John"] as const;
+export const bookNames = ["Matthew", "Mark", "Luke", "John", "Acts", "Romans"] as const;
 export type BookName = (typeof bookNames)[number];
+
+export function bookTitle(book: BookName): string {
+  if (book === "Acts") return "Acts of the Apostles";
+  if (book === "Romans") return "Epistle to the Romans";
+  return `Gospel of ${book}`;
+}
 
 export type ChapterPageData = {
   book: BookName;

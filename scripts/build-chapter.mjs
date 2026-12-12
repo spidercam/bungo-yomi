@@ -355,6 +355,14 @@ const MODERN_H_ALLOWLIST = new Set([
   "もはん",
   "ざいひょう",
   "しょはん",
+  "あいはかり", "あせふき", "あつきひ", "あふれ", "あめふり",
+  "いいは", "いいひらき", "いいひらく", "いいふくめ", "いいふせ",
+  "いくほど", "いずれのひ", "いちじるしきひ", "うちひし", "おおくのひ",
+  "かいふく", "かしこきひと", "きざはし", "きへい", "くちは",
+  "くちはつ", "くちはて", "こくはく", "こびへつらい", "しひゃくねん",
+  "しゅへい", "しょくひん", "しょほう", "すなはま", "すひき",
+  "すべてのひと", "たいへい", "ときはな", "はつほ", "ほかのひと",
+  "ほふりば", "まえのふみ", "むほう", "ものほ", "よきひと",
 ]);
 const MODERN_DAKUTEN_ALLOWLIST = new Set([
   "きづき", "ちりぢり", "づく", "みちづれ", "やづくり",
@@ -370,10 +378,10 @@ const MODERN_DAKUTEN_ALLOWLIST = new Set([
   "つづく",
   "つづき",
   "つづけ",
-  "みかづき",
+  "みかづき", "もとづ",
 ]);
 
-const MODERN_PATTERN_ALLOWLIST = new Set(["じゆう", "くわう", "おりよき", "さりゆく", "なりゆき"]);
+const MODERN_PATTERN_ALLOWLIST = new Set(["じゆう", "くわう", "おりよき", "さりゆく", "なりゆき", "りゆう", "もりやく", "こくはく"]);
 
 function modernize(reading) {
   return MODERN[reading] ?? reading;
@@ -381,7 +389,7 @@ function modernize(reading) {
 
 function assertModernKana(reading, label) {
   if (
-    (/[ゐゑを]/.test(reading) && reading !== "きをおと") ||
+    (/[ゐゑを]/.test(reading) && !["きをおと", "ものをつくりしかみ"].includes(reading)) ||
     (/[ぢづ]/.test(reading) && !MODERN_DAKUTEN_ALLOWLIST.has(reading)) ||
     (/.[はひふへほ]/.test(reading) && !MODERN_H_ALLOWLIST.has(reading)) ||
     (!MODERN_PATTERN_ALLOWLIST.has(reading) &&
@@ -639,8 +647,14 @@ function parseKjv(source) {
   return chapters;
 }
 
-// Matthew and Luke share a supplement. Track usage across both books.
-const usedEntries = new Map([[mark, new Set()], [additions, new Set()]]);
+const actsRomans = JSON.parse(
+  fs.readFileSync(path.join(root, "data/acts-romans-glosses.json"), "utf8"),
+);
+
+// Validate shared supplements after all books using them have been built.
+const usedEntries = new Map(
+  [mark, additions, actsRomans].map((table) => [table, new Set()]),
+);
 
 function buildBook({
   id, title, meijiTitle, supplement, sharedGlosses = glosses,
@@ -795,13 +809,23 @@ const markGlosses = buildBook({
 });
 
 const sharedGlosses = { ...glosses, ...markGlosses };
-buildBook({
+const matthewGlosses = buildBook({
   id: "matthew", title: "マタイ傳福音書", meijiTitle: "馬太傳福音書",
   supplement: additions, sharedGlosses,
 });
-buildBook({
+const lukeGlosses = buildBook({
   id: "luke", title: "ルカ傳福音書", meijiTitle: "路加傳福音書",
   supplement: additions, sharedGlosses,
+});
+
+const gospelGlosses = { ...sharedGlosses, ...matthewGlosses, ...lukeGlosses };
+buildBook({
+  id: "acts", title: "使徒行傳", meijiTitle: "使徒行傳",
+  supplement: actsRomans, sharedGlosses: gospelGlosses,
+});
+buildBook({
+  id: "romans", title: "ロマ人への書", meijiTitle: "羅馬書",
+  supplement: actsRomans, sharedGlosses: gospelGlosses,
 });
 
 for (const [supplement, used] of usedEntries) {
