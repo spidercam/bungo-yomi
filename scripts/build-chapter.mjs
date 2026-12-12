@@ -358,17 +358,65 @@ function collectIds(paragraphs) {
   return ids;
 }
 
+function parseKjv(source) {
+  const chapters = new Map();
+  let chapterNumber = null;
+  let expectedVerse = 1;
+  let verses = [];
+
+  function finishChapter() {
+    if (chapterNumber === null) return;
+    chapters.set(chapterNumber, verses);
+    verses = [];
+  }
+
+  for (const rawLine of source.split("\n")) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const heading = line.match(/^##\s*(\d+)$/);
+    if (heading) {
+      finishChapter();
+      chapterNumber = Number(heading[1]);
+      expectedVerse = 1;
+      continue;
+    }
+    if (chapterNumber === null) {
+      throw new Error(`KJV verse before a chapter heading: ${line}`);
+    }
+    const match = line.match(/^(\d+)\s+([\s\S]+)$/);
+    if (!match) throw new Error(`Bad KJV line: ${line}`);
+    const n = Number(match[1]);
+    if (n !== expectedVerse) {
+      throw new Error(
+        `Expected KJV ${chapterNumber}:${expectedVerse}, got ${n}`,
+      );
+    }
+    expectedVerse += 1;
+    verses.push({ n, text: match[2] });
+  }
+  finishChapter();
+  return chapters;
+}
+
 const meijiChapters = parseMeiji(
   fs.readFileSync(path.join(root, "data/meiji-john.wiki"), "utf8"),
 );
 const taishoChapters = parseTaisho(
   fs.readFileSync(path.join(root, "data/taisho-marked.txt"), "utf8"),
 );
+const kjvChapters = parseKjv(
+  fs.readFileSync(path.join(root, "data/kjv-john.txt"), "utf8"),
+);
 
 const chapterNumbers = [...taishoChapters.keys()].sort((a, b) => a - b);
 if (meijiChapters.length !== chapterNumbers.length) {
   throw new Error(
     `Expected ${chapterNumbers.length} Meiji chapters, got ${meijiChapters.length}`,
+  );
+}
+if (kjvChapters.size !== chapterNumbers.length) {
+  throw new Error(
+    `Expected ${chapterNumbers.length} KJV chapters, got ${kjvChapters.size}`,
   );
 }
 if (chapterNumbers.some((n, index) => n !== index + 1)) {
@@ -379,10 +427,16 @@ const used = new Set();
 const chapters = chapterNumbers.map((number, index) => {
   const meiji = meijiChapters[index];
   const taisho = taishoChapters.get(number);
+  const kjv = kjvChapters.get(number);
   const meijiVerses = meiji.flat();
   if (meijiVerses.length !== taisho.length) {
     throw new Error(
       `Chapter ${number}: ${taisho.length} Taisho verses and ${meijiVerses.length} Meiji verses`,
+    );
+  }
+  if (!kjv || kjv.length !== taisho.length) {
+    throw new Error(
+      `Chapter ${number}: ${taisho.length} Taisho verses and ${kjv?.length ?? 0} KJV verses`,
     );
   }
   const breaks = new Set(meiji.map((paragraph) => paragraph.at(-1).n));
@@ -407,6 +461,7 @@ const chapters = chapterNumbers.map((number, index) => {
         paragraphs: meiji,
       },
     ],
+    kjv,
   };
 });
 

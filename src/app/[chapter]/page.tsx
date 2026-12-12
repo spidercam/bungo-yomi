@@ -18,8 +18,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { chapter } = await params;
   return {
-    title: `Classical Japanese — Gospel of John ${chapter}`,
-    description: `Read John ${chapter} in the classical Japanese Bible, with furigana and English glosses from JMdict.`,
+    title: `文語読み — Gospel of John ${chapter} (Bungo & KJV)`,
+    description: `Read John ${chapter} in the classical Japanese Bible alongside the King James Version, with furigana, verse-by-verse sync, and English glosses from JMdict.`,
   };
 }
 

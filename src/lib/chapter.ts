@@ -16,6 +16,7 @@ export type NameToken = { t: "name"; s: string; g: string };
 export type Token = TextToken | WordToken | NameToken;
 
 export type Verse = { n: number; tokens: Token[] };
+export type KjvVerse = { n: number; text: string };
 
 export type Edition = {
   id: "taisho" | "meiji";
@@ -28,6 +29,7 @@ export type Edition = {
 export type Chapter = {
   number: number;
   editions: Edition[];
+  kjv: KjvVerse[];
 };
 
 export type Book = {

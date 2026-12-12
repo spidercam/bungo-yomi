@@ -66,12 +66,14 @@ MIT License above.
 
 2. Bible texts
 
-   The Meiji 1880 and Taishō 1917 文語訳 New Testament wording is in the
-   public domain. In this repository that wording is in:
+   The Meiji 1880 and Taishō 1917 文語訳 New Testament wording and the
+   King James Version (1611; 1769 Cambridge standard text) wording are in
+   the public domain. In this repository that wording is in:
 
    data/taisho-marked.txt
    data/taisho-plain.json
    data/meiji-john.wiki
+   data/kjv-john.txt
    and the scripture text copied into src/data/john.json
 
 3. Furifont

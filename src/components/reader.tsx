@@ -2,16 +2,24 @@
 
 import Link from "next/link";
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Columns2,
+  ExternalLink,
+  Link2,
+} from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DEFAULT_SCRIPTURE_STEP,
+  ENGLISH_SIZES,
   FontSettings,
   SCRIPTURE_SIZES,
   type ScriptureFace,
@@ -26,6 +34,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { chapterHref, VerseNavigator } from "@/components/verse-navigator";
 import {
   isClickable,
   type ChapterPageData,
@@ -41,41 +50,53 @@ const sourceLabel = {
   note: "Study note",
 } as const;
 
-const editionTitle = {
-  taisho: "Taishō Revision",
-  meiji: "Meiji Translation",
+const editionMeta = {
+  taisho: {
+    title: "Taishō Revision",
+    shortTitle: "Taishō",
+    shortJa: "大正",
+    year: "1917",
+  },
+  meiji: {
+    title: "Meiji Translation",
+    shortTitle: "Meiji",
+    shortJa: "明治",
+    year: "1880",
+  },
 } as const;
 
 const FONT_STEP_KEY = "bungo-yomi-font-step-v2";
 const FONT_FACE_KEY = "bungo-yomi-font-face";
+const SHOW_KJV_KEY = "bungo-yomi-show-kjv";
+const SHOW_FURIGANA_KEY = "bungo-yomi-show-furigana";
+const SHOW_GLOSS_HINTS_KEY = "bungo-yomi-show-gloss-hints";
 
 type GlossPayload = {
   gloss: Gloss;
   ruby?: string;
 };
 
-function nearestVerse(): string | undefined {
-  if (window.scrollY <= 120) return;
-  const marks = [...document.querySelectorAll<HTMLElement>(".verse-mark")];
-  if (!marks.length) return;
-  return marks.reduce((best, mark) => {
-    const goal = 96;
-    const dist = Math.abs(mark.getBoundingClientRect().top - goal);
-    const bestDist = Math.abs(best.getBoundingClientRect().top - goal);
-    return dist < bestDist ? mark : best;
-  }).dataset.verse;
+function nearestVerse(): number | undefined {
+  if (window.scrollY <= 100) return undefined;
+  const anchors = [
+    ...document.querySelectorAll<HTMLElement>("[data-verse-anchor]"),
+  ];
+  if (!anchors.length) return undefined;
+  const goal = 112;
+  const best = anchors.reduce((closest, el) => {
+    const dist = Math.abs(el.getBoundingClientRect().top - goal);
+    const closestDist = Math.abs(closest.getBoundingClientRect().top - goal);
+    return dist < closestDist ? el : closest;
+  });
+  const parsed = Number(best.dataset.verseAnchor);
+  return Number.isInteger(parsed) ? parsed : undefined;
 }
 
-function restoreVerse(verse: string | undefined) {
+function restoreVerseInstant(verse: number | undefined) {
   if (!verse) return;
   document
-    .querySelector(`.verse-mark[data-verse="${verse}"]`)
-    ?.scrollIntoView({ block: "start" });
-}
-
-function chapterHref(chapterNumber: number, editionId: Edition["id"]): string {
-  const pathname = chapterNumber === 1 ? "/" : `/${chapterNumber}/`;
-  return editionId === "meiji" ? `${pathname}?ed=meiji` : pathname;
+    .querySelector<HTMLElement>(`[data-verse-anchor="${verse}"]`)
+    ?.scrollIntoView({ block: "start", behavior: "instant" });
 }
 
 export function Reader({ data }: { data: ChapterPageData }) {
@@ -83,7 +104,14 @@ export function Reader({ data }: { data: ChapterPageData }) {
   const [editionId, setEditionId] = useState<Edition["id"]>("taisho");
   const [fontStep, setFontStep] = useState(DEFAULT_SCRIPTURE_STEP);
   const [fontFace, setFontFace] = useState<ScriptureFace>("serif");
-  const pendingVerse = useRef<string | undefined>(undefined);
+  const [showKjv, setShowKjv] = useState(true);
+  const [showFurigana, setShowFurigana] = useState(true);
+  const [showGlossHints, setShowGlossHints] = useState(true);
+  const [activeVerse, setActiveVerse] = useState(1);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  const pendingVerse = useRef<number | undefined>(undefined);
+  const jumpLockUntil = useRef<number>(0);
   const glossHandle = useMemo(() => createPopoverHandle<GlossPayload>(), []);
 
   const previousChapter = chapter.number > 1 ? chapter.number - 1 : undefined;
@@ -93,6 +121,40 @@ export function Reader({ data }: { data: ChapterPageData }) {
     chapter.editions.find((item) => item.id === editionId) ??
     chapter.editions[0];
 
+  const kjvByVerse = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const verse of chapter.kjv) {
+      map.set(verse.n, verse.text);
+    }
+    return map;
+  }, [chapter.kjv]);
+
+  const totalVerses = chapter.kjv.length;
+
+  const jumpToVerse = useCallback(
+    (verseNumber: number, updateHash = false) => {
+      const clamped = Math.max(1, Math.min(totalVerses, verseNumber));
+      const target = document.querySelector<HTMLElement>(
+        `[data-verse-anchor="${clamped}"]`,
+      );
+      if (!target) return;
+      setActiveVerse(clamped);
+      jumpLockUntil.current = performance.now() + 550;
+      target.scrollIntoView({ block: "start", behavior: "smooth" });
+      if (updateHash) {
+        const url = new URL(window.location.href);
+        url.hash = `v${clamped}`;
+        window.history.replaceState(
+          null,
+          "",
+          url.pathname + url.search + url.hash,
+        );
+      }
+    },
+    [totalVerses],
+  );
+
+  // Restore saved preferences and initial hash/edition on mount
   useEffect(() => {
     const requestedEdition = new URLSearchParams(window.location.search).get(
       "ed",
@@ -101,192 +163,708 @@ export function Reader({ data }: { data: ChapterPageData }) {
       setEditionId(requestedEdition);
     }
     try {
-      const saved = Number(localStorage.getItem(FONT_STEP_KEY));
+      const savedStep = Number(localStorage.getItem(FONT_STEP_KEY));
       if (
-        Number.isInteger(saved) &&
-        saved >= 0 &&
-        saved < SCRIPTURE_SIZES.length
+        Number.isInteger(savedStep) &&
+        savedStep >= 0 &&
+        savedStep < SCRIPTURE_SIZES.length
       ) {
-        setFontStep(saved);
+        setFontStep(savedStep);
       }
       const face = localStorage.getItem(FONT_FACE_KEY);
       if (face === "serif" || face === "sans") setFontFace(face);
-    } catch {
-      // Private browsing can block storage. The default size still works.
-    }
-  }, []);
 
+      const savedKjv = localStorage.getItem(SHOW_KJV_KEY);
+      if (savedKjv === "false") setShowKjv(false);
+
+      const savedFurigana = localStorage.getItem(SHOW_FURIGANA_KEY);
+      if (savedFurigana === "false") setShowFurigana(false);
+
+      const savedHints = localStorage.getItem(SHOW_GLOSS_HINTS_KEY);
+      if (savedHints === "false") setShowGlossHints(false);
+    } catch {
+      // Private browsing can block storage; defaults remain active.
+    }
+
+    const hashMatch = window.location.hash.match(/^#v(\d+)$/);
+    if (hashMatch) {
+      const requestedVerse = Number(hashMatch[1]);
+      if (requestedVerse >= 1 && requestedVerse <= totalVerses) {
+        requestAnimationFrame(() => {
+          setActiveVerse(requestedVerse);
+          restoreVerseInstant(requestedVerse);
+        });
+      }
+    }
+  }, [totalVerses]);
+
+  // Preserve reading position across layout/typography/edition changes
   useLayoutEffect(() => {
     const verse = pendingVerse.current;
     if (!verse) return;
     pendingVerse.current = undefined;
-    restoreVerse(verse);
-  }, [fontStep, fontFace, editionId]);
+    restoreVerseInstant(verse);
+  }, [fontStep, fontFace, editionId, showKjv, showFurigana]);
 
-  function chooseEdition(next: Edition["id"]) {
-    if (next === edition.id) return;
+  // Sync active verse and reading progress bar as the user scrolls
+  useEffect(() => {
+    let rafId = 0;
+
+    const updateFromScroll = () => {
+      rafId = 0;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const progress = Math.min(
+        100,
+        Math.max(0, (window.scrollY / maxScroll) * 100),
+      );
+      setScrollProgress(progress);
+
+      if (performance.now() < jumpLockUntil.current) return;
+
+      if (window.scrollY <= 48) {
+        setActiveVerse(1);
+        return;
+      }
+
+      if (window.innerHeight + window.scrollY >= doc.scrollHeight - 28) {
+        setActiveVerse(totalVerses);
+        return;
+      }
+
+      const anchors = [
+        ...document.querySelectorAll<HTMLElement>("[data-verse-anchor]"),
+      ];
+      if (!anchors.length) return;
+
+      const focusLine = Math.min(window.innerHeight * 0.28, 220);
+      let candidate = anchors[0];
+
+      for (const el of anchors) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= focusLine && rect.bottom >= focusLine) {
+          candidate = el;
+          break;
+        }
+        if (rect.top <= focusLine) {
+          candidate = el;
+        } else {
+          break;
+        }
+      }
+
+      const nextVerse = Number(candidate.dataset.verseAnchor);
+      if (Number.isInteger(nextVerse)) {
+        setActiveVerse((prev) => (prev === nextVerse ? prev : nextVerse));
+      }
+    };
+
+    const scheduleUpdate = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateFromScroll);
+      }
+    };
+
+    updateFromScroll();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+    };
+  }, [editionId, showKjv, totalVerses]);
+
+  const chooseEdition = useCallback(
+    (next: Edition["id"]) => {
+      if (next === edition.id) return;
+      pendingVerse.current = nearestVerse();
+      glossHandle.close();
+      setEditionId(next);
+      const url = new URL(window.location.href);
+      if (next === "taisho") {
+        url.searchParams.delete("ed");
+      } else {
+        url.searchParams.set("ed", next);
+      }
+      window.history.replaceState(
+        null,
+        "",
+        url.pathname + url.search + url.hash,
+      );
+    },
+    [edition.id, glossHandle],
+  );
+
+  const changeFontStep = useCallback(
+    (next: number) => {
+      if (next === fontStep || next < 0 || next >= SCRIPTURE_SIZES.length) {
+        return;
+      }
+      pendingVerse.current = nearestVerse();
+      glossHandle.close();
+      setFontStep(next);
+      try {
+        localStorage.setItem(FONT_STEP_KEY, String(next));
+      } catch {
+        // Storage unavailable
+      }
+    },
+    [fontStep, glossHandle],
+  );
+
+  const changeFontFace = useCallback(
+    (next: ScriptureFace) => {
+      if (next === fontFace) return;
+      pendingVerse.current = nearestVerse();
+      glossHandle.close();
+      setFontFace(next);
+      try {
+        localStorage.setItem(FONT_FACE_KEY, next);
+      } catch {
+        // Storage unavailable
+      }
+    },
+    [fontFace, glossHandle],
+  );
+
+  const toggleKjv = useCallback(() => {
     pendingVerse.current = nearestVerse();
     glossHandle.close();
-    setEditionId(next);
-    const url = new URL(window.location.href);
-    if (next === "taisho") {
-      url.searchParams.delete("ed");
-    } else {
-      url.searchParams.set("ed", next);
-    }
-    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-  }
+    setShowKjv((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SHOW_KJV_KEY, String(next));
+      } catch {
+        // Storage unavailable
+      }
+      return next;
+    });
+  }, [glossHandle]);
 
-  function changeFontStep(next: number) {
-    if (next === fontStep || next < 0 || next >= SCRIPTURE_SIZES.length) return;
+  const toggleFurigana = useCallback(() => {
     pendingVerse.current = nearestVerse();
-    glossHandle.close();
-    setFontStep(next);
-    try {
-      localStorage.setItem(FONT_STEP_KEY, String(next));
-    } catch {
-      // The size still changes for this visit.
-    }
-  }
+    setShowFurigana((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SHOW_FURIGANA_KEY, String(next));
+      } catch {
+        // Storage unavailable
+      }
+      return next;
+    });
+  }, []);
 
-  function changeFontFace(next: ScriptureFace) {
-    if (next === fontFace) return;
-    pendingVerse.current = nearestVerse();
-    glossHandle.close();
-    setFontFace(next);
-    try {
-      localStorage.setItem(FONT_FACE_KEY, next);
-    } catch {
-      // The face still changes for this visit.
-    }
-  }
+  const toggleGlossHints = useCallback(() => {
+    setShowGlossHints((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SHOW_GLOSS_HINTS_KEY, String(next));
+      } catch {
+        // Storage unavailable
+      }
+      return next;
+    });
+  }, []);
+
+  // Keyboard shortcuts for verse-by-verse reading
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (event.key === "j") {
+        event.preventDefault();
+        glossHandle.close();
+        jumpToVerse(activeVerse + 1);
+      } else if (event.key === "k") {
+        event.preventDefault();
+        glossHandle.close();
+        jumpToVerse(activeVerse - 1);
+      } else if (event.key === "p") {
+        event.preventDefault();
+        toggleKjv();
+      } else if (event.key === "f") {
+        event.preventDefault();
+        toggleFurigana();
+      } else if (event.key === "e") {
+        event.preventDefault();
+        chooseEdition(edition.id === "taisho" ? "meiji" : "taisho");
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    activeVerse,
+    chooseEdition,
+    edition.id,
+    glossHandle,
+    jumpToVerse,
+    toggleFurigana,
+    toggleKjv,
+  ]);
+
+  const currentEditionMeta = editionMeta[edition.id];
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div>
-            <p className="font-serif text-lg leading-tight" title={edition.book}>
-              Gospel of John
-            </p>
+      {/* Sticky editorial header */}
+      <header className="sticky top-0 z-30 border-b border-border/75 bg-background/90 backdrop-blur-md">
+        <div
+          className={cn(
+            "mx-auto flex h-14 items-center justify-between gap-2 px-4 sm:px-6",
+            showKjv ? "max-w-6xl" : "max-w-3xl",
+          )}
+        >
+          {/* Left: Title + live synced chapter/verse navigator */}
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <Link
+              href={chapterHref(1, edition.id)}
+              className="hidden items-baseline gap-2 transition-opacity hover:opacity-80 sm:flex"
+              title={`${edition.book} — Gospel of John`}
+            >
+              <span
+                className="font-serif text-base font-medium tracking-wide text-foreground"
+                lang="ja"
+              >
+                文語読み
+              </span>
+              <span className="text-border" aria-hidden>
+                /
+              </span>
+            </Link>
+
+            <VerseNavigator
+              chapterNumber={chapter.number}
+              chapterCount={chapterCount}
+              verseCount={totalVerses}
+              activeVerse={activeVerse}
+              editionId={edition.id}
+              onSelectVerse={(v) => jumpToVerse(v, true)}
+            />
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <div className="flex rounded-lg bg-muted p-0.5">
-              {chapter.editions.map((item) => (
-                <Button
-                  key={item.id}
-                  size="sm"
-                  variant={item.id === edition.id ? "default" : "ghost"}
-                  aria-pressed={item.id === edition.id}
-                  aria-label={`${editionTitle[item.id]} (${item.label}), ${item.year}`}
-                  className="h-auto flex-col gap-0 px-2.5 py-1 whitespace-normal"
-                  onClick={() => chooseEdition(item.id)}
-                >
-                  <span className="leading-tight">{editionTitle[item.id]}</span>
-                  <span
-                    className="text-[0.65rem] leading-tight font-normal opacity-70"
-                    lang="ja"
+
+          {/* Right: Edition switch + KJV parallel toggle + typography + theme */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <div
+              className="flex rounded-lg border border-border/70 bg-muted/80 p-0.5"
+              role="group"
+              aria-label="Japanese Bible edition"
+            >
+              {chapter.editions.map((item) => {
+                const meta = editionMeta[item.id];
+                const selected = item.id === edition.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={`${meta.title} (${item.label}), ${item.year}`}
+                    onClick={() => chooseEdition(item.id)}
+                    className={cn(
+                      "flex items-baseline gap-1 rounded-md px-2 py-1 text-xs font-medium transition-all sm:px-2.5",
+                      selected
+                        ? "bg-primary text-primary-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
                   >
-                    ({item.label}) {item.year}
-                  </span>
-                </Button>
-              ))}
+                    <span className="hidden sm:inline">{meta.shortTitle}</span>
+                    <span className="sm:hidden" lang="ja">
+                      {meta.shortJa}
+                    </span>
+                    <span
+                      className={cn(
+                        "text-[0.65rem] tabular-nums",
+                        selected ? "opacity-85" : "opacity-70",
+                      )}
+                    >
+                      {item.year}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+
+            <Button
+              variant={showKjv ? "secondary" : "outline"}
+              size="sm"
+              aria-pressed={showKjv}
+              aria-label={
+                showKjv
+                  ? "Hide King James Version parallel column"
+                  : "Show King James Version parallel column"
+              }
+              title={
+                showKjv ? "Hide KJV parallel column (P)" : "Show KJV parallel column (P)"
+              }
+              className={cn(
+                "h-8.5 gap-1.5 px-2.5 text-xs font-medium",
+                showKjv &&
+                  "border-primary/30 bg-primary/10 text-primary hover:bg-primary/15",
+              )}
+              onClick={toggleKjv}
+            >
+              <Columns2 className="size-3.5" />
+              <span className="hidden sm:inline">KJV</span>
+            </Button>
+
             <FontSettings
               step={fontStep}
               onStep={changeFontStep}
               face={fontFace}
               onFace={changeFontFace}
+              showFurigana={showFurigana}
+              onToggleFurigana={toggleFurigana}
+              showGlossHints={showGlossHints}
+              onToggleGlossHints={toggleGlossHints}
             />
+
             <ThemeToggle />
           </div>
         </div>
-      </header>
 
-      <main className="mx-auto max-w-[40rem] px-5 pt-10 pb-24 sm:px-6">
-        <p className="text-center text-sm tracking-[0.18em] text-muted-foreground">
-          Gospel of John
-        </p>
-        <p className="mt-1 text-center font-serif text-lg" lang="ja">
-          {edition.book}
-        </p>
-        <div className="mt-2 flex items-center justify-center gap-1 sm:gap-3">
-          <ChapterArrow
-            direction="previous"
-            targetChapter={previousChapter}
-            editionId={edition.id}
-          />
-          <h1 className="min-w-24 text-center font-serif text-8xl leading-none font-normal">
-            {chapter.number}
-          </h1>
-          <ChapterArrow
-            direction="next"
-            targetChapter={nextChapter}
-            editionId={edition.id}
+        {/* Reading progress hairline */}
+        <div
+          className="h-[2px] w-full bg-transparent"
+          aria-hidden
+        >
+          <div
+            className="h-full bg-primary/70 transition-[width] duration-100 ease-out"
+            style={{ width: `${scrollProgress}%` }}
           />
         </div>
-        <p className="mt-1 text-center text-xs tracking-[0.18em] text-muted-foreground">
-          Chapter {chapter.number} of {chapterCount}
-        </p>
-        <p className="mt-4 text-center text-sm text-muted-foreground">
-          Press a kanji or a name to open its English meaning.
-        </p>
-        <p className="mx-auto mt-3 max-w-md text-center text-sm leading-relaxed text-muted-foreground">
-          <EditionNote id={edition.id} />
-        </p>
+      </header>
 
-        <article
-          lang="ja"
-          className={
-            fontFace === "sans"
-              ? "scripture scripture-sans mt-10"
-              : "scripture mt-10"
-          }
-          style={{ fontSize: SCRIPTURE_SIZES[fontStep] }}
-        >
-          {edition.paragraphs.map((paragraph, index) => (
-            <p key={`${edition.id}-${index}`}>
-              {paragraph.map((verse) => (
-                <span key={verse.n}>
-                  <span className="verse-mark" data-verse={verse.n}>
-                    {verse.n}
+      <main
+        className={cn(
+          "mx-auto px-4 pt-8 pb-24 transition-[max-width] duration-200 sm:px-6 sm:pt-10",
+          showKjv ? "max-w-6xl" : "max-w-[44rem]",
+        )}
+      >
+        {/* Editorial Chapter Masthead */}
+        <section className="mx-auto max-w-2xl text-center">
+          <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
+            <span>Gospel of John</span>
+            <span className="text-border" aria-hidden>
+              ·
+            </span>
+            <span lang="ja" className="font-serif tracking-[0.12em] normal-case">
+              {edition.book}
+            </span>
+          </p>
+
+          <div className="mt-3 flex items-center justify-center gap-4 sm:gap-6">
+            <ChapterArrow
+              direction="previous"
+              targetChapter={previousChapter}
+              editionId={edition.id}
+            />
+            <div className="min-w-24">
+              <h1 className="font-serif text-6xl leading-none font-normal tracking-tight sm:text-7xl">
+                {chapter.number}
+              </h1>
+              <p className="mt-1.5 text-[0.7rem] tracking-[0.2em] text-muted-foreground uppercase">
+                Chapter {chapter.number} of {chapterCount}
+              </p>
+            </div>
+            <ChapterArrow
+              direction="next"
+              targetChapter={nextChapter}
+              editionId={edition.id}
+            />
+          </div>
+
+          <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground">
+            <EditionNote id={edition.id} />
+          </p>
+
+          <p className="mt-2.5 text-xs text-muted-foreground/85">
+            Tap any kanji or name for its English gloss
+            {showKjv ? " · Scroll to read verse-by-verse with KJV" : ""}
+          </p>
+        </section>
+
+        {/* Parallel Column Header Bar (when KJV is visible) */}
+        {showKjv ? (
+          <div className="mt-9">
+            <div className="hidden grid-cols-[minmax(0,1.28fr)_minmax(0,1fr)] items-end border-b border-border pb-3 md:grid">
+              <div className="flex items-baseline justify-between pr-7 pl-9">
+                <div className="flex items-baseline gap-2.5">
+                  <span
+                    className="font-serif text-base font-medium text-foreground"
+                    lang="ja"
+                  >
+                    {edition.label}
                   </span>
-                  {verse.tokens.map((token, tokenIndex) => (
-                    <TokenView
-                      key={`${verse.n}-${tokenIndex}`}
-                      id={`${edition.id}-${verse.n}-${tokenIndex}`}
-                      token={token}
-                      gloss={
-                        isClickable(token) ? glosses[token.g] : undefined
-                      }
-                      handle={glossHandle}
-                    />
-                  ))}
+                  <span className="text-xs text-muted-foreground">
+                    {currentEditionMeta.title} ({edition.year})
+                  </span>
+                </div>
+                <span className="text-[0.7rem] tracking-wide text-muted-foreground/80">
+                  Classical Japanese
                 </span>
-              ))}
-            </p>
-          ))}
-        </article>
+              </div>
+              <div className="flex items-baseline justify-between border-l border-border/60 pl-7 pr-3">
+                <div className="flex items-baseline gap-2.5">
+                  <span className="font-serif text-base font-medium text-foreground">
+                    King James Version
+                  </span>
+                  <span className="text-xs text-muted-foreground">English</span>
+                </div>
+                <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/60 px-2 py-0.5 text-[0.68rem] font-medium text-muted-foreground">
+                  <Link2 className="size-3 text-primary" />
+                  Synced
+                </span>
+              </div>
+            </div>
 
+            {/* Parallel Verse-by-Verse Reader */}
+            <div
+              className={cn(
+                "mt-2 sm:mt-3",
+                !showGlossHints && "gloss-hints-off",
+              )}
+            >
+              {edition.paragraphs.map((paragraph, paragraphIndex) => (
+                <section
+                  key={`${edition.id}-p-${paragraphIndex}`}
+                  className={cn(
+                    paragraphIndex > 0 &&
+                      "mt-6 border-t border-border/45 pt-5",
+                  )}
+                >
+                  <div className="space-y-1">
+                    {paragraph.map((verse) => {
+                      const isActive = activeVerse === verse.n;
+                      const kjvText = kjvByVerse.get(verse.n) ?? "";
+                      return (
+                        <div
+                          key={verse.n}
+                          id={`v${verse.n}`}
+                          data-verse-anchor={verse.n}
+                          data-active={isActive ? "true" : undefined}
+                          className="verse-row group relative rounded-lg md:grid md:grid-cols-[minmax(0,1.28fr)_minmax(0,1fr)]"
+                        >
+                          {/* Active / hover vertical accent indicator */}
+                          <span
+                            aria-hidden
+                            className={cn(
+                              "pointer-events-none absolute top-2 bottom-2 left-0 w-[2.5px] rounded-full transition-colors duration-200",
+                              isActive
+                                ? "bg-primary"
+                                : "bg-transparent group-hover:bg-primary/35",
+                            )}
+                          />
+
+                          {/* Left column: Japanese Bungo verse */}
+                          <div className="flex items-start gap-2.5 py-2.5 pr-3 pl-3.5 md:gap-3 md:py-3 md:pr-7 md:pl-4">
+                            <button
+                              type="button"
+                              onClick={() => jumpToVerse(verse.n, true)}
+                              aria-label={`Verse ${verse.n}`}
+                              className={cn(
+                                "verse-mark w-6 shrink-0 cursor-pointer text-right text-xs font-medium transition-colors sm:w-7",
+                                showFurigana
+                                  ? "pt-[0.88em]"
+                                  : "pt-[0.45em]",
+                                isActive
+                                  ? "font-semibold text-primary"
+                                  : "text-muted-foreground/75 hover:text-foreground",
+                              )}
+                            >
+                              {verse.n}
+                            </button>
+                            <p
+                              lang="ja"
+                              className={cn(
+                                "scripture min-w-0 flex-1",
+                                fontFace === "sans" && "scripture-sans",
+                                !showFurigana && "scripture-no-furigana",
+                              )}
+                              style={{ fontSize: SCRIPTURE_SIZES[fontStep] }}
+                            >
+                              {verse.tokens.map((token, tokenIndex) => (
+                                <TokenView
+                                  key={`${verse.n}-${tokenIndex}`}
+                                  id={`${edition.id}-${verse.n}-${tokenIndex}`}
+                                  token={token}
+                                  gloss={
+                                    isClickable(token)
+                                      ? glosses[token.g]
+                                      : undefined
+                                  }
+                                  handle={glossHandle}
+                                />
+                              ))}
+                            </p>
+                          </div>
+
+                          {/* Right column: English KJV verse */}
+                          <div
+                            lang="en"
+                            className={cn(
+                              "pb-3 pr-3 pl-11 md:border-l md:border-border/55 md:py-3 md:pr-4 md:pl-7",
+                            )}
+                          >
+                            <div
+                              className={cn(
+                                "border-l-2 border-border/65 pl-3.5 md:border-l-0 md:pl-0",
+                                showFurigana
+                                  ? "md:pt-[0.55em]"
+                                  : "md:pt-[0.15em]",
+                              )}
+                            >
+                              <p
+                                className={cn(
+                                  "scripture-en text-foreground/88",
+                                  fontFace === "sans" && "scripture-en-sans",
+                                )}
+                                style={{ fontSize: ENGLISH_SIZES[fontStep] }}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => jumpToVerse(verse.n, true)}
+                                  aria-label={`KJV verse ${verse.n}`}
+                                  className={cn(
+                                    "verse-mark mr-1.5 hidden cursor-pointer align-super text-[0.68em] font-medium transition-colors md:inline",
+                                    isActive
+                                      ? "font-semibold text-primary"
+                                      : "text-muted-foreground/75 hover:text-foreground",
+                                  )}
+                                >
+                                  {verse.n}
+                                </button>
+                                <span>{kjvText}</span>
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </div>
+        ) : (
+          /* Single-column focused Japanese prose layout when KJV is toggled off */
+          <article
+            lang="ja"
+            className={cn(
+              "scripture scripture-prose mt-10",
+              fontFace === "sans" && "scripture-sans",
+              !showFurigana && "scripture-no-furigana",
+              !showGlossHints && "gloss-hints-off",
+            )}
+            style={{ fontSize: SCRIPTURE_SIZES[fontStep] }}
+          >
+            {edition.paragraphs.map((paragraph, index) => (
+              <p key={`${edition.id}-${index}`}>
+                {paragraph.map((verse) => {
+                  const isActive = activeVerse === verse.n;
+                  return (
+                    <span
+                      key={verse.n}
+                      id={`v${verse.n}`}
+                      data-verse-anchor={verse.n}
+                      className="scroll-mt-28"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => jumpToVerse(verse.n, true)}
+                        className={cn(
+                          "verse-mark verse-mark-inline cursor-pointer transition-colors",
+                          isActive
+                            ? "font-semibold text-primary"
+                            : "hover:text-foreground",
+                        )}
+                      >
+                        {verse.n}
+                      </button>
+                      {verse.tokens.map((token, tokenIndex) => (
+                        <TokenView
+                          key={`${verse.n}-${tokenIndex}`}
+                          id={`${edition.id}-${verse.n}-${tokenIndex}`}
+                          token={token}
+                          gloss={
+                            isClickable(token) ? glosses[token.g] : undefined
+                          }
+                          handle={glossHandle}
+                        />
+                      ))}
+                    </span>
+                  );
+                })}
+              </p>
+            ))}
+          </article>
+        )}
+
+        {/* Bottom Chapter Navigation */}
         <nav
           aria-label="Chapter navigation"
-          className="mt-12 flex items-center justify-center gap-4"
+          className="mt-14 flex items-center justify-between gap-3 border-t border-border/80 pt-8"
         >
-          <ChapterArrow
-            direction="previous"
-            targetChapter={previousChapter}
-            editionId={edition.id}
-          />
-          <span className="text-xs tracking-[0.18em] text-muted-foreground">
-            Chapter {chapter.number} of {chapterCount}
+          {previousChapter ? (
+            <Link
+              href={chapterHref(previousChapter, edition.id)}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "h-auto gap-2 px-4 py-2.5",
+              )}
+            >
+              <ChevronLeft className="size-4 text-muted-foreground" />
+              <span className="text-left">
+                <span className="block text-[0.65rem] tracking-wider text-muted-foreground uppercase">
+                  Previous
+                </span>
+                <span className="font-serif text-sm font-medium">
+                  John {previousChapter}
+                </span>
+              </span>
+            </Link>
+          ) : (
+            <div />
+          )}
+
+          <span className="text-xs tracking-[0.18em] text-muted-foreground uppercase">
+            Chapter {chapter.number} / {chapterCount}
           </span>
-          <ChapterArrow
-            direction="next"
-            targetChapter={nextChapter}
-            editionId={edition.id}
-          />
+
+          {nextChapter ? (
+            <Link
+              href={chapterHref(nextChapter, edition.id)}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "h-auto gap-2 px-4 py-2.5",
+              )}
+            >
+              <span className="text-right">
+                <span className="block text-[0.65rem] tracking-wider text-muted-foreground uppercase">
+                  Next
+                </span>
+                <span className="font-serif text-sm font-medium">
+                  John {nextChapter}
+                </span>
+              </span>
+              <ChevronRight className="size-4 text-muted-foreground" />
+            </Link>
+          ) : (
+            <div />
+          )}
         </nav>
 
+        {/* Shared Interactive Gloss Popover */}
         <Popover
           handle={glossHandle}
           onOpenChange={(nextOpen, details) => {
@@ -305,7 +883,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
         >
           {({ payload }) => (
             <PopoverContent
-              className="w-[min(22rem,calc(100vw-1.5rem))] gap-3 p-4"
+              className="w-[min(23rem,calc(100vw-1.5rem))] gap-3.5 p-4 shadow-lg"
               align="start"
               sideOffset={8}
             >
@@ -314,38 +892,37 @@ export function Reader({ data }: { data: ChapterPageData }) {
           )}
         </Popover>
 
-        <footer className="mt-12 space-y-3 border-t border-border pt-6 text-sm leading-relaxed text-muted-foreground">
+        {/* Scholarly Colophon Footer */}
+        <footer className="mt-14 space-y-3 border-t border-border/70 pt-6 text-xs leading-relaxed text-muted-foreground sm:text-[0.8125rem]">
           <p>
             The Meiji New Testament (<span lang="ja">明治元訳</span>) is from
-            1880. The Old Testament was finished in 1887, which is why the
-            whole Bible is often dated 1887. The Taishō Revision (
-            <span lang="ja">大正改訳</span>) is from 1917. Both texts are in
-            the public domain. The Meiji wording follows the public
-            transcription of the 1904 New Testament (
-            <span lang="ja">新約全書</span>). Furigana is in modern kana. The
-            characters of the text itself are unchanged. The typefaces are{" "}
+            1880 (the Old Testament was completed in 1887). The Taishō Revision
+            (<span lang="ja">大正改訳</span>) is from 1917. Both Japanese texts
+            and the King James Version English text are in the public domain.
+            The Meiji wording follows the public transcription of the 1904 New
+            Testament (<span lang="ja">新約全書</span>). Furigana is rendered in
+            modern kana while the base characters remain unchanged.
+          </p>
+          <p>
+            Typefaces:{" "}
             <a
               className="underline decoration-border underline-offset-4 hover:text-foreground"
               href="https://furifont.antfu.me/"
             >
               Furifont
             </a>{" "}
-            serif and sans (SIL Open Font License, built from Source Han).
-            Furifont&apos;s own furigana is turned off, so the reading above
-            each kanji is the one marked on this page.
-          </p>
-          <p>
-            English glosses are shortened from{" "}
+            serif and sans (SIL Open Font License, built from Source Han;
+            built-in furigana disabled so readings match this edition). English
+            glosses are shortened from{" "}
             <a
               className="underline decoration-border underline-offset-4 hover:text-foreground"
               href="https://www.edrdg.org/jmdict/j_jmdict.html"
             >
               JMdict
             </a>{" "}
-            and JMnedict (Electronic Dictionary Research and Development Group)
-            and are shared under CC BY-SA 4.0. Notes marked{" "}
+            and JMnedict (EDRDG) under CC BY-SA 4.0. Notes marked{" "}
             <span lang="ja">文語の注</span> are study notes for literary
-            Japanese, not dictionary entries.
+            Japanese.
           </p>
         </footer>
       </main>
@@ -372,7 +949,7 @@ function ChapterArrow({
       <Button
         variant="ghost"
         size="icon"
-        className="size-11 shrink-0 rounded-full"
+        className="size-10 shrink-0 rounded-full border border-transparent"
         disabled
         aria-label={label}
       >
@@ -386,8 +963,8 @@ function ChapterArrow({
       href={chapterHref(targetChapter, editionId)}
       aria-label={label}
       className={cn(
-        buttonVariants({ variant: "ghost", size: "icon" }),
-        "size-11 shrink-0 rounded-full",
+        buttonVariants({ variant: "outline", size: "icon" }),
+        "size-10 shrink-0 rounded-full bg-card/60 hover:bg-muted",
       )}
     >
       <Icon />
@@ -421,7 +998,7 @@ function TokenView({
       payload={payload}
       nativeButton={false}
       render={<span />}
-      className="inline cursor-pointer select-text underline decoration-primary/30 decoration-1 underline-offset-[0.28em] hover:bg-primary/10 data-[popup-open]:bg-primary/15 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="gloss-token inline cursor-pointer select-text underline decoration-primary/35 decoration-1 underline-offset-[0.28em] hover:bg-primary/12 hover:decoration-primary/70 data-[popup-open]:bg-primary/18 data-[popup-open]:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       aria-label={label}
     >
       {token.t === "word" ? (
@@ -440,66 +1017,98 @@ function EditionNote({ id }: { id: Edition["id"] }) {
   if (id === "meiji") {
     return (
       <>
-        The Meiji New Testament (<span lang="ja">明治元訳</span>) dates from
-        1880. 1887 is the year the Old Testament was finished and the whole
-        Bible was complete. This text follows the public transcription of the
-        1904 New Testament.
+        The 1880 Meiji New Testament (<span lang="ja">明治元訳</span>),
+        following the 1904 printing with modern kana furigana.
       </>
     );
   }
 
   return (
     <>
-      The 1917 Taishō Revision (<span lang="ja">大正改訳</span>). This is the
-      New Testament usually called the classical Japanese Bible (
-      <span lang="ja">文語訳</span>).
+      The 1917 Taishō Revision (<span lang="ja">大正改訳</span>), the classic
+      literary Japanese New Testament (<span lang="ja">文語訳</span>).
     </>
   );
 }
 
 function GlossCard({ gloss, ruby }: GlossPayload) {
   const query = encodeURIComponent(gloss.jisho);
+  const isNote = gloss.source === "note";
+
   return (
     <>
-      <PopoverHeader>
-        <p className="text-xs tracking-wide text-muted-foreground">
-          {gloss.pos}
-          <span className="mx-1.5">·</span>
-          {sourceLabel[gloss.source]}
-          {gloss.source === "note" ? (
-            <span lang="ja"> (文語の注)</span>
-          ) : null}
-        </p>
-        <PopoverTitle className="font-serif text-2xl leading-tight">
-          {gloss.lemma}
-        </PopoverTitle>
-        <PopoverDescription className="font-serif text-base text-foreground/80">
-          {gloss.reading}
-          {ruby && ruby !== gloss.reading ? (
-            <span className="mt-0.5 block text-sm text-muted-foreground">
-              Furigana in this passage: {ruby}
+      <PopoverHeader className="gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="rounded-md bg-muted px-1.5 py-0.5 text-[0.7rem] font-medium text-muted-foreground">
+            {gloss.pos}
+          </span>
+          <span
+            className={cn(
+              "rounded-md px-1.5 py-0.5 text-[0.7rem] font-medium",
+              isNote
+                ? "bg-note-surface text-note"
+                : "bg-primary/10 text-primary",
+            )}
+          >
+            {sourceLabel[gloss.source]}
+            {isNote ? <span lang="ja"> · 文語の注</span> : null}
+          </span>
+        </div>
+
+        <div className="flex items-baseline gap-2.5 pt-0.5">
+          <PopoverTitle
+            className="font-serif text-2xl leading-tight font-medium"
+            lang="ja"
+          >
+            {gloss.lemma}
+          </PopoverTitle>
+          <PopoverDescription
+            className="font-serif text-base text-foreground/75"
+            lang="ja"
+          >
+            {gloss.reading}
+          </PopoverDescription>
+        </div>
+
+        {ruby && ruby !== gloss.reading ? (
+          <p className="text-xs text-muted-foreground">
+            Reading here:{" "}
+            <span className="font-serif text-foreground/85" lang="ja">
+              {ruby}
             </span>
-          ) : null}
-        </PopoverDescription>
+          </p>
+        ) : null}
       </PopoverHeader>
-      <ul className="space-y-1 text-sm leading-relaxed">
-        {gloss.senses.map((sense) => (
-          <li key={sense}>{sense}</li>
-        ))}
-      </ul>
+
+      {gloss.senses.length > 1 ? (
+        <ol className="list-decimal space-y-1 pl-4 text-sm leading-relaxed text-foreground/95 marker:text-muted-foreground">
+          {gloss.senses.map((sense) => (
+            <li key={sense}>{sense}</li>
+          ))}
+        </ol>
+      ) : (
+        <p className="text-sm leading-relaxed text-foreground/95">
+          {gloss.senses[0]}
+        </p>
+      )}
+
       {gloss.note ? (
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <p className="rounded-md border border-border/70 bg-muted/55 px-2.5 py-2 text-xs leading-relaxed text-muted-foreground">
           {gloss.note}
         </p>
       ) : null}
-      <a
-        className="text-sm text-primary underline-offset-4 hover:underline"
-        href={`https://jisho.org/search/${query}`}
-        target="_blank"
-        rel="noreferrer"
-      >
-        Open &ldquo;{gloss.jisho}&rdquo; on Jisho
-      </a>
+
+      <div className="border-t border-border/70 pt-2.5">
+        <a
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-primary underline-offset-4 hover:underline"
+          href={`https://jisho.org/search/${query}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span>Open &ldquo;{gloss.jisho}&rdquo; on Jisho</span>
+          <ExternalLink className="size-3" />
+        </a>
+      </div>
     </>
   );
 }

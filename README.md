@@ -1,13 +1,13 @@
 # 文語読み
 
-A single-column reader for learning classical Japanese from the public-domain 文語訳 Bible. It covers John 1 and 2, with chapter arrows above the text.
+A parallel reader for learning classical Japanese from the public-domain 文語訳 Bible alongside the English King James Version (1611). It covers John 1 and 2, with verse-by-verse synchronized alignment, live chapter and verse navigation, and a toggleable single-column Japanese view.
 
-Two texts sit behind the switch at the top:
+Two Japanese texts sit behind the switch at the top:
 
 - **大正改訳 (1917)** is the New Testament usually called 文語訳.
 - **明治元訳 (1880)** is the earlier New Testament. The Old Testament of that translation was finished in 1887, which is why the whole Bible is often dated 1887.
 
-Kanji carry furigana in modern kana. The characters of the text itself are unchanged. Press a kanji or a name and an English gloss opens. Word senses are shortened from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) and JMnedict. A link opens the same headword on Jisho. The letter button beside the theme control changes the scripture size and switches between [Furifont](https://furifont.antfu.me/) Serif and Furifont Sans. That choice stays in this browser. Furifont’s own furigana is turned off, so the reading above each kanji stays the one marked in the text. Light and dark follow the system theme until you switch them.
+Kanji carry furigana in modern kana (which can be toggled on or off in the display menu). The characters of the text itself are unchanged. Press a kanji or a name and an English gloss opens. Word senses are shortened from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) and JMnedict. A link opens the same headword on Jisho. The display button beside the theme control changes the scripture size, switches between [Furifont](https://furifont.antfu.me/) Serif and Furifont Sans, and toggles furigana visibility. Those choices stay in this browser. Furifont’s own furigana is turned off, so the reading above each kanji stays the one marked in the text. Light and dark follow the system theme until you switch them.
 
 ## Run it
 
@@ -20,13 +20,13 @@ pnpm dev
 
 The dev server listens on port 3847. If the Furifont files are not in the checkout, `pnpm dev` downloads Furifont 0.7.0 into `src/fonts` before the server starts. The license notices stay in `public/fonts`.
 
-`pnpm chapter` rebuilds `src/data/john.json` from `data/taisho-marked.txt`, `data/meiji-john.wiki`, and `data/gloss-table.mjs`. Chapters are marked with `##` headings in the Taishō file and `== 第n章 ==` headings in the Meiji file. The 1917 verses are checked against `data/taisho-plain.json` before the file is written.
+`pnpm chapter` rebuilds `src/data/john.json` from `data/taisho-marked.txt`, `data/meiji-john.wiki`, `data/kjv-john.txt`, and `data/gloss-table.mjs`. Chapters are marked with `##` headings in the Taishō and KJV files and `== 第n章 ==` headings in the Meiji file. The 1917 verses are checked against `data/taisho-plain.json` before the file is written.
 
 `pnpm build` writes a static site to `out/`. Pushes to `master` run that build and deploy it to GitHub Pages at <https://spidercam.github.io/bungo-yomi/>.
 
 ## Sources
 
-The 1917 wording is the Taishō revision. The 1880 wording follows the public transcription of the 1904 printing of the Meiji New Testament, including that edition’s ruby, with furigana respelled in modern kana.
+The 1917 wording is the Taishō revision. The 1880 wording follows the public transcription of the 1904 printing of the Meiji New Testament, including that edition’s ruby, with furigana respelled in modern kana. The English parallel text is the King James Version (1611; 1769 Cambridge standard text), also in the public domain.
 
 English glosses are shortened from JMdict and JMnedict, Electronic Dictionary Research and Development Group, and are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Notes marked 文語の注 are study notes for literary Japanese, not dictionary entries.
 
