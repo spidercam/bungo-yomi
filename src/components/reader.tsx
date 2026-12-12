@@ -495,12 +495,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                     <span className="sm:hidden" lang="ja">
                       {meta.shortJa}
                     </span>
-                    <span
-                      className={cn(
-                        "text-[0.65rem] tabular-nums",
-                        selected ? "opacity-85" : "opacity-70",
-                      )}
-                    >
+                    <span className="text-[0.65rem] tabular-nums">
                       {item.year}
                     </span>
                   </button>
@@ -523,7 +518,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
               className={cn(
                 "h-8.5 gap-1.5 px-2.5 text-xs font-medium",
                 showKjv &&
-                  "border-primary/30 bg-primary/10 text-primary hover:bg-primary/15",
+                  "border-gloss/40 bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground",
               )}
               onClick={toggleKjv}
             >
@@ -604,7 +599,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
               <EditionNote id={edition.id} />
             </p>
 
-            <p className="mt-2.5 text-xs text-muted-foreground/85">
+            <p className="mt-2.5 text-xs text-muted-foreground">
               Tap any kanji or name for its English gloss · Scroll to track
               verse-by-verse
             </p>
@@ -630,7 +625,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                     {currentEditionMeta.title} ({edition.year})
                   </span>
                 </div>
-                <span className="text-[0.7rem] tracking-wide text-muted-foreground/80">
+                <span className="text-[0.7rem] tracking-wide text-muted-foreground">
                   Classical Japanese
                 </span>
               </div>
@@ -722,7 +717,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                                 showFurigana ? "pt-[0.88em]" : "pt-[0.45em]",
                                 isActive
                                   ? "font-semibold text-primary"
-                                  : "text-muted-foreground/75 hover:text-foreground",
+                                  : "text-muted-foreground hover:text-foreground",
                               )}
                             >
                               {verseLabel}
@@ -791,7 +786,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                                             idx === 0 && "hidden md:inline",
                                             isActive
                                               ? "font-semibold text-primary"
-                                              : "text-muted-foreground/75 hover:text-foreground",
+                                              : "text-muted-foreground hover:text-foreground",
                                           )}
                                         >
                                           {num}
@@ -1002,7 +997,7 @@ function TokenView({
       payload={payload}
       nativeButton={false}
       render={<span />}
-      className="gloss-token inline cursor-pointer select-text underline decoration-primary/35 decoration-1 underline-offset-[0.28em] hover:bg-primary/12 hover:decoration-primary/70 data-[popup-open]:bg-primary/18 data-[popup-open]:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="gloss-token inline cursor-pointer select-text underline decoration-gloss/35 decoration-1 underline-offset-[0.28em] hover:bg-secondary hover:decoration-gloss/70 data-[popup-open]:bg-accent data-[popup-open]:decoration-gloss focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       aria-label={label}
     >
       {token.t === "word" ? (
@@ -1051,7 +1046,7 @@ function GlossCard({ gloss, ruby }: GlossPayload) {
               "rounded-md px-1.5 py-0.5 text-[0.7rem] font-medium",
               isNote
                 ? "bg-note-surface text-note"
-                : "bg-primary/10 text-primary",
+                : "bg-secondary text-secondary-foreground",
             )}
           >
             {sourceLabel[gloss.source]}
