@@ -52,7 +52,9 @@ export function VerseNavigator({
         <span className="font-serif text-sm font-medium">
           John {chapterNumber}
           <span className="text-muted-foreground">:</span>
-          <span className="text-primary tabular-nums">{activeVerse}</span>
+          <span className="inline-block min-w-[2ch] text-left text-primary tabular-nums">
+            {activeVerse}
+          </span>
         </span>
         <ChevronDown className="size-3.5 text-muted-foreground" />
       </PopoverTrigger>

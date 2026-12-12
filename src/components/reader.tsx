@@ -420,12 +420,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
     <div className="min-h-screen">
       {/* Sticky editorial header */}
       <header className="sticky top-0 z-30 border-b border-border/75 bg-background/90 backdrop-blur-md">
-        <div
-          className={cn(
-            "mx-auto flex h-14 items-center justify-between gap-2 px-4 sm:px-6",
-            showKjv ? "max-w-6xl" : "max-w-3xl",
-          )}
-        >
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
           {/* Left: Title + live synced chapter/verse navigator */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
