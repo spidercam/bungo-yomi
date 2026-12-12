@@ -112,7 +112,7 @@ function restoreVerseInstant(verse: number | undefined) {
 }
 
 export function Reader({ data }: { data: ChapterPageData }) {
-  const { chapter, chapterCount, glosses } = data;
+  const { book, chapter, chapterCount, glosses } = data;
   const [editionId, setEditionId] = useState<Edition["id"]>("taisho");
   const [fontStep, setFontStep] = useState(DEFAULT_SCRIPTURE_STEP);
   const [fontFace, setFontFace] = useState<ScriptureFace>("serif");
@@ -442,9 +442,9 @@ export function Reader({ data }: { data: ChapterPageData }) {
           {/* Left: Title + live synced chapter/verse navigator */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
-              href={chapterHref(1, edition.id)}
+              href={chapterHref(book, 1, edition.id)}
               className="hidden items-baseline gap-2 transition-opacity hover:opacity-80 sm:flex"
-              title={`${edition.book} — Gospel of John`}
+              title={`${edition.book} — Gospel of ${book}`}
             >
               <span
                 className="font-serif text-base font-medium tracking-wide text-foreground"
@@ -458,6 +458,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
             </Link>
 
             <VerseNavigator
+              book={book}
               chapterNumber={chapter.number}
               chapterCount={chapterCount}
               verseCount={totalVerses}
@@ -562,7 +563,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
           {/* Editorial Chapter Masthead */}
           <section className="mx-auto max-w-2xl text-center">
             <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
-              <span>Gospel of John</span>
+              <span>Gospel of {book}</span>
               <span className="text-border" aria-hidden>
                 ·
               </span>
@@ -576,6 +577,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
 
             <div className="mt-3 flex items-center justify-center gap-4 sm:gap-6">
               <ChapterArrow
+                book={book}
                 direction="previous"
                 targetChapter={previousChapter}
                 editionId={edition.id}
@@ -589,6 +591,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                 </p>
               </div>
               <ChapterArrow
+                book={book}
                 direction="next"
                 targetChapter={nextChapter}
                 editionId={edition.id}
@@ -815,7 +818,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
         >
           {previousChapter ? (
             <Link
-              href={chapterHref(previousChapter, edition.id)}
+              href={chapterHref(book, previousChapter, edition.id)}
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
                 "h-auto gap-2 px-4 py-2.5",
@@ -827,7 +830,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                   Previous
                 </span>
                 <span className="font-serif text-sm font-medium">
-                  John {previousChapter}
+                  {book} {previousChapter}
                 </span>
               </span>
             </Link>
@@ -841,7 +844,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
 
           {nextChapter ? (
             <Link
-              href={chapterHref(nextChapter, edition.id)}
+              href={chapterHref(book, nextChapter, edition.id)}
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
                 "h-auto gap-2 px-4 py-2.5",
@@ -852,7 +855,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                   Next
                 </span>
                 <span className="font-serif text-sm font-medium">
-                  John {nextChapter}
+                  {book} {nextChapter}
                 </span>
               </span>
               <ChevronRight className="size-4 text-muted-foreground" />
@@ -930,10 +933,12 @@ export function Reader({ data }: { data: ChapterPageData }) {
 }
 
 function ChapterArrow({
+  book,
   direction,
   targetChapter,
   editionId,
 }: {
+  book: ChapterPageData["book"];
   direction: "previous" | "next";
   targetChapter?: number;
   editionId: Edition["id"];
@@ -959,7 +964,7 @@ function ChapterArrow({
 
   return (
     <Link
-      href={chapterHref(targetChapter, editionId)}
+      href={chapterHref(book, targetChapter, editionId)}
       aria-label={label}
       className={cn(
         buttonVariants({ variant: "outline", size: "icon" }),

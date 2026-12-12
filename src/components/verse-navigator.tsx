@@ -9,18 +9,22 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import type { Edition } from "@/lib/chapter";
+import { bookNames, type BookName, type Edition } from "@/lib/chapter";
 import { cn } from "@/lib/utils";
 
 export function chapterHref(
+  book: BookName,
   chapterNumber: number,
   editionId: Edition["id"],
 ): string {
-  const pathname = chapterNumber === 1 ? "/" : `/${chapterNumber}/`;
+  const pathname = book === "Mark"
+    ? `/mark/${chapterNumber}/`
+    : chapterNumber === 1 ? "/" : `/${chapterNumber}/`;
   return editionId === "meiji" ? `${pathname}?ed=meiji` : pathname;
 }
 
 export function VerseNavigator({
+  book,
   chapterNumber,
   chapterCount,
   verseCount,
@@ -28,6 +32,7 @@ export function VerseNavigator({
   editionId,
   onSelectVerse,
 }: {
+  book: BookName;
   chapterNumber: number;
   chapterCount: number;
   verseCount: number;
@@ -46,11 +51,11 @@ export function VerseNavigator({
           buttonVariants({ variant: "ghost", size: "sm" }),
           "h-8.5 gap-1.5 rounded-lg border border-border/75 bg-card/75 px-2.5 text-foreground hover:bg-muted/80",
         )}
-        aria-label={`Jump to chapter or verse, currently John ${chapterNumber}:${activeVerse}`}
+        aria-label={`Jump to book, chapter or verse, currently ${book} ${chapterNumber}:${activeVerse}`}
       >
         <BookOpen className="size-3.5 text-primary" />
         <span className="font-serif text-sm font-medium">
-          John {chapterNumber}
+          {book} {chapterNumber}
           <span className="text-muted-foreground">:</span>
           <span className="inline-block min-w-[2ch] text-left text-primary tabular-nums">
             {activeVerse}
@@ -58,7 +63,25 @@ export function VerseNavigator({
         </span>
         <ChevronDown className="size-3.5 text-muted-foreground" />
       </PopoverTrigger>
-      <PopoverContent align="start" sideOffset={8} className="w-76 gap-3 p-3.5">
+      <PopoverContent align="start" sideOffset={8} className="max-h-[80dvh] w-76 gap-3 overflow-y-auto p-3.5">
+        <nav aria-label="Gospel" className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+          {bookNames.map((name) =>
+            name === book ? (
+              <span key={name} aria-current="true" className="rounded-md bg-card py-1 text-center text-sm font-medium text-primary shadow-xs">
+                {name}
+              </span>
+            ) : (
+              <Link
+                key={name}
+                href={chapterHref(name, 1, editionId)}
+                onClick={() => setOpen(false)}
+                className="rounded-md py-1 text-center text-sm font-medium text-muted-foreground hover:text-foreground"
+              >
+                {name}
+              </Link>
+            ),
+          )}
+        </nav>
         <div>
           <div className="flex items-center justify-between">
             <p className="text-[0.7rem] font-medium tracking-wider text-muted-foreground uppercase">
@@ -83,7 +106,7 @@ export function VerseNavigator({
               ) : (
                 <Link
                   key={num}
-                  href={chapterHref(num, editionId)}
+                  href={chapterHref(book, num, editionId)}
                   onClick={() => setOpen(false)}
                   aria-label={`Chapter ${num}`}
                   className="flex h-8 items-center justify-center rounded-md text-xs font-medium tabular-nums text-foreground/85 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"

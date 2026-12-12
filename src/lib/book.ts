@@ -1,10 +1,11 @@
-import bookJson from "@/data/john.json";
-import type { Book, ChapterPageData, Gloss } from "@/lib/chapter";
+import mark from "@/data/mark.json";
+import john from "@/data/john.json";
+import type { Book, BookName, ChapterPageData, Gloss } from "@/lib/chapter";
 
-const book = bookJson as Book;
+const books: Record<BookName, Book> = { Mark: mark as Book, John: john as Book };
 
-export function getChapterNumbers(): number[] {
-  return book.chapters.map((chapter) => chapter.number);
+export function getChapterNumbers(name: BookName): number[] {
+  return books[name].chapters.map((chapter) => chapter.number);
 }
 
 /**
@@ -12,8 +13,10 @@ export function getChapterNumbers(): number[] {
  * tokens in that chapter, keeping per-route serialized payloads small.
  */
 export function getChapterPageData(
+  name: BookName,
   chapterNumber: number,
 ): ChapterPageData | undefined {
+  const book = books[name];
   const chapter = book.chapters.find((item) => item.number === chapterNumber);
   if (!chapter) return undefined;
 
@@ -32,7 +35,7 @@ export function getChapterPageData(
   }
 
   return {
-    book: book.book,
+    book: name,
     chapterCount: book.chapters.length,
     chapter,
     glosses,

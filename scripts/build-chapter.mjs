@@ -3,8 +3,8 @@ import path from "node:path";
 import { rows } from "../data/gloss-table.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
-const plain = JSON.parse(
-  fs.readFileSync(path.join(root, "data/taisho-plain.json"), "utf8"),
+const mark = JSON.parse(
+  fs.readFileSync(path.join(root, "data/mark-glosses.json"), "utf8"),
 );
 
 const glosses = {};
@@ -24,6 +24,7 @@ for (const row of rows) {
 }
 
 const NAMES = [
+  ...Object.keys(mark.notes).filter((key) => /^[ァ-ヺー]+$/.test(key)),
   "アイノム",
   "アイノン",
   "アブラハム",
@@ -407,6 +408,10 @@ const MODERN_H_ALLOWLIST = new Set([
   "てのひら",
   "のうふ",
   "はなはだ",
+  "あるひと", "ひれふし", "つくりはじめ", "みぎひだり", "ただひと",
+  "ほふ", "ひれふ", "いやはて", "しはじ", "たはた", "いほうじん",
+  "すはだ", "ただしきひと", "えいへい", "いいふら", "むほん",
+  "ざいほう", "おきふし", "としより",
   "にひゃく",
   "ごひゃく",
   "れいはい",
@@ -432,6 +437,7 @@ const MODERN_H_ALLOWLIST = new Set([
   "しょはん",
 ]);
 const MODERN_DAKUTEN_ALLOWLIST = new Set([
+  "こころづかい",
   "いろづき",
   "いろづく",
   "さかづき",
@@ -446,7 +452,7 @@ const MODERN_DAKUTEN_ALLOWLIST = new Set([
   "みかづき",
 ]);
 
-const MODERN_PATTERN_ALLOWLIST = new Set(["じゆう", "くわう"]);
+const MODERN_PATTERN_ALLOWLIST = new Set(["じゆう", "くわう", "おりよき"]);
 
 function modernize(reading) {
   return MODERN[reading] ?? reading;
@@ -521,7 +527,7 @@ function stripMarked(marked) {
   return marked.replace(/\{[^}]+\}/g, "");
 }
 
-function parseMeiji(source) {
+function parseMeiji(source, modernReadings) {
   const chapters = [];
   let paragraphs = [];
   let current = [];
@@ -574,7 +580,7 @@ function parseMeiji(source) {
     for (const match of body.matchAll(pattern)) {
       pushText(tokens, body.slice(cursor, match.index));
       const surface = match[1];
-      const reading = modernize(match[2]);
+      const reading = modernReadings ? match[2] : modernize(match[2]);
       assertModernKana(
         reading,
         `Meiji ${chapters.length + 1}:${n} (${surface})`,
@@ -595,7 +601,7 @@ function parseMeiji(source) {
   return chapters;
 }
 
-function parseTaisho(source) {
+function parseTaisho(source, plain) {
   const chapters = new Map();
   let chapterNumber = null;
   let expectedVerse = 1;
@@ -722,109 +728,151 @@ function parseKjv(source) {
   return chapters;
 }
 
-const meijiChapters = parseMeiji(
-  fs.readFileSync(path.join(root, "data/meiji-john.wiki"), "utf8"),
-);
-const taishoChapters = parseTaisho(
-  fs.readFileSync(path.join(root, "data/taisho-marked.txt"), "utf8"),
-);
-const kjvChapters = parseKjv(
-  fs.readFileSync(path.join(root, "data/kjv-john.txt"), "utf8"),
-);
+function buildBook({ id, title, meijiTitle, taisho, reference, supplement }) {
+  const plain = JSON.parse(
+    fs.readFileSync(path.join(root, `data/${reference}.json`), "utf8"),
+  );
+  const meijiChapters = parseMeiji(
+    fs.readFileSync(path.join(root, `data/meiji-${id}.wiki`), "utf8"),
+    supplement !== undefined,
+  );
+  const taishoChapters = parseTaisho(
+    fs.readFileSync(path.join(root, `data/${taisho}.txt`), "utf8"),
+    plain,
+  );
+  const kjvChapters = parseKjv(
+    fs.readFileSync(path.join(root, `data/kjv-${id}.txt`), "utf8"),
+  );
 
-const chapterNumbers = [...taishoChapters.keys()].sort((a, b) => a - b);
-if (meijiChapters.length !== chapterNumbers.length) {
-  throw new Error(
-    `Expected ${chapterNumbers.length} Meiji chapters, got ${meijiChapters.length}`,
-  );
-}
-if (kjvChapters.size !== chapterNumbers.length) {
-  throw new Error(
-    `Expected ${chapterNumbers.length} KJV chapters, got ${kjvChapters.size}`,
-  );
-}
-if (chapterNumbers.some((n, index) => n !== index + 1)) {
-  throw new Error(`Taisho chapters are not numbered from 1: ${chapterNumbers.join(", ")}`);
-}
-
-const used = new Set();
-const chapters = chapterNumbers.map((number, index) => {
-  const meiji = meijiChapters[index];
-  const taisho = taishoChapters.get(number);
-  const kjv = kjvChapters.get(number);
-  const meijiVerses = meiji.flat();
-  const meijiCovered = meijiVerses.reduce(
-    (sum, verse) => sum + ((verse.end ?? verse.n) - verse.n + 1),
-    0,
-  );
-  if (meijiCovered !== taisho.length) {
+  const chapterNumbers = [...taishoChapters.keys()].sort((a, b) => a - b);
+  if (meijiChapters.length !== chapterNumbers.length) {
     throw new Error(
-      `Chapter ${number}: ${taisho.length} Taisho verses and ${meijiCovered} Meiji verses`,
+      `Expected ${chapterNumbers.length} Meiji chapters, got ${meijiChapters.length}`,
     );
   }
-  if (!kjv || kjv.length !== taisho.length) {
+  if (kjvChapters.size !== chapterNumbers.length) {
     throw new Error(
-      `Chapter ${number}: ${taisho.length} Taisho verses and ${kjv?.length ?? 0} KJV verses`,
+      `Expected ${chapterNumbers.length} KJV chapters, got ${kjvChapters.size}`,
     );
   }
-  const breaks = new Set(
-    meiji.map((paragraph) => {
-      const last = paragraph.at(-1);
-      return last.end ?? last.n;
-    }),
-  );
-  const taishoParagraphs = groupTaisho(taisho, breaks);
-  for (const id of collectIds([...meiji, ...taishoParagraphs])) used.add(id);
+  if (chapterNumbers.some((n, index) => n !== index + 1)) {
+    throw new Error(`Taisho chapters are not numbered from 1: ${chapterNumbers.join(", ")}`);
+  }
 
-  return {
-    number,
-    editions: [
-      {
-        id: "taisho",
-        label: "大正改訳",
-        year: "1917",
-        book: "ヨハネ傳福音書",
-        paragraphs: taishoParagraphs,
-      },
-      {
-        id: "meiji",
-        label: "明治元訳",
-        year: "1880",
-        book: "約翰傳福音書",
-        paragraphs: meiji,
-      },
-    ],
-    kjv,
+  const used = new Set();
+  const chapters = chapterNumbers.map((number, index) => {
+    const meiji = meijiChapters[index];
+    const taisho = taishoChapters.get(number);
+    const kjv = kjvChapters.get(number);
+    const meijiVerses = meiji.flat();
+    const meijiCovered = meijiVerses.reduce(
+      (sum, verse) => sum + ((verse.end ?? verse.n) - verse.n + 1),
+      0,
+    );
+    if (meijiCovered !== taisho.length) {
+      throw new Error(
+        `Chapter ${number}: ${taisho.length} Taisho verses and ${meijiCovered} Meiji verses`,
+      );
+    }
+    if (!kjv || kjv.length !== taisho.length) {
+      throw new Error(
+        `Chapter ${number}: ${taisho.length} Taisho verses and ${kjv?.length ?? 0} KJV verses`,
+      );
+    }
+    const breaks = new Set(
+      meiji.map((paragraph) => {
+        const last = paragraph.at(-1);
+        return last.end ?? last.n;
+      }),
+    );
+    const taishoParagraphs = groupTaisho(taisho, breaks);
+    for (const id of collectIds([...meiji, ...taishoParagraphs])) used.add(id);
+
+    return {
+      number,
+      editions: [
+        {
+          id: "taisho",
+          label: "大正改訳",
+          year: "1917",
+          book: title,
+          paragraphs: taishoParagraphs,
+        },
+        {
+          id: "meiji",
+          label: "明治元訳",
+          year: "1880",
+          book: meijiTitle,
+          paragraphs: meiji,
+        },
+      ],
+      kjv,
+    };
+  });
+
+  const bookGlosses = {};
+  const usedNotes = new Set();
+  for (const key of used) {
+    const shared = glosses[key] ?? glosses[supplement?.aliases[key]];
+    if (shared) {
+      bookGlosses[key] = shared;
+      continue;
+    }
+    const [surface, reading] = key.split("|");
+    const name = surface === "name";
+    const lemma = name ? reading : surface;
+    const sense = supplement?.notes[key] ?? supplement?.notes[lemma];
+    if (sense) {
+      usedNotes.add(supplement.notes[key] ? key : lemma);
+      bookGlosses[key] = {
+        lemma, reading, pos: name ? "Katakana" : "In context",
+        senses: [sense], source: "note", jisho: lemma, note: "",
+      };
+    }
+  }
+  const missing = [...used].filter((id) => !bookGlosses[id]).sort();
+  const unused = supplement
+    ? [
+        ...Object.keys(supplement.aliases).filter((key) => !used.has(key)),
+        ...Object.keys(supplement.notes).filter((key) => !usedNotes.has(key)),
+      ]
+    : Object.keys(glosses).filter((key) => !used.has(key));
+
+  if (missing.length || unused.length) {
+    if (missing.length) {
+      console.error(`Missing ${missing.length} glosses:`);
+      for (const id of missing) console.error(id);
+    }
+    if (unused.length) {
+      console.error(`Unused ${unused.length} glosses:`);
+      for (const id of unused) console.error(id);
+    }
+    process.exit(1);
+  }
+
+  const book = {
+    book: title,
+    chapters,
+    glosses: supplement ? bookGlosses : glosses,
   };
-});
 
-const missing = [...used].filter((id) => !glosses[id]).sort();
-const unused = Object.keys(glosses).filter((id) => !used.has(id)).sort();
-
-if (missing.length || unused.length) {
-  if (missing.length) {
-    console.error(`Missing ${missing.length} glosses:`);
-    for (const id of missing) console.error(id);
-  }
-  if (unused.length) {
-    console.error(`Unused ${unused.length} glosses:`);
-    for (const id of unused) console.error(id);
-  }
-  process.exit(1);
+  fs.writeFileSync(
+    path.join(root, `src/data/${id}.json`),
+    `${JSON.stringify(book)}\n`,
+  );
+  console.log(
+    `Wrote ${id}.json with ${used.size} glosses and ${chapters.length} chapters (${chapters
+      .map((chapter) => chapter.editions[0].paragraphs.flat().length)
+      .join(" + ")} verses).`,
+  );
 }
 
-const book = {
-  book: "ヨハネ傳福音書",
-  chapters,
-  glosses,
-};
-
-fs.writeFileSync(
-  path.join(root, "src/data/john.json"),
-  `${JSON.stringify(book)}\n`,
-);
-console.log(
-  `Wrote john.json with ${used.size} glosses and ${chapters.length} chapters (${chapters
-    .map((chapter) => chapter.editions[0].paragraphs.flat().length)
-    .join(" + ")} verses).`,
-);
+buildBook({
+  id: "john", title: "ヨハネ傳福音書", meijiTitle: "約翰傳福音書",
+  taisho: "taisho-marked", reference: "taisho-plain",
+});
+buildBook({
+  id: "mark", title: "マルコ傳福音書", meijiTitle: "馬可傳福音書",
+  supplement: mark,
+  taisho: "taisho-mark", reference: "taisho-mark-plain",
+});
