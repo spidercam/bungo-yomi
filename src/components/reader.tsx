@@ -460,8 +460,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
             <VerseNavigator
               book={book}
               chapterNumber={chapter.number}
-              chapterCount={chapterCount}
-              verseCount={totalVerses}
+              verseCounts={data.verseCounts}
               activeVerse={activeVerse}
               editionId={edition.id}
               onSelectVerse={(v) => jumpToVerse(v, true)}

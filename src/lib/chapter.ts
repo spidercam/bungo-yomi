@@ -44,6 +44,7 @@ export type BookName = (typeof bookNames)[number];
 export type ChapterPageData = {
   book: BookName;
   chapterCount: number;
+  verseCounts: Record<BookName, number[]>;
   chapter: Chapter;
   glosses: Record<string, Gloss>;
 };

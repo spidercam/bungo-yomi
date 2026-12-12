@@ -11,6 +11,14 @@ const books: Record<BookName, Book> = {
   John: john as Book,
 };
 
+// Only send the lengths to the picker, keeping the other chapters server-side.
+const verseCounts = Object.fromEntries(
+  Object.entries(books).map(([name, book]) => [
+    name,
+    book.chapters.map((chapter) => chapter.kjv.length),
+  ]),
+) as ChapterPageData["verseCounts"];
+
 export function getChapterNumbers(name: BookName): number[] {
   return books[name].chapters.map((chapter) => chapter.number);
 }
@@ -43,6 +51,7 @@ export function getChapterPageData(
 
   return {
     book: name,
+    verseCounts,
     chapterCount: book.chapters.length,
     chapter,
     glosses,

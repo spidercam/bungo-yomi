@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BookOpen, ChevronDown } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Popover,
@@ -26,30 +26,38 @@ export function chapterHref(
 export function VerseNavigator({
   book,
   chapterNumber,
-  chapterCount,
-  verseCount,
+  verseCounts,
   activeVerse,
   editionId,
   onSelectVerse,
 }: {
   book: BookName;
   chapterNumber: number;
-  chapterCount: number;
-  verseCount: number;
+  verseCounts: Record<BookName, number[]>;
   activeVerse: number;
   editionId: Edition["id"];
   onSelectVerse: (verse: number) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const chapters = Array.from({ length: chapterCount }, (_, i) => i + 1);
-  const verses = Array.from({ length: verseCount }, (_, i) => i + 1);
+  const [selectedBook, setSelectedBook] = useState(book);
+  const [collapsed, setCollapsed] = useState(false);
+  const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
+  const current = selectedBook === book && selectedChapter === chapterNumber;
+  const cell = "flex h-10 items-center justify-center rounded-lg bg-muted/60 font-medium tabular-nums hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring [&[aria-current]]:bg-primary [&[aria-current]]:text-primary-foreground";
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={(next) => {
+      if (next) {
+        setSelectedBook(book);
+        setCollapsed(false);
+        setSelectedChapter(null);
+      }
+      setOpen(next);
+    }}>
       <PopoverTrigger
         className={cn(
           buttonVariants({ variant: "ghost", size: "sm" }),
-          "h-8.5 gap-1.5 rounded-lg border border-border/75 bg-card/75 px-2.5 text-foreground hover:bg-muted/80",
+          "h-8.5 gap-1.5 rounded-full data-popup-open:bg-muted border border-border/75 bg-card/75 px-2.5 text-foreground hover:bg-muted/80",
         )}
         aria-label={`Jump to book, chapter or verse, currently ${book} ${chapterNumber}:${activeVerse}`}
       >
@@ -67,94 +75,126 @@ export function VerseNavigator({
             {activeVerse}
           </span>
         </span>
-        <ChevronDown className="size-3.5 text-muted-foreground" />
+        <ChevronDown className="size-3.5 text-muted-foreground transition-transform in-data-popup-open:rotate-180" />
       </PopoverTrigger>
-      <PopoverContent align="start" sideOffset={8} className="max-h-[80dvh] w-76 gap-3 overflow-y-auto p-3.5">
-        <nav aria-label="Gospel" className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
-          {bookNames.map((name) =>
-            name === book ? (
-              <span key={name} aria-current="true" className="rounded-md bg-card py-1 text-center text-sm font-medium text-primary shadow-xs">
-                {name}
-              </span>
-            ) : (
-              <Link
-                key={name}
-                href={chapterHref(name, 1, editionId)}
-                onClick={() => setOpen(false)}
-                className="rounded-md py-1 text-center text-sm font-medium text-muted-foreground hover:text-foreground"
-              >
-                {name}
-              </Link>
-            ),
-          )}
-        </nav>
-        <div>
-          <div className="flex items-center justify-between">
-            <p className="text-[0.7rem] font-medium tracking-wider text-muted-foreground uppercase">
-              Chapter
-            </p>
-            <span className="text-[0.7rem] tabular-nums text-muted-foreground">
-              1–{chapterCount}
-            </span>
-          </div>
-          <div className="mt-2 grid grid-cols-7 gap-1">
-            {chapters.map((num) => {
-              const current = num === chapterNumber;
-              return current ? (
-                <span
-                  key={num}
-                  aria-current="page"
-                  aria-label={`Chapter ${num}`}
-                  className="flex h-8 items-center justify-center rounded-md bg-primary text-xs font-medium tabular-nums text-primary-foreground shadow-xs"
-                >
-                  {num}
-                </span>
-              ) : (
-                <Link
-                  key={num}
-                  href={chapterHref(book, num, editionId)}
-                  onClick={() => setOpen(false)}
-                  aria-label={`Chapter ${num}`}
-                  className="flex h-8 items-center justify-center rounded-md text-xs font-medium tabular-nums text-foreground/85 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
-                >
-                  {num}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="border-t border-border/70 pt-3">
-          <div className="flex items-center justify-between">
-            <p className="text-[0.7rem] font-medium tracking-wider text-muted-foreground uppercase">
-              Jump to verse
-            </p>
-            <span className="text-[0.7rem] tabular-nums text-muted-foreground">
-              1–{verseCount}
-            </span>
-          </div>
-          <div className="mt-2 grid max-h-56 grid-cols-7 gap-1 overflow-y-auto pr-0.5">
-            {verses.map((v) => (
+      <PopoverContent
+        align="start"
+        sideOffset={8}
+        aria-label="Choose a passage"
+        className="max-h-[min(75dvh,var(--available-height))] w-[min(22rem,100vw-2rem)] gap-0 overflow-hidden rounded-2xl p-0 shadow-xl"
+      >
+        {selectedChapter === null ? (
+          <>
+            <div className="flex items-center justify-between border-b px-4 py-2">
+              <h2 className="font-serif text-lg font-semibold">Books</h2>
               <button
-                key={v}
-                type="button"
+                className="flex h-9 items-center gap-1 rounded-full bg-primary/10 px-3 text-xs font-medium text-primary hover:bg-primary/15"
                 onClick={() => {
-                  setOpen(false);
-                  onSelectVerse(v);
+                  setCollapsed(false);
+                  setSelectedBook(book);
+                  setSelectedChapter(chapterNumber);
                 }}
-                aria-current={v === activeVerse ? "location" : undefined}
-                className={cn(
-                  "flex h-8 items-center justify-center rounded-md text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
-                  v === activeVerse
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-foreground/85 hover:bg-muted hover:text-foreground",
-                )}
               >
-                {v}
+                {book} {chapterNumber} verses <ChevronRight className="size-3.5" />
               </button>
-            ))}
-          </div>
-        </div>
+            </div>
+            <div className="overflow-y-auto overscroll-contain p-2">
+              {bookNames.map((name) => {
+                const expanded = !collapsed && selectedBook === name;
+                return (
+                  <div key={name}>
+                    <button
+                      aria-expanded={expanded}
+                      className="flex h-11 w-full items-center gap-2 rounded-lg px-2 font-medium hover:bg-muted aria-expanded:text-primary"
+                      onClick={() => {
+                        setSelectedBook(name);
+                        setCollapsed(expanded);
+                      }}
+                    >
+                      {name}
+                      <span className="ml-auto text-xs font-normal text-muted-foreground">
+                        {verseCounts[name].length} chapters
+                      </span>
+                      <ChevronDown className={cn("size-4 transition-transform", expanded && "rotate-180")} />
+                    </button>
+                    {expanded && (
+                      <div className="grid grid-cols-6 gap-1.5 px-2 pt-1 pb-3">
+                        {verseCounts[name].map((_, index) => (
+                          <button
+                            key={index}
+                            className={cell}
+                            aria-label={`Chapter ${index + 1}`}
+                            aria-current={name === book && index + 1 === chapterNumber ? "page" : undefined}
+                            onClick={() => setSelectedChapter(index + 1)}
+                          >
+                            {index + 1}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex items-center gap-2 border-b p-2">
+              <button
+                aria-label="Back to books and chapters"
+                className="grid size-9 place-items-center rounded-full hover:bg-muted"
+                onClick={() => setSelectedChapter(null)}
+              >
+                <ChevronLeft className="size-5" />
+              </button>
+              <h2 aria-live="polite" className="font-serif text-lg font-semibold">
+                {selectedBook} {selectedChapter}
+              </h2>
+              <Link
+                className="ml-auto rounded-full px-3 py-2 text-xs font-medium text-primary hover:bg-muted"
+                href={chapterHref(selectedBook, selectedChapter, editionId)}
+                onNavigate={(event) => {
+                  setOpen(false);
+                  if (current) {
+                    event.preventDefault();
+                    onSelectVerse(1);
+                  }
+                }}
+              >
+                Read chapter
+              </Link>
+            </div>
+            <div className="overflow-y-auto overscroll-contain p-4">
+              <h3 className="mb-3 text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                Verse
+              </h3>
+              <div className="grid grid-cols-6 gap-1.5">
+                {Array.from({ length: verseCounts[selectedBook][selectedChapter - 1] }, (_, i) => {
+                  const verse = i + 1;
+                  return (
+                    <Link
+                      key={verse}
+                      prefetch={false}
+                      className={cell}
+                      aria-label={`Verse ${verse}`}
+                      aria-current={current && verse === activeVerse ? "location" : undefined}
+                      href={`${chapterHref(selectedBook, selectedChapter, editionId)}#v${verse}`}
+                      onNavigate={(event) => {
+                        setOpen(false);
+                        if (current) {
+                          event.preventDefault();
+                          onSelectVerse(verse);
+                        }
+                      }}
+                    >
+                      {verse}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </>
+        )}
       </PopoverContent>
     </Popover>
   );
