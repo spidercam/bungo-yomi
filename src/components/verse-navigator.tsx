@@ -60,28 +60,35 @@ export function VerseNavigator({
       </PopoverTrigger>
       <PopoverContent align="start" sideOffset={8} className="w-76 gap-3 p-3.5">
         <div>
-          <p className="text-[0.7rem] font-medium tracking-wider text-muted-foreground uppercase">
-            Chapter
-          </p>
-          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+          <div className="flex items-center justify-between">
+            <p className="text-[0.7rem] font-medium tracking-wider text-muted-foreground uppercase">
+              Chapter
+            </p>
+            <span className="text-[0.7rem] tabular-nums text-muted-foreground">
+              1–{chapterCount}
+            </span>
+          </div>
+          <div className="mt-2 grid grid-cols-7 gap-1">
             {chapters.map((num) => {
               const current = num === chapterNumber;
               return current ? (
                 <span
                   key={num}
                   aria-current="page"
-                  className="flex items-center justify-center rounded-md bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground"
+                  aria-label={`Chapter ${num}`}
+                  className="flex h-8 items-center justify-center rounded-md bg-primary text-xs font-medium tabular-nums text-primary-foreground shadow-xs"
                 >
-                  Chapter {num}
+                  {num}
                 </span>
               ) : (
                 <Link
                   key={num}
                   href={chapterHref(num, editionId)}
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-center rounded-md border border-border/70 bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                  aria-label={`Chapter ${num}`}
+                  className="flex h-8 items-center justify-center rounded-md text-xs font-medium tabular-nums text-foreground/85 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
                 >
-                  Chapter {num}
+                  {num}
                 </Link>
               );
             })}

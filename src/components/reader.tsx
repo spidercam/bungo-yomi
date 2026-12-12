@@ -92,11 +92,23 @@ function nearestVerse(): number | undefined {
   return Number.isInteger(parsed) ? parsed : undefined;
 }
 
+function findVerseAnchor(verse: number): HTMLElement | null {
+  const direct = document.querySelector<HTMLElement>(
+    `[data-verse-anchor="${verse}"]`,
+  );
+  if (direct) return direct;
+  const anchors = document.querySelectorAll<HTMLElement>("[data-verse-anchor]");
+  for (const el of anchors) {
+    const start = Number(el.dataset.verseAnchor);
+    const end = Number(el.dataset.verseEnd ?? el.dataset.verseAnchor);
+    if (verse >= start && verse <= end) return el;
+  }
+  return null;
+}
+
 function restoreVerseInstant(verse: number | undefined) {
   if (!verse) return;
-  document
-    .querySelector<HTMLElement>(`[data-verse-anchor="${verse}"]`)
-    ?.scrollIntoView({ block: "start", behavior: "instant" });
+  findVerseAnchor(verse)?.scrollIntoView({ block: "start", behavior: "instant" });
 }
 
 export function Reader({ data }: { data: ChapterPageData }) {
@@ -135,9 +147,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
   const jumpToVerse = useCallback(
     (verseNumber: number, updateHash = false) => {
       const clamped = Math.max(1, Math.min(totalVerses, verseNumber));
-      const target = document.querySelector<HTMLElement>(
-        `[data-verse-anchor="${clamped}"]`,
-      );
+      const target = findVerseAnchor(clamped);
       if (!target) return;
       setActiveVerse(clamped);
       jumpLockUntil.current = performance.now() + 550;
@@ -666,13 +676,22 @@ export function Reader({ data }: { data: ChapterPageData }) {
                 >
                   <div className="space-y-1">
                     {paragraph.map((verse) => {
-                      const isActive = activeVerse === verse.n;
-                      const kjvText = kjvByVerse.get(verse.n) ?? "";
+                      const verseEnd = verse.end ?? verse.n;
+                      const isActive =
+                        activeVerse >= verse.n && activeVerse <= verseEnd;
+                      const verseLabel = verse.end
+                        ? `${verse.n}–${verse.end}`
+                        : String(verse.n);
+                      const kjvNumbers = Array.from(
+                        { length: verseEnd - verse.n + 1 },
+                        (_, idx) => verse.n + idx,
+                      );
                       return (
                         <div
                           key={verse.n}
                           id={`v${verse.n}`}
                           data-verse-anchor={verse.n}
+                          data-verse-end={verse.end}
                           data-active={isActive ? "true" : undefined}
                           className="verse-row parallel-grid group relative rounded-lg"
                         >
@@ -697,16 +716,16 @@ export function Reader({ data }: { data: ChapterPageData }) {
                             <button
                               type="button"
                               onClick={() => jumpToVerse(verse.n, true)}
-                              aria-label={`Verse ${verse.n}`}
+                              aria-label={`Verse ${verseLabel}`}
                               className={cn(
-                                "verse-mark w-6 shrink-0 cursor-pointer text-right text-xs font-medium transition-colors sm:w-7",
+                                "verse-mark min-w-6 shrink-0 cursor-pointer text-right text-xs font-medium whitespace-nowrap transition-colors sm:min-w-7",
                                 showFurigana ? "pt-[0.88em]" : "pt-[0.45em]",
                                 isActive
                                   ? "font-semibold text-primary"
                                   : "text-muted-foreground/75 hover:text-foreground",
                               )}
                             >
-                              {verse.n}
+                              {verseLabel}
                             </button>
                             <p
                               lang="ja"
@@ -759,21 +778,27 @@ export function Reader({ data }: { data: ChapterPageData }) {
                                       fontSize: ENGLISH_SIZES[fontStep],
                                     }}
                                   >
-                                    <button
-                                      type="button"
-                                      tabIndex={showKjv ? 0 : -1}
-                                      onClick={() => jumpToVerse(verse.n, true)}
-                                      aria-label={`KJV verse ${verse.n}`}
-                                      className={cn(
-                                        "verse-mark mr-1.5 hidden cursor-pointer align-super text-[0.68em] font-medium transition-colors md:inline",
-                                        isActive
-                                          ? "font-semibold text-primary"
-                                          : "text-muted-foreground/75 hover:text-foreground",
-                                      )}
-                                    >
-                                      {verse.n}
-                                    </button>
-                                    <span>{kjvText}</span>
+                                    {kjvNumbers.map((num, idx) => (
+                                      <span key={num}>
+                                        {idx > 0 ? " " : null}
+                                        <button
+                                          type="button"
+                                          tabIndex={showKjv ? 0 : -1}
+                                          onClick={() => jumpToVerse(num, true)}
+                                          aria-label={`KJV verse ${num}`}
+                                          className={cn(
+                                            "verse-mark mr-1.5 cursor-pointer align-super text-[0.68em] font-medium transition-colors",
+                                            idx === 0 && "hidden md:inline",
+                                            isActive
+                                              ? "font-semibold text-primary"
+                                              : "text-muted-foreground/75 hover:text-foreground",
+                                          )}
+                                        >
+                                          {num}
+                                        </button>
+                                        <span>{kjvByVerse.get(num) ?? ""}</span>
+                                      </span>
+                                    ))}
                                   </p>
                                 </div>
                               </div>

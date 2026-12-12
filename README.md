@@ -1,6 +1,6 @@
 # 文語読み
 
-A parallel reader for learning classical Japanese from the public-domain 文語訳 Bible alongside the English King James Version (1611). It covers John 1 and 2, with verse-by-verse synchronized alignment, live chapter and verse navigation, and a toggleable single-column Japanese view.
+A parallel reader for learning classical Japanese from the public-domain 文語訳 Bible alongside the English King James Version (1611). It covers all 21 chapters of the Gospel of John, with verse-by-verse synchronized alignment, live chapter and verse navigation, and a toggleable single-column Japanese view.
 
 Two Japanese texts sit behind the switch at the top:
 
