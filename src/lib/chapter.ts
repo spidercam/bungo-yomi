@@ -22,7 +22,6 @@ export type Edition = {
   label: string;
   year: string;
   book: string;
-  note: string;
   paragraphs: Verse[][];
 };
 
@@ -34,6 +33,13 @@ export type Chapter = {
 export type Book = {
   book: string;
   chapters: Chapter[];
+  glosses: Record<string, Gloss>;
+};
+
+export type ChapterPageData = {
+  book: string;
+  chapterCount: number;
+  chapter: Chapter;
   glosses: Record<string, Gloss>;
 };
 

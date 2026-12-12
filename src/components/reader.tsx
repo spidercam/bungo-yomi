@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DEFAULT_SCRIPTURE_STEP,
   FontSettings,
@@ -10,6 +17,7 @@ import {
   type ScriptureFace,
 } from "@/components/font-size";
 import {
+  createPopoverHandle,
   Popover,
   PopoverContent,
   PopoverDescription,
@@ -20,11 +28,12 @@ import {
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
   isClickable,
-  type Book,
+  type ChapterPageData,
   type Edition,
   type Gloss,
   type Token,
 } from "@/lib/chapter";
+import { cn } from "@/lib/utils";
 
 const sourceLabel = {
   jmdict: "JMdict",
@@ -39,6 +48,11 @@ const editionTitle = {
 
 const FONT_STEP_KEY = "bungo-yomi-font-step-v2";
 const FONT_FACE_KEY = "bungo-yomi-font-face";
+
+type GlossPayload = {
+  gloss: Gloss;
+  ruby?: string;
+};
 
 function nearestVerse(): string | undefined {
   if (window.scrollY <= 120) return;
@@ -59,26 +73,33 @@ function restoreVerse(verse: string | undefined) {
     ?.scrollIntoView({ block: "start" });
 }
 
-export function Reader({ book }: { book: Book }) {
-  const [chapterNumber, setChapterNumber] = useState(
-    book.chapters[0]?.number ?? 1,
-  );
+function chapterHref(chapterNumber: number, editionId: Edition["id"]): string {
+  const pathname = chapterNumber === 1 ? "/" : `/${chapterNumber}/`;
+  return editionId === "meiji" ? `${pathname}?ed=meiji` : pathname;
+}
+
+export function Reader({ data }: { data: ChapterPageData }) {
+  const { chapter, chapterCount, glosses } = data;
   const [editionId, setEditionId] = useState<Edition["id"]>("taisho");
-  const [openId, setOpenId] = useState<string | null>(null);
   const [fontStep, setFontStep] = useState(DEFAULT_SCRIPTURE_STEP);
   const [fontFace, setFontFace] = useState<ScriptureFace>("serif");
   const pendingVerse = useRef<string | undefined>(undefined);
-  const chapter =
-    book.chapters.find((item) => item.number === chapterNumber) ??
-    book.chapters[0];
-  const chapterIndex = book.chapters.indexOf(chapter);
-  const previousChapter = book.chapters[chapterIndex - 1];
-  const nextChapter = book.chapters[chapterIndex + 1];
+  const glossHandle = useMemo(() => createPopoverHandle<GlossPayload>(), []);
+
+  const previousChapter = chapter.number > 1 ? chapter.number - 1 : undefined;
+  const nextChapter =
+    chapter.number < chapterCount ? chapter.number + 1 : undefined;
   const edition =
     chapter.editions.find((item) => item.id === editionId) ??
     chapter.editions[0];
 
   useEffect(() => {
+    const requestedEdition = new URLSearchParams(window.location.search).get(
+      "ed",
+    );
+    if (requestedEdition === "meiji" || requestedEdition === "taisho") {
+      setEditionId(requestedEdition);
+    }
     try {
       const saved = Number(localStorage.getItem(FONT_STEP_KEY));
       if (
@@ -95,7 +116,7 @@ export function Reader({ book }: { book: Book }) {
     }
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const verse = pendingVerse.current;
     if (!verse) return;
     pendingVerse.current = undefined;
@@ -105,22 +126,21 @@ export function Reader({ book }: { book: Book }) {
   function chooseEdition(next: Edition["id"]) {
     if (next === edition.id) return;
     pendingVerse.current = nearestVerse();
-    setOpenId(null);
+    glossHandle.close();
     setEditionId(next);
-  }
-
-  function chooseChapter(next: number) {
-    if (next === chapter.number) return;
-    pendingVerse.current = undefined;
-    setOpenId(null);
-    setChapterNumber(next);
-    window.scrollTo({ top: 0, behavior: "instant" });
+    const url = new URL(window.location.href);
+    if (next === "taisho") {
+      url.searchParams.delete("ed");
+    } else {
+      url.searchParams.set("ed", next);
+    }
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
 
   function changeFontStep(next: number) {
     if (next === fontStep || next < 0 || next >= SCRIPTURE_SIZES.length) return;
     pendingVerse.current = nearestVerse();
-    setOpenId(null);
+    glossHandle.close();
     setFontStep(next);
     try {
       localStorage.setItem(FONT_STEP_KEY, String(next));
@@ -132,7 +152,7 @@ export function Reader({ book }: { book: Book }) {
   function changeFontFace(next: ScriptureFace) {
     if (next === fontFace) return;
     pendingVerse.current = nearestVerse();
-    setOpenId(null);
+    glossHandle.close();
     setFontFace(next);
     try {
       localStorage.setItem(FONT_FACE_KEY, next);
@@ -191,42 +211,22 @@ export function Reader({ book }: { book: Book }) {
           {edition.book}
         </p>
         <div className="mt-2 flex items-center justify-center gap-1 sm:gap-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-11 shrink-0 rounded-full"
-            disabled={!previousChapter}
-            aria-label={
-              previousChapter
-                ? `Previous chapter (${previousChapter.number})`
-                : "No previous chapter"
-            }
-            onClick={() =>
-              previousChapter && chooseChapter(previousChapter.number)
-            }
-          >
-            <ChevronLeft />
-          </Button>
+          <ChapterArrow
+            direction="previous"
+            targetChapter={previousChapter}
+            editionId={edition.id}
+          />
           <h1 className="min-w-24 text-center font-serif text-8xl leading-none font-normal">
             {chapter.number}
           </h1>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-11 shrink-0 rounded-full"
-            disabled={!nextChapter}
-            aria-label={
-              nextChapter
-                ? `Next chapter (${nextChapter.number})`
-                : "No next chapter"
-            }
-            onClick={() => nextChapter && chooseChapter(nextChapter.number)}
-          >
-            <ChevronRight />
-          </Button>
+          <ChapterArrow
+            direction="next"
+            targetChapter={nextChapter}
+            editionId={edition.id}
+          />
         </div>
         <p className="mt-1 text-center text-xs tracking-[0.18em] text-muted-foreground">
-          Chapter {chapter.number} of {book.chapters.length}
+          Chapter {chapter.number} of {chapterCount}
         </p>
         <p className="mt-4 text-center text-sm text-muted-foreground">
           Press a kanji or a name to open its English meaning.
@@ -257,14 +257,9 @@ export function Reader({ book }: { book: Book }) {
                       id={`${edition.id}-${verse.n}-${tokenIndex}`}
                       token={token}
                       gloss={
-                        isClickable(token) ? book.glosses[token.g] : undefined
+                        isClickable(token) ? glosses[token.g] : undefined
                       }
-                      open={openId === `${edition.id}-${verse.n}-${tokenIndex}`}
-                      onOpenChange={(next) =>
-                        setOpenId(
-                          next ? `${edition.id}-${verse.n}-${tokenIndex}` : null,
-                        )
-                      }
+                      handle={glossHandle}
                     />
                   ))}
                 </span>
@@ -273,7 +268,53 @@ export function Reader({ book }: { book: Book }) {
           ))}
         </article>
 
-        <footer className="mt-16 space-y-3 border-t border-border pt-6 text-sm leading-relaxed text-muted-foreground">
+        <nav
+          aria-label="Chapter navigation"
+          className="mt-12 flex items-center justify-center gap-4"
+        >
+          <ChapterArrow
+            direction="previous"
+            targetChapter={previousChapter}
+            editionId={edition.id}
+          />
+          <span className="text-xs tracking-[0.18em] text-muted-foreground">
+            Chapter {chapter.number} of {chapterCount}
+          </span>
+          <ChapterArrow
+            direction="next"
+            targetChapter={nextChapter}
+            editionId={edition.id}
+          />
+        </nav>
+
+        <Popover
+          handle={glossHandle}
+          onOpenChange={(nextOpen, details) => {
+            if (nextOpen && details.reason === "trigger-press") {
+              const selection = window.getSelection();
+              if (
+                selection &&
+                !selection.isCollapsed &&
+                selection.toString().trim().length > 0
+              ) {
+                // Allow drag-selecting Japanese text without popping open a gloss.
+                details.cancel();
+              }
+            }
+          }}
+        >
+          {({ payload }) => (
+            <PopoverContent
+              className="w-[min(22rem,calc(100vw-1.5rem))] gap-3 p-4"
+              align="start"
+              sideOffset={8}
+            >
+              {payload ? <GlossCard {...payload} /> : null}
+            </PopoverContent>
+          )}
+        </Popover>
+
+        <footer className="mt-12 space-y-3 border-t border-border pt-6 text-sm leading-relaxed text-muted-foreground">
           <p>
             The Meiji New Testament (<span lang="ja">明治元訳</span>) is from
             1880. The Old Testament was finished in 1887, which is why the
@@ -312,48 +353,86 @@ export function Reader({ book }: { book: Book }) {
   );
 }
 
+function ChapterArrow({
+  direction,
+  targetChapter,
+  editionId,
+}: {
+  direction: "previous" | "next";
+  targetChapter?: number;
+  editionId: Edition["id"];
+}) {
+  const Icon = direction === "previous" ? ChevronLeft : ChevronRight;
+  const label = targetChapter
+    ? `${direction === "previous" ? "Previous" : "Next"} chapter (${targetChapter})`
+    : `No ${direction} chapter`;
+
+  if (!targetChapter) {
+    return (
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-11 shrink-0 rounded-full"
+        disabled
+        aria-label={label}
+      >
+        <Icon />
+      </Button>
+    );
+  }
+
+  return (
+    <Link
+      href={chapterHref(targetChapter, editionId)}
+      aria-label={label}
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "icon" }),
+        "size-11 shrink-0 rounded-full",
+      )}
+    >
+      <Icon />
+    </Link>
+  );
+}
+
 function TokenView({
   id,
   token,
   gloss,
-  open,
-  onOpenChange,
+  handle,
 }: {
   id: string;
   token: Token;
   gloss?: Gloss;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  handle: ReturnType<typeof createPopoverHandle<GlossPayload>>;
 }) {
   if (!isClickable(token) || !gloss) return token.s;
 
-  const label =
-    token.t === "word" ? `${token.s}、${token.r}` : token.s;
+  const label = token.t === "word" ? `${token.s}、${token.r}` : token.s;
+  const payload: GlossPayload = {
+    gloss,
+    ruby: token.t === "word" ? token.r : undefined,
+  };
 
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger
-        id={id}
-        className="m-0 inline cursor-pointer appearance-none border-0 bg-transparent p-0 font-[inherit] leading-[inherit] text-inherit underline decoration-primary/30 decoration-1 underline-offset-[0.28em] hover:bg-primary/10 data-[popup-open]:bg-primary/15 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        aria-label={label}
-      >
-        {token.t === "word" ? (
-          <ruby>
-            {token.s}
-            <rt>{token.r}</rt>
-          </ruby>
-        ) : (
-          token.s
-        )}
-      </PopoverTrigger>
-      <PopoverContent
-        className="w-[min(22rem,calc(100vw-1.5rem))] gap-3 p-4"
-        align="start"
-        sideOffset={8}
-      >
-        <GlossCard gloss={gloss} surface={token.t === "word" ? token.s : token.s} ruby={token.t === "word" ? token.r : undefined} />
-      </PopoverContent>
-    </Popover>
+    <PopoverTrigger
+      id={id}
+      handle={handle}
+      payload={payload}
+      nativeButton={false}
+      render={<span />}
+      className="inline cursor-pointer select-text underline decoration-primary/30 decoration-1 underline-offset-[0.28em] hover:bg-primary/10 data-[popup-open]:bg-primary/15 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      aria-label={label}
+    >
+      {token.t === "word" ? (
+        <ruby>
+          {token.s}
+          <rt>{token.r}</rt>
+        </ruby>
+      ) : (
+        token.s
+      )}
+    </PopoverTrigger>
   );
 }
 
@@ -378,15 +457,7 @@ function EditionNote({ id }: { id: Edition["id"] }) {
   );
 }
 
-function GlossCard({
-  gloss,
-  surface,
-  ruby,
-}: {
-  gloss: Gloss;
-  surface: string;
-  ruby?: string;
-}) {
+function GlossCard({ gloss, ruby }: GlossPayload) {
   const query = encodeURIComponent(gloss.jisho);
   return (
     <>
@@ -417,7 +488,9 @@ function GlossCard({
         ))}
       </ul>
       {gloss.note ? (
-        <p className="text-sm leading-relaxed text-muted-foreground">{gloss.note}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {gloss.note}
+        </p>
       ) : null}
       <a
         className="text-sm text-primary underline-offset-4 hover:underline"
@@ -425,7 +498,7 @@ function GlossCard({
         target="_blank"
         rel="noreferrer"
       >
-        Open &ldquo;{surface}&rdquo; on Jisho
+        Open &ldquo;{gloss.jisho}&rdquo; on Jisho
       </a>
     </>
   );

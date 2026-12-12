@@ -1,7 +1,9 @@
+import { notFound } from "next/navigation";
 import { Reader } from "@/components/reader";
-import type { Book } from "@/lib/chapter";
-import book from "@/data/john.json";
+import { getChapterPageData } from "@/lib/book";
 
 export default function Home() {
-  return <Reader book={book as Book} />;
+  const data = getChapterPageData(1);
+  if (!data) notFound();
+  return <Reader data={data} />;
 }

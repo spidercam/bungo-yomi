@@ -28,15 +28,10 @@ updates:
       next:
         patterns:
           - next
-          - eslint-config-next
           - react
           - react-dom
           - "@types/react"
           - "@types/react-dom"
-      eslint:
-        patterns:
-          - eslint
-          - "@eslint/*"
       tailwind:
         patterns:
           - tailwindcss

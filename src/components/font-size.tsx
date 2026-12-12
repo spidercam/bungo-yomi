@@ -93,9 +93,7 @@ export function FontSettings({
               aria-pressed={face === "serif"}
               onClick={() => onFace("serif")}
             >
-              <span style={{ fontFamily: '"Furifont Serif", serif' }}>
-                Serif
-              </span>
+              <span className="font-serif">Serif</span>
             </Button>
             <Button
               size="sm"
@@ -104,9 +102,7 @@ export function FontSettings({
               aria-pressed={face === "sans"}
               onClick={() => onFace("sans")}
             >
-              <span style={{ fontFamily: '"Furifont Sans", sans-serif' }}>
-                Sans
-              </span>
+              <span className="font-sans">Sans</span>
             </Button>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">

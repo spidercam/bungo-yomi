@@ -88,6 +88,17 @@ const MODERN = {
   わう: "おう",
   つかひ: "つかい",
   あらは: "あらわ",
+  いひ: "いい",
+  いふ: "いう",
+  とは: "とわ",
+  とひ: "とい",
+  とふ: "とう",
+  こたへ: "こたえ",
+  あひ: "あい",
+  あへ: "あえ",
+  をれ: "おれ",
+  をんな: "おんな",
+  をる: "おる",
   // John 2
   ぶだうしゆ: "ぶどうしゅ",
   かかはり: "かかわり",
@@ -114,8 +125,25 @@ const MODERN = {
   じふ: "じゅう",
 };
 
+// Readings that legitimately contain non-initial は/ひ/ふ/へ/ほ or づ/ぢ in modern kana.
+const MODERN_H_ALLOWLIST = new Set(["はは", "こひつじ", "あくるひ", "そは"]);
+const MODERN_DAKUTEN_ALLOWLIST = new Set();
+
 function modernize(reading) {
   return MODERN[reading] ?? reading;
+}
+
+function assertModernKana(reading, label) {
+  if (
+    /[ゐゑを]/.test(reading) ||
+    (/[ぢづ]/.test(reading) && !MODERN_DAKUTEN_ALLOWLIST.has(reading)) ||
+    (/.[はひふへほ]/.test(reading) && !MODERN_H_ALLOWLIST.has(reading)) ||
+    /(?:くは|ぐは|^わう|[^い]わう|[きしちにひみりぎじぢびぴ]やう|じ[やゆよ]|しゆ|り[やゆよ])/.test(
+      reading,
+    )
+  ) {
+    throw new Error(`Unmodernized historical kana (${reading}) in ${label}`);
+  }
 }
 
 function glossId(surface, reading) {
@@ -149,12 +177,13 @@ function assertNoBareKanji(tokens, label) {
   }
 }
 
-function parseMarked(marked) {
+function parseMarked(marked, label = marked) {
   const tokens = [];
   const pattern = /([々〇\u3400-\u9fff]+)\{([^}]+)\}/g;
   let cursor = 0;
   for (const match of marked.matchAll(pattern)) {
     pushText(tokens, marked.slice(cursor, match.index));
+    assertModernKana(match[2], `${label} (${match[1]})`);
     tokens.push({
       t: "word",
       s: match[1],
@@ -164,7 +193,7 @@ function parseMarked(marked) {
     cursor = match.index + match[0].length;
   }
   pushText(tokens, marked.slice(cursor));
-  assertNoBareKanji(tokens, marked);
+  assertNoBareKanji(tokens, label);
   return tokens;
 }
 
@@ -177,6 +206,7 @@ function parseMeiji(source) {
   let paragraphs = [];
   let current = [];
   let sawHeading = false;
+  let expectedVerse = 1;
 
   function finishParagraph() {
     if (current.length) {
@@ -200,12 +230,19 @@ function parseMeiji(source) {
     if (/^==\s*第.+章\s*==$/.test(line)) {
       finishChapter();
       sawHeading = true;
+      expectedVerse = 1;
       continue;
     }
     if (!sawHeading) throw new Error(`Meiji verse before a chapter heading: ${line}`);
     const verseMatch = line.match(/^(\d+)\s+([\s\S]+)$/);
     if (!verseMatch) throw new Error(`Bad Meiji line: ${line}`);
     const n = Number(verseMatch[1]);
+    if (n !== expectedVerse) {
+      throw new Error(
+        `Expected Meiji chapter ${chapters.length + 1} verse ${expectedVerse}, got ${n}`,
+      );
+    }
+    expectedVerse += 1;
     const body = verseMatch[2];
     const tokens = [];
     const pattern = /\{\{ruby\|([^|]+)\|([^}]+)\}\}/g;
@@ -214,6 +251,10 @@ function parseMeiji(source) {
       pushText(tokens, body.slice(cursor, match.index));
       const surface = match[1];
       const reading = modernize(match[2]);
+      assertModernKana(
+        reading,
+        `Meiji ${chapters.length + 1}:${n} (${surface})`,
+      );
       tokens.push({
         t: "word",
         s: surface,
@@ -223,7 +264,7 @@ function parseMeiji(source) {
       cursor = match.index + match[0].length;
     }
     pushText(tokens, body.slice(cursor));
-    assertNoBareKanji(tokens, `Meiji ${n}`);
+    assertNoBareKanji(tokens, `Meiji ${chapters.length + 1}:${n}`);
     current.push({ n, tokens });
   }
   finishChapter();
@@ -233,10 +274,21 @@ function parseMeiji(source) {
 function parseTaisho(source) {
   const chapters = new Map();
   let chapterNumber = null;
+  let expectedVerse = 1;
   let verses = [];
 
   function finishChapter() {
     if (chapterNumber === null) return;
+    const sourceVerses = plain.chapters[String(chapterNumber)]?.verses;
+    if (!sourceVerses) {
+      throw new Error(`No plain text for Taisho chapter ${chapterNumber}`);
+    }
+    const expectedCount = Object.keys(sourceVerses).length;
+    if (verses.length !== expectedCount) {
+      throw new Error(
+        `Taisho chapter ${chapterNumber} has ${verses.length} verses, expected ${expectedCount}`,
+      );
+    }
     chapters.set(chapterNumber, verses);
     verses = [];
   }
@@ -248,6 +300,7 @@ function parseTaisho(source) {
     if (heading) {
       finishChapter();
       chapterNumber = Number(heading[1]);
+      expectedVerse = 1;
       continue;
     }
     if (chapterNumber === null) {
@@ -256,6 +309,12 @@ function parseTaisho(source) {
     const match = line.match(/^(\d+)\s+([\s\S]+)$/);
     if (!match) throw new Error(`Bad Taisho line: ${line}`);
     const n = Number(match[1]);
+    if (n !== expectedVerse) {
+      throw new Error(
+        `Expected Taisho ${chapterNumber}:${expectedVerse}, got ${n}`,
+      );
+    }
+    expectedVerse += 1;
     const marked = match[2];
     const stripped = stripMarked(marked);
     const sourceVerses = plain.chapters[String(chapterNumber)]?.verses;
@@ -267,7 +326,7 @@ function parseTaisho(source) {
         `Taisho ${chapterNumber}:${n} does not match the source.\n marked: ${stripped}\n source: ${sourceVerses[String(n)]}`,
       );
     }
-    verses.push({ n, tokens: parseMarked(marked) });
+    verses.push({ n, tokens: parseMarked(marked, `Taisho ${chapterNumber}:${n}`) });
   }
   finishChapter();
   return chapters;
@@ -338,7 +397,6 @@ const chapters = chapterNumbers.map((number, index) => {
         label: "大正改訳",
         year: "1917",
         book: "ヨハネ傳福音書",
-        note: "1917年の大正改訳。今日「文語訳」と呼ばれる新約の本文です。",
         paragraphs: taishoParagraphs,
       },
       {
@@ -346,7 +404,6 @@ const chapters = chapterNumbers.map((number, index) => {
         label: "明治元訳",
         year: "1880",
         book: "約翰傳福音書",
-        note: "新約の明治元訳は1880年です。1887年は旧約がそろい、聖書全体になった年です。ここにある本文は明治37年（1904）の新約全書の公開テキストです。",
         paragraphs: meiji,
       },
     ],

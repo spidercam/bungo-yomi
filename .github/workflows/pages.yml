@@ -41,12 +41,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Typecheck
+        run: pnpm typecheck
+
       - name: Build
         run: pnpm build
         env:
           # Project Pages serves the site from /bungo-yomi. A custom domain
           # reports an empty base path, and the export stays at the root.
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+      - name: Verify generated chapter data is up to date
+        run: git diff --exit-code src/data/john.json
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
