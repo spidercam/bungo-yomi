@@ -152,6 +152,9 @@
   body {
     @apply bg-background text-foreground;
   }
+  :is(button, [role="button"], [role="switch"]):not(:disabled, [aria-disabled="true"]) {
+    cursor: pointer;
+  }
   /* Keep the wash visible throughout long chapters. */
   body::before {
     content: "";
