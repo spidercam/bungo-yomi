@@ -27,6 +27,8 @@ if not characters:
     sys.exit("No scripture tokens found under src/data")
 
 outputs = {family: fonts / f"Scripture{family}.woff2" for family in ("Sans", "Serif")}
+# Noto TC covers 湱 in Meiji Luke 21:25, absent from both Furifont faces.
+fallbacks = [fonts / f"Noto{family}TC.woff2" for family in outputs]
 manifest = fonts / "coverage.json"
 
 
@@ -34,7 +36,7 @@ def fingerprint():
     return {
         "characters": hashlib.sha256("".join(sorted(characters)).encode()).hexdigest(),
         **{path.name: hashlib.sha256(path.read_bytes()).hexdigest()
-           for path in outputs.values()},
+           for path in [*outputs.values(), *fallbacks]},
     }
 
 
@@ -89,6 +91,10 @@ def shaper(font):
 
 generated = {}
 uncovered = characters.copy()
+for path in fallbacks:
+    if ord("湱") not in TTFont(path).getBestCmap():
+        sys.exit(f"{path.name} is missing 湱")
+uncovered.discard("湱")
 for family in outputs:
     font = TTFont(fonts / f"Furifont{family}VF.woff2")
     original = shaper(font)
@@ -123,7 +129,7 @@ for family in outputs:
     print(f"{family}: {len(covered)} characters, fallback: {sorted(characters - covered)}")
 
 if uncovered:
-    sys.exit(f"Neither Furifont face covers {sorted(uncovered)}. Add a fallback font.")
+    sys.exit(f"No bundled face covers {sorted(uncovered)}. Add a fallback font.")
 
 for family, path in outputs.items():
     path.write_bytes(generated[family])

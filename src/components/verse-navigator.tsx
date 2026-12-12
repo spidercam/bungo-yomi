@@ -17,8 +17,8 @@ export function chapterHref(
   chapterNumber: number,
   editionId: Edition["id"],
 ): string {
-  const pathname = book === "Mark"
-    ? `/mark/${chapterNumber}/`
+  const pathname = book !== "John"
+    ? `/${book.toLowerCase()}/${chapterNumber}/`
     : chapterNumber === 1 ? "/" : `/${chapterNumber}/`;
   return editionId === "meiji" ? `${pathname}?ed=meiji` : pathname;
 }
@@ -53,9 +53,15 @@ export function VerseNavigator({
         )}
         aria-label={`Jump to book, chapter or verse, currently ${book} ${chapterNumber}:${activeVerse}`}
       >
-        <BookOpen className="size-3.5 text-primary" />
+        <BookOpen className="hidden size-3.5 text-primary min-[420px]:block" />
         <span className="font-serif text-sm font-medium">
-          {book} {chapterNumber}
+          {book === "Matthew" ? (
+            <>
+              <span className="min-[380px]:hidden">Matt.</span>
+              <span className="hidden min-[380px]:inline">Matthew</span>
+            </>
+          ) : book}{" "}
+          {chapterNumber}
           <span className="text-muted-foreground">:</span>
           <span className="inline-block min-w-[2ch] text-left text-primary tabular-nums">
             {activeVerse}

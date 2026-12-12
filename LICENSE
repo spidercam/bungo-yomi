@@ -23,10 +23,9 @@ SOFTWARE.
 The grant above covers the application source, the scripts, and the original
 study notes marked 文語の注. Those notes are the gloss rows whose source is
 "note", and the original note text on other rows. They are written in
-data/gloss-table.mjs and data/mark-glosses.json and copied into the
-glosses of src/data/john.json and src/data/mark.json.
-The short edition notes in that same JSON file are original work and are
-covered here as well.
+data/gloss-table.mjs, data/mark-glosses.json and data/matthew-luke-glosses.json
+and copied into the generated books in src/data/.
+The short edition notes are original work and are covered here as well.
 
 --------------------------------------------------------------------------------
 
@@ -43,9 +42,10 @@ MIT License above.
    https://creativecommons.org/licenses/by-sa/4.0/
 
    In this repository those senses are the sense lists on rows in
-   data/gloss-table.mjs whose source is "jmdict" or "jmnedict", and the same
-   gloss text copied into src/data/john.json and src/data/mark.json.
-   `pnpm chapter` rebuilds both JSON files. Senses on rows marked
+   data/gloss-table.mjs whose source is "jmdict" or "jmnedict", the dictionary
+   entries in data/matthew-luke-glosses.json and the same gloss text copied
+   into the generated books in src/data/.
+   `pnpm chapter` rebuilds all four JSON files. Senses on rows marked
    文語の注 are original study notes and stay under the MIT License above.
 
    Attribution: This project uses shortened English glosses from the JMdict
@@ -78,9 +78,13 @@ MIT License above.
    data/taisho-mark-plain.json
    data/meiji-mark.wiki
    data/kjv-mark.txt
-   and the scripture text copied into src/data/john.json and src/data/mark.json
+   data/taisho-matthew.txt and data/taisho-luke.txt
+   data/taisho-matthew-plain.json and data/taisho-luke-plain.json
+   data/meiji-matthew.wiki and data/meiji-luke.wiki
+   data/kjv-matthew.txt and data/kjv-luke.txt
+   and the scripture text copied into the generated books in src/data/
 
-3. Furifont
+3. Fonts
 
    The Furifont font files, and the dictionary data baked into them, are not
    covered by the MIT License. The font software is under the SIL Open Font
@@ -92,3 +96,8 @@ MIT License above.
    subsets of Furifont 0.7.0 with plain Japanese glyphs selected.
    scripts/fetch-fonts.mjs downloads the original fonts for regeneration.
    The subsets remain under the SIL Open Font License 1.1.
+
+   src/fonts/NotoSerifTC.woff2 and src/fonts/NotoSansTC.woff2 are Google
+   Fonts subsets converted to WOFF2 for the character 湱. They are under
+   the SIL Open Font License 1.1. See public/fonts/NotoSerifTC-OFL.txt
+   and public/fonts/NotoSansTC-OFL.txt for the copyright and license terms.

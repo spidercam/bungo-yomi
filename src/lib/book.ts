@@ -1,8 +1,15 @@
+import matthew from "@/data/matthew.json";
+import luke from "@/data/luke.json";
 import mark from "@/data/mark.json";
 import john from "@/data/john.json";
 import type { Book, BookName, ChapterPageData, Gloss } from "@/lib/chapter";
 
-const books: Record<BookName, Book> = { Mark: mark as Book, John: john as Book };
+const books: Record<BookName, Book> = {
+  Matthew: matthew as Book,
+  Mark: mark as Book,
+  Luke: luke as Book,
+  John: john as Book,
+};
 
 export function getChapterNumbers(name: BookName): number[] {
   return books[name].chapters.map((chapter) => chapter.number);

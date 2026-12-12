@@ -196,14 +196,30 @@
   line-gap-override: 0%;
 }
 
+@font-face {
+  font-family: "Noto Serif TC";
+  src: url("../fonts/NotoSerifTC.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+6E71;
+}
+
+@font-face {
+  font-family: "Noto Sans TC";
+  src: url("../fonts/NotoSansTC.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+6E71;
+}
+
 .scripture {
-  font-family: "Furifont Serif", var(--font-serif);
+  font-family: "Furifont Serif", "Noto Serif TC", var(--font-serif);
   line-height: 2.45;
   text-autospace: normal;
 }
 
 .scripture-sans {
-  font-family: "Furifont Sans", var(--font-sans);
+  font-family: "Furifont Sans", "Noto Sans TC", var(--font-sans);
 }
 
 .scripture ruby {

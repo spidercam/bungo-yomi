@@ -1,0 +1,4970 @@
+{
+  "notes": {
+    "アウグスト": "Augustus",
+    "アカズ": "Ahaz",
+    "アキム": "Achim",
+    "アケラオ": "Archelaus",
+    "アケラヲ": "Archelaus",
+    "アサ": "Asa",
+    "アセル": "Asher",
+    "アゾル": "Azor",
+    "アダム": "Adam",
+    "アツデ": "Addi",
+    "アデイ": "Addi",
+    "アデミン": "Admin",
+    "アハズ": "Ahaz",
+    "アバザデ": "Arphaxad",
+    "アビア": "Abijah",
+    "アビウデ": "Abiud",
+    "アビヤ": "Abijah",
+    "アビレネ": "Abilene",
+    "アベル": "Abel",
+    "アミナダブ": "Amminadab",
+    "アモス": "Amos",
+    "アモン": "Amon",
+    "アラム": "Aram",
+    "アルニ": "Arni",
+    "アルパイ": "Alphaeus",
+    "アルパクサデ": "Arphaxad",
+    "アロン": "Aaron",
+    "アンナ": "Anna",
+    "イツリア": "Ituraea",
+    "イツリヤ": "Ituraea",
+    "インマヌエル": "Immanuel",
+    "ウジヤ": "Uzziah",
+    "ウツズヤ": "Uzziah",
+    "ウリヤ": "Uriah",
+    "エコニヤ": "Jeconiah",
+    "エジプト": "Egypt",
+    "エスリ": "Esli",
+    "エスロン": "Hezron",
+    "エツサイ": "Jesse",
+    "エノク": "Enoch",
+    "エノス": "Enos",
+    "エベル": "Eber",
+    "エホヤキン": "Jehoiachin",
+    "エマオ": "Emmaus",
+    "エリアキン": "Eliakim",
+    "エリアザル": "Eleazar",
+    "エリウデ": "Eliud",
+    "エリエゼル": "Eliezer",
+    "エリサベツ": "Elizabeth",
+    "エリシヤ": "Elisha",
+    "エリヤキム": "Eliakim",
+    "エル": "Er",
+    "エルザベツ": "Elizabeth",
+    "エルマダム": "Elmadam",
+    "エレアザル": "Eleazar",
+    "エレミヤ": "Jeremiah",
+    "オベデ": "Obed",
+    "カイナン": "Cainan",
+    "ガブリエル": "Gabriel",
+    "クミン": "cumin",
+    "クラニオン": "Calvary",
+    "クレオパ": "Cleopas",
+    "クレニオ": "Quirinius",
+    "クーザ": "Chuza",
+    "コサム": "Cosam",
+    "コラジン": "Chorazin",
+    "サドク": "Zadok",
+    "サラ": "Sarah",
+    "サラテル": "Shealtiel",
+    "サルク": "Serug",
+    "サルモン": "Salmon",
+    "サレパタ": "Zarephath",
+    "サレプタ": "Zarephath",
+    "ザアカイ": "Zacchaeus",
+    "ザカリア": "Zechariah",
+    "ザカリヤ": "Zechariah",
+    "ザドク": "Zadok",
+    "ザラ": "Zerah",
+    "シアテル": "Shealtiel",
+    "シメイ": "Shimei",
+    "シメオン": "Simeon",
+    "シリヤ": "Syria",
+    "シヲン": "Zion",
+    "スザンナ": "Susanna",
+    "スリヤ": "Syria",
+    "セツ": "Seth",
+    "セム": "Shem",
+    "セメイ": "Shimei",
+    "セルグ": "Serug",
+    "ゼブルン": "Zebulun",
+    "ゼルバベル": "Zerubbabel",
+    "ゼロテ": "Zealot",
+    "ゾロバベル": "Zerubbabel",
+    "タマル": "Tamar",
+    "タラント": "talent (monetary unit)",
+    "テオピロ": "Theophilus",
+    "テベリオ": "Tiberius",
+    "テヨピロ": "Theophilus",
+    "テラ": "Terah",
+    "テラコニテ": "Trachonitis",
+    "ナアソン": "Nahshon",
+    "ナアマン": "Naaman",
+    "ナイン": "Nain",
+    "ナオム": "Nahum",
+    "ナコル": "Nahor",
+    "ナタン": "Nathan",
+    "ナフタリ": "Naphtali",
+    "ナホム": "Nahum",
+    "ナホル": "Nahor",
+    "ナムガイ": "Naggai",
+    "ナンガイ": "Naggai",
+    "ナーマン": "Naaman",
+    "ニネベ": "Nineveh",
+    "ネリ": "Neri",
+    "ノア": "Noah",
+    "バビロン": "Babylon",
+    "バラキア": "Berechiah",
+    "バラキヤ": "Berechiah",
+    "バルヨナ": "son of Jonah",
+    "パヌエル": "Phanuel",
+    "パラダイス": "Paradise",
+    "パレク": "Peleg",
+    "パレス": "Perez",
+    "ヒゼキヤ": "Hezekiah",
+    "ヘゼキヤ": "Hezekiah",
+    "ヘベル": "Eber",
+    "ヘリ": "Heli",
+    "ペレグ": "Peleg",
+    "ボアズ": "Boaz",
+    "ポンテオ": "Pontius",
+    "マアツ": "Maath",
+    "マイナン": "Mainan",
+    "マガダン": "Magadan",
+    "マグラダ": "Magdala",
+    "マタタ": "Mattatha",
+    "マタツタ": "Mattatha",
+    "マタテ": "Matthat",
+    "マタテヤ": "Mattathias",
+    "マタン": "Matthan",
+    "マツタテ": "Matthat",
+    "マツタン": "Matthan",
+    "マトサラ": "Methuselah",
+    "マナセ": "Manasseh",
+    "マハテ": "Maath",
+    "マハラレル": "Mahalaleel",
+    "マレレヱル": "Mahalaleel",
+    "ミナ": "mina (monetary unit)",
+    "メトセラ": "Methuselah",
+    "メナ": "Menna",
+    "メルキ": "Melchi",
+    "メレア": "Melea",
+    "メレヤ": "Melea",
+    "ヤレデ": "Jared",
+    "ヤレド": "Jared",
+    "ヤンナ": "Janna",
+    "ヤンナイ": "Jannai",
+    "ヨオレム": "Joram",
+    "ヨサパテ": "Jehoshaphat",
+    "ヨシア": "Josiah",
+    "ヨシヤ": "Josiah",
+    "ヨセク": "Josech",
+    "ヨタム": "Jotham",
+    "ヨダ": "Joda",
+    "ヨナム": "Jonam",
+    "ヨナン": "Jonan",
+    "ヨハナン": "Johanan",
+    "ヨハンナ": "Joanna",
+    "ヨラム": "Joram",
+    "ヨリム": "Jorim",
+    "ラガヲ": "Reu",
+    "ラケル": "Rachel",
+    "ラッパ": "trumpet",
+    "ラハブ": "Rahab",
+    "ラメク": "Lamech",
+    "ルサニア": "Lysanias",
+    "ルサニヤ": "Lysanias",
+    "ルツ": "Ruth",
+    "レウ": "Reu",
+    "レサ": "Rhesa",
+    "レツバイ": "Lebbaeus",
+    "レハベアム": "Rehoboam",
+    "レマ": "why",
+    "ロト": "Lot",
+    "ヱスリ": "Esli",
+    "ヱノス": "Enos",
+    "ヱマヲ": "Emmaus",
+    "ヱリアキム": "Eliakim",
+    "ヱリヱゼル": "Eliezer",
+    "ヱル": "Er",
+    "ヱルモダム": "Elmodam",
+    "ヱレミヤ": "Jeremiah",
+    "一|ほか": "other",
+    "一個": "one item",
+    "一千": "one thousand",
+    "一尺|いっしゃく": "a cubit",
+    "一日|そのころ": "at that time",
+    "一片": "fragment",
+    "一畫": "stroke of a character",
+    "一百": "one hundred",
+    "一瞬間": "instant",
+    "一處": "one place",
+    "一里": "mile",
+    "一錢": "small coin",
+    "一雙": "pair",
+    "一齊": "all together",
+    "七日間": "seven days",
+    "三夜": "three nights",
+    "三里": "three miles",
+    "上|たかき": "high",
+    "上坐": "seat of honor",
+    "下|もと": "under",
+    "不善": "evil",
+    "不情": "without affection",
+    "不接": "refuse to receive",
+    "不是": "wrong",
+    "不有": "have nothing",
+    "世系": "genealogy",
+    "中心": "center",
+    "主|つかさ": "ruler",
+    "乏|とぼ": "be in need",
+    "乏|もの": "be in need",
+    "乳兒": "infant",
+    "乳哺者": "nursing child",
+    "亂|みだ": "disturb",
+    "亂|みだれ": "disturb",
+    "二三人": "two or three people",
+    "二振": "two blades",
+    "二萬": "twenty thousand",
+    "二里": "two miles",
+    "二錢": "two coins",
+    "五月": "five months",
+    "些少": "a little",
+    "亟": "urgently",
+    "京": "capital",
+    "仁惠": "kindness",
+    "仁慈": "mercy",
+    "今世": "this world",
+    "今後": "from now on",
+    "他人": "another person",
+    "他國人": "foreigner",
+    "代|かえ": "generation",
+    "代|かわ": "generation",
+    "以下|した": "and younger",
+    "仰|おおせ": "command",
+    "伐|きら": "cut down",
+    "休|やすみ": "rest",
+    "休息": "rest",
+    "估": "estimate",
+    "佇望": "look expectantly",
+    "位": "rank",
+    "何人": "who",
+    "佩經": "phylactery",
+    "來世": "world to come",
+    "例|おきて": "law",
+    "侔": "equal",
+    "供|そな": "offer",
+    "供|そなう": "offer",
+    "供事|きゅうじ": "serve",
+    "供給": "supply",
+    "依|よ": "depend on",
+    "依附": "cling to",
+    "侯伯": "ruler",
+    "促": "urge",
+    "保全": "preserve",
+    "保存": "keep",
+    "俟|ま": "wait",
+    "俟|まち": "wait",
+    "俟|まつ": "wait",
+    "俟惱": "wait anxiously",
+    "修飾": "adorn",
+    "俯伏|ひれふ": "fall prostrate",
+    "倐": "suddenly",
+    "借|かし": "lend",
+    "借|かす": "lend",
+    "借|かせ": "lend",
+    "借|から": "borrow",
+    "値|あたり": "at the time of",
+    "値積": "estimate value",
+    "假寐": "slumber",
+    "健壯": "healthy",
+    "側|そば": "side",
+    "備節": "preparation",
+    "傳播": "spread",
+    "傴僂": "bent over",
+    "債主": "creditor",
+    "傷|きずつ": "wound",
+    "傷|そこな": "harm",
+    "傷|そこなわ": "harm",
+    "傷|なや": "afflict",
+    "傾|たお": "fall",
+    "傾覆": "overturn",
+    "傾跌|たおし": "stumble",
+    "像|かた": "likeness",
+    "僞|いつわ": "false",
+    "僞|いつわり": "false",
+    "儆醒": "keep watch",
+    "償|かえさ": "repay",
+    "償|かえし": "repay",
+    "償|つく": "repay",
+    "償|つくな": "repay",
+    "償|つくの": "repay",
+    "償|つぐの": "repay",
+    "償方": "means of repayment",
+    "允": "permit",
+    "兇行者": "evildoer",
+    "光明": "light",
+    "克": "be able",
+    "兌換舖": "money changer’s shop",
+    "兌銀者": "money changer",
+    "兌錢肆": "money changer’s table",
+    "免|ゆるさ": "forgive",
+    "免|ゆるし": "forgive",
+    "兒子": "child",
+    "兒曹": "children",
+    "兒童輩": "children",
+    "全世界|せかいじゅう": "whole world",
+    "全地方": "whole region",
+    "兩個": "two items",
+    "兪": "heal",
+    "八十四": "eighty-four",
+    "公義": "righteousness",
+    "六个月": "six months",
+    "六月": "six months",
+    "其所": "there",
+    "兼": "also",
+    "兼|か": "serve both",
+    "冀": "hope",
+    "冢子": "firstborn",
+    "冷": "cold",
+    "凌辱": "insult",
+    "凶殺": "murder",
+    "刀刃": "blade",
+    "刃|は": "sword",
+    "刃|やいば": "sword",
+    "分|ぶん": "share",
+    "分封": "divide territory",
+    "分捕物": "spoils",
+    "分爭": "division",
+    "分資": "share of property",
+    "切|ねんごろ": "earnestly",
+    "切齒": "gnashing of teeth",
+    "刑罪": "punishment",
+    "列|つら": "form a row",
+    "初次": "first time",
+    "券書": "debt note",
+    "前|すすみ": "go forward",
+    "剥|はぎ": "strip",
+    "劔": "sword",
+    "力言|いいはり": "insist",
+    "勇": "courage",
+    "務|つとむ": "duty",
+    "勞|つとめ": "become weary",
+    "勞働人": "laborer",
+    "勞力": "effort",
+    "勞動": "labor",
+    "勞動人": "laborer",
+    "勢|いきおい": "power",
+    "勤": "work diligently",
+    "勵": "strive",
+    "勸言": "advice",
+    "匠人": "builder",
+    "匹|ひき": "counter for animals",
+    "十四代": "fourteen generations",
+    "十四年": "fourteen years",
+    "午餐": "lunch",
+    "卑|いや": "humble",
+    "卑|くだ": "humble",
+    "卑|さげ": "humble",
+    "卑|ひく": "humble",
+    "卑|ひくく": "humble",
+    "卑|へりく": "humble",
+    "卑|へりくだ": "humble",
+    "卑微": "lowly",
+    "卑賤者": "lowly person",
+    "卒": "soldier",
+    "卓越": "surpass",
+    "協|かなわ": "agree",
+    "南方": "south",
+    "博士": "wise man",
+    "危": "dangerous",
+    "危懼": "fear",
+    "卻": "withdraw",
+    "原": "field",
+    "厩": "stable",
+    "厭": "detest",
+    "厲": "severe",
+    "及|し": "equal",
+    "及|しか": "equal",
+    "反復": "repeat",
+    "受收": "receive",
+    "叩": "knock",
+    "右手": "right hand",
+    "右方": "right side",
+    "各城": "each town",
+    "各處": "each place",
+    "各郷": "each village",
+    "同行人": "fellow traveler",
+    "否々": "no, no",
+    "含|ふくま": "contain",
+    "吮": "suck",
+    "呑|のむ": "swallow",
+    "周流": "journey around",
+    "周遊": "travel around",
+    "周邊": "vicinity",
+    "呼叫": "cry out",
+    "命|おおせ": "commandment",
+    "和|つけ": "make peace",
+    "和平": "peace",
+    "咷": "weep",
+    "咸": "all",
+    "哀哭": "weeping",
+    "哺|す": "feed",
+    "哺乳兒": "nursing infant",
+    "問候": "greeting",
+    "善業": "good work",
+    "善視": "look favorably",
+    "喧": "shout",
+    "嗣|あと": "inherit",
+    "嗣|つが": "inherit",
+    "嗣|つげ": "inherit",
+    "嘆|なげ": "sigh",
+    "嘉|よき": "good",
+    "嘉|よく": "well",
+    "嘗試": "trial",
+    "嘲哂": "mock",
+    "嘲笑|あざわらい": "ridicule",
+    "器物|うつわもの": "vessel",
+    "噬": "bite",
+    "嚢|さいふ": "bag",
+    "嚴|きびしき": "stern",
+    "嚴密": "strict",
+    "囃": "spread news",
+    "囑": "entrust",
+    "囘": "turn",
+    "囚|いれ": "imprison",
+    "四圍": "surroundings",
+    "四方|すべて": "every direction",
+    "四方|まわり": "every direction",
+    "回": "turn",
+    "固守": "hold fast",
+    "圃": "field",
+    "國守": "governor",
+    "國民": "people",
+    "圍|かこ": "surround",
+    "圍|かこま": "surround",
+    "圍|かこみ": "surround",
+    "圍|かこめ": "surround",
+    "園丁": "gardener",
+    "圯|くず": "collapse",
+    "地震|ちふる": "earthquake",
+    "坑": "pit",
+    "坦": "level",
+    "垂": "bestow",
+    "埋": "bury",
+    "城|しろ": "town",
+    "城|みやこ": "town",
+    "執政": "ruler",
+    "基礎": "foundation",
+    "堀": "ditch",
+    "堅|かたく": "firm",
+    "堪": "endure",
+    "報|むく": "repay",
+    "報|むくゆ": "repay",
+    "報告": "report",
+    "報答": "repay",
+    "報賞": "reward",
+    "塔|やぐら": "tower",
+    "塚": "tomb",
+    "増|まさ": "increase",
+    "増|まさら": "increase",
+    "墜": "fall",
+    "墟": "ruins",
+    "墮": "fall",
+    "壇": "altar",
+    "壓|たおれ": "fall upon",
+    "壓制": "oppress",
+    "壓死": "crush to death",
+    "壘": "rampart",
+    "夕紅": "red evening sky",
+    "外服": "outer garment",
+    "夙": "early",
+    "多賓": "many guests",
+    "夜明|よあ": "dawn",
+    "大人": "great person",
+    "大君": "great king",
+    "大王": "great king",
+    "大能": "great power",
+    "大衆": "crowd",
+    "大魚": "great fish",
+    "天國": "kingdom of heaven",
+    "天空": "sky",
+    "夫|ひと": "man",
+    "夷": "level",
+    "奇|き": "wonderful",
+    "奇|ふしぎ": "wonderful",
+    "奇事": "miracle",
+    "奉|まつ": "offer",
+    "契": "covenant",
+    "奚": "why",
+    "奢": "live in luxury",
+    "女子": "woman",
+    "好|よき": "good",
+    "好|よし": "good",
+    "好人": "good person",
+    "妄|いつわ": "false",
+    "妄|いつわりの": "false",
+    "妄語": "idle words",
+    "妄證": "false testimony",
+    "妓": "prostitute",
+    "妻孥": "wife and children",
+    "妻母": "mother-in-law",
+    "姑姆": "mother-in-law",
+    "姑嫜": "parents-in-law",
+    "委任": "entrust",
+    "姙": "conceive",
+    "娶|めとる": "take a wife",
+    "娼妓": "prostitute",
+    "婦|つま": "wife",
+    "婦|よめ": "daughter-in-law",
+    "婦人": "woman",
+    "媢嫉": "envy",
+    "媳": "daughter-in-law",
+    "嫁|とつが": "marry",
+    "嫁|とつぎ": "marry",
+    "嫁|とつぐ": "marry",
+    "嫁|よめ": "marry",
+    "嫠": "widow",
+    "嫠婦|やもめおんな": "widow",
+    "嬰孩": "infant",
+    "子女": "children",
+    "子弟": "children",
+    "子輩": "children",
+    "子類": "offspring",
+    "孕|はら": "conceive",
+    "孕|はらま": "conceive",
+    "孕|はらみ": "conceive",
+    "季子": "younger son",
+    "孩子": "child",
+    "宅": "home",
+    "守兵": "guard",
+    "安息|やすき": "rest",
+    "安慰": "comfort",
+    "安樂": "rest",
+    "完全": "complete",
+    "宗族": "relatives",
+    "定例": "custom",
+    "定規": "rule",
+    "客舍": "inn",
+    "宣|いい": "proclaim",
+    "宣|ひろめ": "proclaim",
+    "宣給": "say (honorific)",
+    "宮守頭": "captain of the temple",
+    "宰|ほふ": "slaughter",
+    "宰|ほふり": "slaughter",
+    "害|そこな": "harm",
+    "害|なやま": "harm",
+    "宴樂": "celebrate",
+    "家人": "household",
+    "家宰": "steward",
+    "家系": "lineage",
+    "家裏": "inside the house",
+    "家郷": "hometown",
+    "容|さま": "appearance",
+    "容貌|かたち": "appearance",
+    "寂|やみ": "deserted",
+    "富|とま": "wealth",
+    "富|とめ": "wealth",
+    "寐|ねむり": "sleep",
+    "寓": "lodge",
+    "寛": "generous",
+    "寡": "few",
+    "審官": "judge",
+    "寫字板": "writing tablet",
+    "寶座": "throne",
+    "寺人": "eunuch",
+    "尊崇": "honor",
+    "尊旨": "divine will",
+    "對|こたう": "answer",
+    "對|こたえ": "answer",
+    "導師": "guide",
+    "尖": "tip",
+    "居處|おるところ": "dwelling",
+    "屈曲": "crooked",
+    "屋|いえの": "house",
+    "屋|やねの": "house",
+    "屋|やの": "house",
+    "屋上|いえのうえ": "rooftop",
+    "屋上|やね": "rooftop",
+    "展": "stretch out",
+    "履|ふみ": "tread",
+    "履帶": "sandal strap",
+    "山地": "hill country",
+    "山坡|さか": "hillside",
+    "崇|あがめ": "worship",
+    "崇|とうと": "worship",
+    "崎嶇": "rough",
+    "崗": "hill",
+    "工人": "worker",
+    "左方": "left side",
+    "巧": "skill",
+    "已|やま": "cease",
+    "市上|まち": "marketplace",
+    "布|しけ": "spread out",
+    "常例": "customary practice",
+    "幅闊": "wide",
+    "干|かかわ": "concern",
+    "平康": "peace",
+    "平息": "subside",
+    "平穩": "calm",
+    "幼|おさなき": "young",
+    "幼|わかき": "young",
+    "幼童": "child",
+    "幽暗": "darkness",
+    "幾何|いかばかり": "how much",
+    "幾何|いくばく": "how much",
+    "幾何|なにほど": "how much",
+    "幾何時|いつまで": "how long",
+    "幾日": "how many days",
+    "幾次": "how many times",
+    "庇": "shelter",
+    "床下": "under the bed",
+    "座上": "at the table",
+    "座位": "seat",
+    "庶民": "common people",
+    "廣|ひろめ": "wide",
+    "延": "extend",
+    "廻|めぐ": "go around",
+    "張": "stretch",
+    "強健": "healthy",
+    "強奪": "seize",
+    "強暴": "violence",
+    "強索": "extort",
+    "役|つかう": "serve",
+    "役|つかえ": "serve",
+    "役者|かかりのもの": "servant",
+    "後至者": "latecomers",
+    "徑|みちすじ": "path",
+    "徑行": "go straight",
+    "得給": "obtain (honorific)",
+    "徙": "move",
+    "御告": "message",
+    "御國": "kingdom",
+    "御座": "seat",
+    "御怒": "wrath",
+    "御教": "teaching",
+    "御民": "his people",
+    "御誓": "oath",
+    "御顏": "face",
+    "徧地": "all the land",
+    "徴|とる": "collect",
+    "必需": "necessity",
+    "忍|しのび": "endure",
+    "忍|しのぶ": "endure",
+    "忖": "ponder",
+    "忖度": "consider",
+    "忠|ただし": "faithful",
+    "忠實": "faithful",
+    "念|めぐら": "thought",
+    "忽然": "suddenly",
+    "思想": "thought",
+    "思慮|おもいはかる": "understanding",
+    "思慮|おもいわずら": "understanding",
+    "思慮|おもんぱか": "understanding",
+    "急雨": "shower of rain",
+    "怨言": "complaint",
+    "恕": "forgive",
+    "恙|つつが": "illness",
+    "恙|わずらい": "illness",
+    "恥|はじ": "shame",
+    "恥|はず": "shame",
+    "恨": "resentment",
+    "恩澤": "grace",
+    "恭敬": "reverence",
+    "息|やす": "rest",
+    "悔|く": "regret",
+    "悔|くやみ": "regret",
+    "悔|くゆ": "regret",
+    "悖逆": "rebellion",
+    "患|うれえ": "suffer",
+    "患|やみ": "suffer",
+    "患|やめ": "suffer",
+    "患|わずらわ": "suffer",
+    "患状": "condition of illness",
+    "患者|やまいのもの": "sick person",
+    "悲哀": "sorrow",
+    "悲歌": "lament",
+    "惡巧": "evil scheme",
+    "惡行|あしき": "evil deed",
+    "惰": "idle",
+    "愆": "transgression",
+    "愆人": "sinner",
+    "愈|ますます": "better",
+    "意旨": "intention",
+    "愚": "foolish",
+    "愚者": "fool",
+    "感|みた": "fill",
+    "愼|つつしみ": "take care",
+    "慈": "show mercy",
+    "慈惠": "mercy",
+    "慈愛": "love",
+    "慕|したう": "long for",
+    "慕|まて": "long for",
+    "慚": "shame",
+    "慟哭": "weeping",
+    "慣例": "custom",
+    "慧": "wisdom",
+    "慮|おもい": "consider",
+    "慮|わずらう": "consider",
+    "慰安": "comfort",
+    "慶": "rejoice",
+    "憂慮": "worry",
+    "憐憫": "compassion",
+    "憚|おそれ": "hesitate",
+    "憤恚": "anger",
+    "憤恨": "indignation",
+    "憾|うら": "resentment",
+    "憾|うらみ": "resentment",
+    "憾|にくま": "resentment",
+    "應對": "answer",
+    "應成": "agree",
+    "懷|いだ": "harbor",
+    "懷|おも": "think",
+    "懷中": "bosom",
+    "懷望": "long for",
+    "懷裏": "bosom",
+    "成|とげ": "accomplish",
+    "成長|せいちょう": "grow",
+    "戒|いましめ": "command",
+    "戰爭|たたかい": "war",
+    "戲弄": "mock",
+    "所得|えもの": "earnings",
+    "所有|もてる": "possessions",
+    "所有|もの": "possessions",
+    "所爲": "deed",
+    "所管": "jurisdiction",
+    "所蓄": "stored goods",
+    "所遇": "experience",
+    "手段": "means",
+    "才能": "ability",
+    "扑": "strike",
+    "打當": "strike against",
+    "扮裝": "dress up",
+    "扶持": "support",
+    "批|うた": "strike",
+    "批|たた": "strike",
+    "批|たたき": "strike",
+    "抉|くじ": "pluck out",
+    "抑": "restrain",
+    "投入": "cast in",
+    "抵抗": "oppose",
+    "抹|ぬれ": "anoint",
+    "抽": "draw out",
+    "拂|はらわ": "pay",
+    "拊": "strike",
+    "拘": "restrain",
+    "拜跪": "kneel in worship",
+    "拯": "rescue",
+    "拯救": "save",
+    "拯贖": "redeem",
+    "挈|たずさ": "carry",
+    "挈上": "lift up",
+    "按|お": "lay on",
+    "按|さわ": "lay on",
+    "挺": "extend",
+    "捐輸": "contribution",
+    "捧|ささげ": "offer",
+    "捲": "roll up",
+    "掃除": "sweep",
+    "掌|つかさ": "manage",
+    "掘|ほり": "dig",
+    "採": "gather",
+    "接|まじわ": "associate with",
+    "掩|おおわ": "cover",
+    "措|おく": "set",
+    "提": "carry",
+    "揚|あ": "raise",
+    "揚|ひろが": "raise",
+    "損|そこな": "loss",
+    "搏|もみ": "strike",
+    "搖|おし": "shake",
+    "搖|ゆす": "shake",
+    "摸": "touch",
+    "撃者": "one who strikes",
+    "撞": "strike",
+    "撫|な": "stroke",
+    "播|ひろ": "spread",
+    "播|ひろめ": "spread",
+    "播種": "sowing",
+    "撰": "choose",
+    "撲|うつ": "strike",
+    "撻|たた": "scourge",
+    "撼": "shake",
+    "擁擠": "crowd around",
+    "擇": "choose",
+    "操|とる": "steer",
+    "操會": "stewardship",
+    "操會者": "steward",
+    "擐": "put on",
+    "擠擁": "press upon",
+    "擬|なずら": "compare",
+    "支派": "tribe",
+    "收稼": "harvest",
+    "收稼場": "harvest field",
+    "收稼所": "harvest field",
+    "收穫": "harvest",
+    "收穫場": "harvest field",
+    "改宗者": "convert",
+    "攻|せ": "attack",
+    "放縱": "self-indulgence",
+    "故土": "native land",
+    "故處": "home",
+    "故邑": "hometown",
+    "效|なら": "imitate",
+    "效|ならう": "imitate",
+    "教法": "teaching of the law",
+    "教法師": "teacher of the law",
+    "敬重": "honor",
+    "敵|あだ": "enemy",
+    "敵|かたき": "enemy",
+    "敵人": "enemy",
+    "敵對|もとる": "oppose",
+    "敵抗": "oppose",
+    "數丁": "a short distance",
+    "數萬": "tens of thousands",
+    "斂": "gather",
+    "文繍": "embroidered cloth",
+    "斑鳩": "turtledove",
+    "斟": "pour",
+    "斥|いましむ": "rebuke",
+    "斥|いましめ": "rebuke",
+    "斥|せめ": "rebuke",
+    "斫": "cut",
+    "斷|さだ": "decide",
+    "方伯": "governor",
+    "施濟": "almsgiving",
+    "旅嚢": "travel bag",
+    "旅客": "traveler",
+    "旅舍": "inn",
+    "旅行": "travel",
+    "旅邸": "inn",
+    "族|やから": "family",
+    "日々|ひごと": "daily",
+    "日光": "sunlight",
+    "旦": "dawn",
+    "旨|こころ": "will",
+    "旭": "rising sun",
+    "旱": "drought",
+    "昃": "decline",
+    "明顯": "plain",
+    "昏迷": "confusion",
+    "易|やすく": "easy",
+    "是々": "yes, yes",
+    "晝餐": "midday meal",
+    "晨": "dawn",
+    "晩餐": "supper",
+    "智": "wisdom",
+    "智識": "knowledge",
+    "暑|あつさ": "heat",
+    "暗唖": "mute",
+    "暮|ゆうべ": "evening",
+    "暴": "violent",
+    "曲": "bend",
+    "曲膝": "kneel",
+    "書板": "writing tablet",
+    "曹輩": "companions",
+    "最小": "least",
+    "最微者": "least among them",
+    "會計|あつかい": "management",
+    "朋友|ほういう": "friend",
+    "朋輩": "companion",
+    "服": "clothing",
+    "服裝": "clothing",
+    "朝紅": "red morning sky",
+    "枚": "counter for coins",
+    "果|はた": "come to an end",
+    "果|はたし": "come to an end",
+    "果|はて": "come to an end",
+    "果期": "harvest time",
+    "枯樹": "withered tree",
+    "枲布|ぬのごろも": "linen",
+    "柔和": "gentle",
+    "桑樹": "mulberry tree",
+    "梁木": "beam",
+    "條件": "condition",
+    "業|しんだい": "property",
+    "極力": "with all one’s strength",
+    "槁": "wither",
+    "構造": "structure",
+    "槽": "manger",
+    "樂|なりもの": "music",
+    "樂園": "paradise",
+    "横流": "flood",
+    "樹枝": "branch",
+    "樹藝": "cultivation",
+    "機|き": "opportunity",
+    "機檻": "trap",
+    "櫓|やぐら": "tower",
+    "櫬": "coffin",
+    "權下": "under authority",
+    "權力": "power",
+    "權勢": "authority",
+    "權柄": "authority",
+    "次子": "second son",
+    "次日": "next day",
+    "歡喜": "joy",
+    "歡樂": "joy",
+    "歴久": "long time",
+    "死蔭": "shadow of death",
+    "殘|あらき": "violent",
+    "殘缺者": "disabled person",
+    "殿司": "temple officer",
+    "母雞": "hen",
+    "母鷄": "hen",
+    "毎年": "every year",
+    "毎日": "every day",
+    "比|なずら": "compare",
+    "毛織衣": "garment of hair",
+    "氣絶": "faint",
+    "水腫": "dropsy",
+    "水陸": "sea and land",
+    "永生|かぎりなきいのち": "eternal life",
+    "沃|さし": "pour",
+    "沈|しずま": "become calm",
+    "沈|しずめ": "calm",
+    "沮喪": "lose heart",
+    "沾": "moisten",
+    "沿|そい": "along",
+    "況": "how much more",
+    "泰平": "peace",
+    "流離": "wander",
+    "海中": "in the sea",
+    "消|け": "extinguish",
+    "涜|けがす": "defile",
+    "涼": "cool",
+    "深處": "deep water",
+    "添": "add",
+    "湖水": "lake",
+    "溝壑": "ravine",
+    "溢": "overflow",
+    "漂|ただよ": "drift",
+    "漏|いずる": "leak",
+    "漏|も": "leak",
+    "漏|もれ": "leak",
+    "漰湱": "roaring",
+    "潤": "moisten",
+    "潤澤": "abundance",
+    "激甚": "intense",
+    "濱": "shore",
+    "濶": "broad",
+    "灑": "sprinkle",
+    "火燄": "flame",
+    "火燈": "lamp",
+    "灼": "burn",
+    "災": "calamity",
+    "無知": "ignorance",
+    "無辜": "innocent",
+    "煩|わず": "trouble",
+    "煩|わずらわ": "trouble",
+    "煩勞": "toil",
+    "熄": "extinguish",
+    "熟|つらつら": "carefully",
+    "熱|もえ": "burn",
+    "燬": "burn up",
+    "爭論": "dispute",
+    "爲|し": "did",
+    "爾名": "your name",
+    "爾國": "your kingdom",
+    "爾旨": "your will",
+    "牝鷄": "hen",
+    "牢舍": "prison",
+    "牣": "full",
+    "物屑": "crumbs",
+    "犂": "plow",
+    "狂妄|しれもの": "folly",
+    "献|ささげ": "offer",
+    "献|そな": "offer",
+    "献物": "offering",
+    "獄吏": "jailer",
+    "獻物": "offering",
+    "率|いざ": "lead",
+    "率|ひきい": "lead",
+    "班": "division",
+    "班次": "order of service",
+    "環|めぐれ": "around",
+    "環|わ": "around",
+    "甞|かつ": "once",
+    "生|はえ": "grow",
+    "生長": "grow",
+    "産|しんだい": "property",
+    "産期": "time to give birth",
+    "用力": "exert strength",
+    "男子": "man",
+    "畏懼": "fear",
+    "畫|かく": "stroke",
+    "異|ことな": "different",
+    "異|ことなる": "different",
+    "異象": "vision or sign",
+    "異邦|いほう": "foreign land",
+    "當日": "that day",
+    "當時|そのとき": "at that time",
+    "疎": "distant",
+    "疑惑": "doubt",
+    "疾|わずら": "suffer illness",
+    "疾|わずらい": "illness",
+    "疾患": "illness",
+    "疾病": "illness",
+    "痊": "heal",
+    "痛": "pain",
+    "痛苦": "suffering",
+    "痴者": "fool",
+    "瘖": "mute",
+    "瘖唖": "mute",
+    "瘖者": "person unable to speak",
+    "癈疾": "disability",
+    "癩者": "person with leprosy",
+    "登|あがり": "ascend",
+    "發|あらわ": "reveal",
+    "發出": "send out",
+    "百|すべての": "all",
+    "百匹": "one hundred animals",
+    "百合花": "lily",
+    "盒|はこ": "jar",
+    "相|てびき": "guide",
+    "相者": "guide",
+    "相識": "acquaintance",
+    "省悟": "come to one’s senses",
+    "眊": "dim",
+    "眷顧": "care for",
+    "督": "supervise",
+    "瞬間": "moment",
+    "瞭": "clear",
+    "矜恤": "mercy",
+    "知慧|さとき": "wisdom",
+    "知邊": "acquaintance",
+    "知音": "friend",
+    "矮": "short",
+    "石|こく": "measure of volume",
+    "石上": "on the rock",
+    "石婦": "childless woman",
+    "破壞": "destruction",
+    "硫黄": "sulfur",
+    "碎|くだか": "break",
+    "確|かたく": "sure",
+    "確實": "certain",
+    "磐上": "on the rock",
+    "磨|うす": "millstone",
+    "磨石": "millstone",
+    "祈禱|きとう": "prayer",
+    "祈禱|ねがい": "prayer",
+    "祕": "secret",
+    "祝|いわ": "bless",
+    "祝|いわい": "bless",
+    "祝福": "blessing",
+    "神殿|みや": "temple",
+    "祭祀": "priestly rites",
+    "禁|いま": "forbid",
+    "禁|きん": "forbid",
+    "禁|こば": "forbid",
+    "禁|こばま": "forbid",
+    "禧": "joy",
+    "禮儀": "ceremony",
+    "禮物|れいもつ": "gift",
+    "禾場": "threshing floor",
+    "私": "private",
+    "秉": "hold",
+    "税銀": "tax money",
+    "税關": "customs house",
+    "稗子": "weeds",
+    "稜威": "majesty",
+    "種|だね": "seed",
+    "稱讚": "praise",
+    "稼": "harvest",
+    "稼主": "lord of the harvest",
+    "穀|から": "grain",
+    "穡": "reap",
+    "穢|けがれ": "unclean",
+    "空中": "in the air",
+    "穿|うがち": "pierce",
+    "穿|とおる": "pierce",
+    "穿|はか": "put on",
+    "窄": "narrow",
+    "窘": "distress",
+    "窺|うかがい": "watch",
+    "竊|ぬす": "steal",
+    "竊|ぬすま": "steal",
+    "竊|ぬすむ": "steal",
+    "竊|ぬすめ": "steal",
+    "立止": "stop",
+    "竣": "finish",
+    "童女": "maiden",
+    "竦動": "tremble",
+    "競": "compete",
+    "笑": "laugh",
+    "笞|むち": "whip",
+    "笞|むちう": "whip",
+    "符|かな": "accord",
+    "符|かなえ": "fulfill",
+    "第|ただ": "only",
+    "第三次": "third time",
+    "筵間": "at the table",
+    "箛": "trumpet",
+    "管理": "manage",
+    "節期": "festival",
+    "篇|へん": "chapter",
+    "篤": "earnest",
+    "簸": "winnow",
+    "籌": "consider",
+    "籤": "lot",
+    "糜費": "waste",
+    "糞": "dung",
+    "糠": "chaff",
+    "紀念": "remembrance",
+    "納物": "tribute",
+    "納金": "tax",
+    "索": "seek",
+    "紫袍": "purple robe",
+    "累": "burden",
+    "細": "fine",
+    "細布": "fine linen",
+    "組": "group",
+    "結局": "end",
+    "給|あたえ": "give",
+    "給|はら": "pay",
+    "給與": "give",
+    "絳色": "scarlet",
+    "絶|とおざ": "cease",
+    "經札": "phylactery",
+    "緘": "seal",
+    "縁故": "connection",
+    "縱|はな": "release",
+    "縷": "thread",
+    "總|すべ": "all",
+    "繋|つなぎ": "tie",
+    "繼": "inherit",
+    "缺|かけ": "lack",
+    "美|やわらかき": "soft",
+    "美|やわらかなる": "soft",
+    "美|よき": "good",
+    "美食": "fine food",
+    "美麗": "beautiful",
+    "羣": "flock",
+    "羨餘": "surplus",
+    "義人|ぎじん": "righteous person",
+    "翹": "raise",
+    "老女": "old woman",
+    "老邁": "advanced age",
+    "考究": "investigate",
+    "耗": "consume",
+    "耜": "plow",
+    "耻|はじ": "shame",
+    "聒": "trouble",
+    "聖名": "holy name",
+    "聖城": "holy city",
+    "聖旨": "divine will",
+    "聖約": "holy covenant",
+    "聖處": "holy place",
+    "聘定": "betrothal",
+    "聚": "gather",
+    "聰|さとき": "understanding",
+    "聰|さとり": "understanding",
+    "聰明": "wise",
+    "聲名|うわさ": "fame",
+    "聲聞": "reputation",
+    "職|つとめ": "duty",
+    "職事": "service",
+    "聾者|つんぼ": "deaf person",
+    "肥": "fatten",
+    "肥料": "fertilizer",
+    "肯|かなわ": "consent",
+    "胎孕": "pregnancy",
+    "脱|いだ": "take off",
+    "脹": "swell",
+    "脹發": "swell",
+    "腹脹": "swollen belly",
+    "膺": "breast",
+    "膽": "courage",
+    "臣": "servant",
+    "至上者": "the Most High",
+    "至微": "very small",
+    "至高": "highest",
+    "至高者": "the Most High",
+    "舁|か": "carry",
+    "舁|かき": "carry",
+    "舁|かけ": "carry",
+    "與|くみ": "side with",
+    "興": "raise up",
+    "舊|ふるび": "old",
+    "舞|おどり": "dance",
+    "舞踏": "dancing",
+    "舟中": "aboard the boat",
+    "艱難": "tribulation",
+    "色象": "appearance",
+    "芥": "speck",
+    "苟口": "livelihood",
+    "若|ごと": "like",
+    "若|しか": "be equal to",
+    "苦勞": "hardship",
+    "苦惱": "suffering",
+    "荊棘": "thorns",
+    "荒布": "sackcloth",
+    "華": "flower",
+    "華美": "splendor",
+    "萌|めぐ": "sprout",
+    "萌|めざせ": "sprout",
+    "萌出": "sprout",
+    "萬世": "all generations",
+    "萬殊": "all manner of things",
+    "落膽": "lose heart",
+    "蒔蘿": "dill",
+    "蒺藜": "thistle",
+    "蓋|おお": "cover",
+    "蔽|おおう": "cover",
+    "蔽|おおわ": "cover",
+    "蔽|ふさ": "cover",
+    "蔽|ふさが": "cover",
+    "蔽|ふさげ": "cover",
+    "薄荷": "mint",
+    "藏|おさ": "store",
+    "藏|おさむ": "store",
+    "藏|おさめ": "store",
+    "藏|かく": "store",
+    "藏|かくれ": "store",
+    "藏|くら": "storehouse",
+    "藏|とめ": "store",
+    "藐視": "despise",
+    "藩籬": "hedge",
+    "蘸": "dip",
+    "虐遇": "mistreat",
+    "處|おこな": "do",
+    "處|なす": "do",
+    "處女": "virgin",
+    "虚誕": "falsehood",
+    "號呼": "call out",
+    "虧|かけ": "lack",
+    "蜜房": "honeycomb",
+    "蝮蛇": "viper",
+    "蟲|むし": "worm",
+    "蠉": "gnat",
+    "蠧": "moth",
+    "血田": "field of blood",
+    "血統": "bloodline",
+    "血肉": "flesh and blood",
+    "行嚢": "travel bag",
+    "街": "street",
+    "街衢": "streets",
+    "衝|うつ": "strike",
+    "衢": "street",
+    "衢巷": "streets",
+    "衣服|いふく": "clothing",
+    "衣服|うわぎ": "clothing",
+    "裁|きり": "cut",
+    "補|つくろ": "patch",
+    "褫": "strip",
+    "褻": "dishonor",
+    "見聞": "see and hear",
+    "見過": "pass by",
+    "覓": "seek",
+    "覺|おぼゆ": "awake",
+    "角": "horn",
+    "計": "plan",
+    "訊": "ask",
+    "討": "demand",
+    "訓": "teaching",
+    "託|あず": "entrust",
+    "託|あずく": "entrust",
+    "託|あずけ": "entrust",
+    "記載": "record",
+    "許嫁": "betrothed",
+    "詔令": "decree",
+    "詔命": "command",
+    "試探": "temptation",
+    "詩": "psalm",
+    "詬誶": "insult",
+    "詰|とい": "question",
+    "詰|とう": "question",
+    "詰|なじ": "reproach",
+    "詳": "examine closely",
+    "詳細": "in detail",
+    "誅": "punish",
+    "誓|ちかう": "swear",
+    "誓|ちかわ": "swear",
+    "誘試": "tempt",
+    "誚": "reproach",
+    "語|いえ": "speak",
+    "誨": "teach",
+    "説|いう": "say",
+    "誹駁": "contradict",
+    "調|しら": "examine",
+    "調|しらべ": "examine",
+    "調査": "investigate",
+    "談論": "discuss",
+    "諫|いさ": "rebuke",
+    "諸地": "various places",
+    "諸子": "children",
+    "諸慮": "many concerns",
+    "諸族": "tribes",
+    "諸日": "days",
+    "諸邑|まちまち": "towns",
+    "謙": "humble oneself",
+    "謙遜": "humility",
+    "謳": "sing",
+    "謹愼": "caution",
+    "證人|あかしびと": "witness",
+    "證明": "testimony",
+    "證者": "witness",
+    "譏誚": "mock",
+    "識者": "wise person",
+    "護|まもら": "protect",
+    "讀者": "reader",
+    "讚": "praise",
+    "豆莢": "bean pod",
+    "豐盛": "abundance",
+    "負|かり": "debt",
+    "負債人": "debtor",
+    "財寶|たから": "treasure",
+    "貧者": "poor person",
+    "貨物": "goods",
+    "貪心": "greed",
+    "貸|かし": "lend",
+    "費|ついえ": "spend",
+    "賜|さずけ": "bestow",
+    "賞賜": "reward",
+    "賣者": "seller",
+    "賦": "impose",
+    "贓物": "stolen goods",
+    "贖|あがな": "redeem",
+    "贖|すくい": "redeem",
+    "贖罪": "atonement",
+    "赤子": "baby",
+    "赦罪": "forgiveness of sins",
+    "路|じ": "road",
+    "路旁": "wayside",
+    "路線": "path",
+    "路資": "travel money",
+    "跳動": "leap",
+    "踐": "tread",
+    "踐踏": "trample",
+    "蹂躪": "trample",
+    "蹈": "step",
+    "躊躇": "hesitate",
+    "躓物": "stumbling block",
+    "躓礙": "offense",
+    "身量": "stature",
+    "載|しるし": "record",
+    "輕視": "despise",
+    "轉|まろ": "turn",
+    "轉|めぐら": "turn",
+    "辨|のべ": "speak in defense",
+    "辨駁": "refute",
+    "辭": "words",
+    "迫|せめ": "press upon",
+    "迫害|せむる": "persecution",
+    "迫害|せめ": "persecution",
+    "述|のべ": "tell",
+    "迷|まどわ": "mislead",
+    "逆|もと": "oppose",
+    "透": "pass through",
+    "通|とおら": "pass",
+    "逝|さら": "pass away",
+    "逝|すぎ": "pass away",
+    "逸": "stray",
+    "逼|せま": "press",
+    "遊女": "prostitute",
+    "運": "carry",
+    "遍邑": "every town",
+    "過|すぐる": "pass",
+    "過|すぐれ": "pass",
+    "過|すご": "pass",
+    "過|すごす": "pass",
+    "過|へ": "pass",
+    "道伴": "traveling companion",
+    "道路": "road",
+    "達": "reach",
+    "達者": "healthy person",
+    "違": "differ",
+    "適|ゆ": "go",
+    "適|ゆか": "go",
+    "適|ゆき": "go",
+    "遮": "obstruct",
+    "遺|つかわ": "send",
+    "遺業": "inheritance",
+    "遽": "suddenly",
+    "邁": "advance",
+    "邦人": "fellow countryman",
+    "郡中": "throughout the region",
+    "郷下": "countryside",
+    "郷人": "fellow villager",
+    "郷邑": "village",
+    "都城": "city",
+    "鄰|あたり": "vicinity",
+    "酒徒": "drunkard",
+    "酵": "leaven",
+    "釋|はな": "release",
+    "重|おもき": "heavy",
+    "重|おもく": "heavy",
+    "重複": "repetition",
+    "野荊": "thornbush",
+    "金錢": "money",
+    "銀子|かね": "silver coin",
+    "銀錢": "silver coin",
+    "錄": "record",
+    "錢|せん": "money",
+    "鎭|しず": "calm",
+    "鑒": "examine",
+    "長|ながき": "long",
+    "長生": "long life",
+    "長育": "grow",
+    "閃": "flash",
+    "閃電": "lightning",
+    "間安": "greeting",
+    "間諜": "spy",
+    "閣下": "your excellency",
+    "阱": "pit",
+    "阻": "hinder",
+    "附|つき": "attach",
+    "限|かぎ": "limit",
+    "限|さだめ": "limit",
+    "陰府": "realm of the dead",
+    "陵": "hill",
+    "陶工": "potter",
+    "隕|おつ": "fall",
+    "隣里": "neighborhood",
+    "隱微": "hidden",
+    "隱沒": "disappear",
+    "集議": "council",
+    "雜": "mix",
+    "離去": "depart",
+    "難|なや": "difficult",
+    "難|なやま": "difficult",
+    "難|なやみ": "difficult",
+    "雨|ふら": "send rain",
+    "雪|すす": "clear away",
+    "雷|いなずま": "lightning",
+    "電光": "lightning",
+    "需|もと": "request",
+    "需要": "need",
+    "露|あらわれ": "reveal",
+    "靈魂": "soul",
+    "青木": "green tree",
+    "面容": "face",
+    "音信": "news",
+    "音樂": "music",
+    "頂上": "summit",
+    "頃刻": "instant",
+    "順番": "turn",
+    "須": "must",
+    "頌|ほめ": "praise",
+    "頌美": "praise",
+    "預備": "prepare",
+    "預備日": "day of preparation",
+    "頑|にぶく": "stubborn",
+    "頽": "collapse",
+    "頽壞": "collapse",
+    "顛沛": "stumble",
+    "顛躓": "stumbling block",
+    "顯明": "plain",
+    "風雨": "wind and rain",
+    "食|たべもの": "food",
+    "餐": "meal",
+    "餘人": "others",
+    "館主": "innkeeper",
+    "饒": "abundant",
+    "饗應": "hospitality",
+    "首席": "first seat",
+    "首座": "place of honor",
+    "首日": "first day",
+    "首髮": "hair",
+    "香物": "spices",
+    "馬芹": "cumin",
+    "馴良": "innocent",
+    "駭異": "astonishment",
+    "騷亂": "disturbance",
+    "驕": "pride",
+    "驚|あわて": "be amazed",
+    "驚駭": "amazement",
+    "驢": "donkey",
+    "驢駒": "colt",
+    "高|あげ": "raise",
+    "鬻|うり": "sell",
+    "麪": "flour",
+    "黎明": "dawn",
+    "黒暗": "darkness",
+    "默|しずま": "be silent",
+    "默|もく": "be silent",
+    "默止": "silence",
+    "默示": "revelation"
+  },
+  "aliases": {
+    "一|ひとり": "一|ひと",
+    "一切|すべて": "一切|いっさい",
+    "一切|すべてのもの": "一切|いっさい",
+    "一日|あるい": "一日|いちにち",
+    "一日|ひとひ": "一日|いちにち",
+    "下|おち": "下|おろ",
+    "下|おる": "下|おろ",
+    "下|くだる": "下|くだ",
+    "主|あるじ": "主|しゅ",
+    "久|なが": "久|ひさ",
+    "乘|のす": "乘|の",
+    "乞|こう": "乞|こ",
+    "予|わた": "予|あた",
+    "云|いわく": "云|いわ",
+    "今日|こんにち": "今日|きょう",
+    "他|ほかの": "他|ほか",
+    "任|おい": "任|お",
+    "任|おわ": "任|お",
+    "任|たえ": "任|お",
+    "任|とり": "任|お",
+    "任|にん": "任|お",
+    "任|まかせ": "任|まか",
+    "伏|ふせ": "伏|ふ",
+    "伸|のび": "伸|の",
+    "伸|のぶ": "伸|の",
+    "住|す": "住|すめ",
+    "住|すま": "住|すめ",
+    "來|きたる": "來|きた",
+    "來|きたれ": "來|きた",
+    "來|くる": "來|く",
+    "例|つね": "例|れい",
+    "係|か": "係|かかり",
+    "係|かか": "係|かかり",
+    "俯|ふし": "俯|たれ",
+    "倒|たおる": "倒|たお",
+    "倒|たおれ": "倒|たお",
+    "備|そなう": "備|そな",
+    "備|そなわり": "備|そなわ",
+    "備|ととの": "備|そな",
+    "備|ととのえ": "備|そな",
+    "傭|やとい": "傭|やとわ",
+    "傷|いため": "傷|いた",
+    "優|すぐ": "優|まさ",
+    "優|すぐる": "優|まさ",
+    "充|みつ": "充|み",
+    "充滿|じゅうまん": "充滿|みち",
+    "先|まえ": "先|ま",
+    "兩親|ふたおや": "兩親|りょうしん",
+    "公平|こうへい": "公平|ただし",
+    "出|いずる": "出|いず",
+    "出|いださ": "出|いだ",
+    "出|いだし": "出|いだ",
+    "出|いだす": "出|いだ",
+    "分|わかち": "分|わか",
+    "分|わかつ": "分|わか",
+    "分|わかて": "分|わか",
+    "刈|かる": "刈|か",
+    "別|わかつ": "別|わか",
+    "到|いたら": "到|いた",
+    "制|おさ": "制|おさむ",
+    "削|そぎ": "削|そが",
+    "前岸|むこう": "前岸|むかう",
+    "創世|よのはじめ": "創世|はじめのよ",
+    "勝|かち": "勝|か",
+    "勝|かつ": "勝|か",
+    "勝|すぐれ": "勝|すぐ",
+    "勝|まさり": "勝|まさ",
+    "勞|わずら": "勞|ろう",
+    "勸|すすめ": "勸|すす",
+    "十|じつ": "十|じゅう",
+    "十|とお": "十|じゅう",
+    "及|およぶ": "及|およ",
+    "友|ともだち": "友|とも",
+    "受|うくる": "受|うく",
+    "受|うくれ": "受|うく",
+    "叫|さけび": "叫|さけ",
+    "召|まね": "召|よば",
+    "同|ひとつ": "同|おな",
+    "名|なずく": "名|な",
+    "名|なずけ": "名|な",
+    "向|む": "向|むか",
+    "向|むけ": "向|むか",
+    "吹|ふか": "吹|ふ",
+    "吹|ふき": "吹|ふ",
+    "吾|われ": "吾|わが",
+    "命|いい": "命|いのち",
+    "命|いう": "命|いのち",
+    "命|いえ": "命|いのち",
+    "命|いましめ": "命|いのち",
+    "和|あわ": "和|とき",
+    "哭|な": "哭|なげ",
+    "哭|なか": "哭|なげ",
+    "哭|なけ": "哭|なげ",
+    "哭|なける": "哭|なげ",
+    "售|うる": "售|うり",
+    "商賣|しょうばい": "商賣|あきない",
+    "啓|ひらか": "啓|ひら",
+    "喜|よろこば": "喜|よろこ",
+    "因|ちな": "因|よ",
+    "因|よら": "因|よ",
+    "因|よれ": "因|よ",
+    "園|はたけ": "園|その",
+    "園|ばたけ": "園|その",
+    "土|ところ": "土|つち",
+    "在|まし": "在|あ",
+    "在|ましま": "在|あ",
+    "坐|おれ": "坐|ざ",
+    "執|とれ": "執|とら",
+    "基|どだい": "基|もとい",
+    "塞|ふさぐ": "塞|ふさ",
+    "壞|そこな": "壞|くつ",
+    "壞|やぶ": "壞|くつ",
+    "壞|やぶり": "壞|くつ",
+    "壞|やぶれ": "壞|くつ",
+    "夕餐|ゆうげ": "夕餐|ゆうさん",
+    "外|ひと": "外|そと",
+    "多|おおき": "多|おお",
+    "多|おおくの": "多|おおく",
+    "夜|や": "夜|よ",
+    "大|おお": "大|おおい",
+    "天上|いとたかき": "天上|うえ",
+    "天使|つかい": "天使|てんのつかい",
+    "失|う": "失|うしな",
+    "失|うしない": "失|うしな",
+    "奇|あやしみ": "奇|あやし",
+    "奪|とら": "奪|うば",
+    "奪|とり": "奪|うば",
+    "奪|とりあげ": "奪|うば",
+    "奪|とる": "奪|うば",
+    "好|このま": "好|この",
+    "好|このむ": "好|この",
+    "如|ご": "如|ごと",
+    "如|し": "如|ごと",
+    "如何|いかが": "如何|いか",
+    "如何|いかで": "如何|いか",
+    "始|かけ": "始|はじめ",
+    "始|はじま": "始|はじめ",
+    "子|もの": "子|こ",
+    "存|たもつ": "存|たもた",
+    "學|ならえ": "學|まな",
+    "守|まもれ": "守|まも",
+    "安|やすき": "安|やす",
+    "定|さだま": "定|さだ",
+    "宜|よか": "宜|よし",
+    "室|へや": "室|いえ",
+    "宮|いえ": "宮|みや",
+    "家|け": "家|いえ",
+    "家|や": "家|いえ",
+    "容|い": "容|ゆる",
+    "容|ゆるさ": "容|ゆる",
+    "宿|やどり": "宿|やど",
+    "宿|やどる": "宿|やど",
+    "寄|よせ": "寄|やど",
+    "寢|ねむ": "寢|い",
+    "寢|ねむり": "寢|い",
+    "實|みのら": "實|み",
+    "實|みのり": "實|み",
+    "審|さだめ": "審|さば",
+    "尊|とうとき": "尊|とうと",
+    "對|むかえ": "對|むかい",
+    "小|こ": "小|ちいさ",
+    "小|ちいさき": "小|ちいさ",
+    "少|すく": "少|すこ",
+    "少|まれ": "少|すこ",
+    "少|わずか": "少|わかき",
+    "少|わずかの": "少|わかき",
+    "就|つか": "就|つ",
+    "居|すまえ": "居|お",
+    "居|すむ": "居|お",
+    "居|とどま": "居|お",
+    "屬|つけ": "屬|つき",
+    "帶|おぶ": "帶|おび",
+    "帶|もた": "帶|もち",
+    "帶|もつ": "帶|もち",
+    "平安|おだやか": "平安|やすき",
+    "床|ねどこ": "床|とこ",
+    "廢|す": "廢|すた",
+    "廢|すつ": "廢|すた",
+    "建|たち": "建|た",
+    "強盜|ぬすびと": "強盜|ごうとう",
+    "彼|そこ": "彼|か",
+    "彼處|あなた": "彼處|かしこ",
+    "從|したがい": "從|したが",
+    "從|したがわ": "從|したが",
+    "從|まま": "從|したが",
+    "復|かえ": "復|また",
+    "復活|いきかえ": "復活|よみがえり",
+    "復生|よみがえる": "復生|よみがえり",
+    "必|かな": "必|かなら",
+    "思|おぼ": "思|おも",
+    "急|とく": "急|いそ",
+    "恃|たのみ": "恃|たのむ",
+    "悉|みな": "悉|ことご",
+    "患難|わざわい": "患難|なやみ",
+    "惑|まど": "惑|まどわ",
+    "惑|まどえ": "惑|まどわ",
+    "惡|あしし": "惡|あし",
+    "惡|にくま": "惡|にく",
+    "惡|にくみ": "惡|にく",
+    "惡鬼|あしきもの": "惡鬼|あっき",
+    "惣|すべて": "惣|すべ",
+    "愈|いゆ": "愈|いえ",
+    "意|おもわ": "意|おも",
+    "慰|なぐさめ": "慰|なぐさ",
+    "憂|うき": "憂|うれ",
+    "憂|おもい": "憂|うれ",
+    "憎|にくみ": "憎|にく",
+    "憎|にくむ": "憎|にく",
+    "憶|おぼ": "憶|おも",
+    "憶起|おもいいで": "憶起|おもいいだ",
+    "應|あれ": "應|かな",
+    "應|おう": "應|かな",
+    "應|とぐ": "應|かな",
+    "應|とげ": "應|かな",
+    "應|なれ": "應|かな",
+    "成|し": "成|な",
+    "成|とぐる": "成|な",
+    "戰|たたかい": "戰|たたか",
+    "手巾|ふくさ": "手巾|てぬぐい",
+    "托|あず": "托|まかせ",
+    "托|あずく": "托|まかせ",
+    "扶|ささう": "扶|たすけ",
+    "承|うく": "承|うけが",
+    "投|いる": "投|な",
+    "投|いれ": "投|な",
+    "投|うち": "投|な",
+    "投|とう": "投|とび",
+    "投|よせ": "投|な",
+    "折|おる": "折|お",
+    "拔|ぬか": "拔|ぬ",
+    "拔|ぬく": "拔|ぬ",
+    "拔|ぬけ": "拔|ぬ",
+    "招|まねく": "招|まね",
+    "拭|ぬぐえ": "拭|ぬぐ",
+    "持|もた": "持|も",
+    "捨|すつ": "捨|す",
+    "捫|さわり": "捫|さわる",
+    "接|つけ": "接|う",
+    "接|むか": "接|むかえ",
+    "接|むこう": "接|むかえ",
+    "携|たず": "携|たずさ",
+    "携|ともな": "携|つれ",
+    "携|とら": "携|つれ",
+    "撃|うて": "撃|う",
+    "擲|たた": "擲|なげう",
+    "收|おさめ": "收|おさ",
+    "收|とら": "收|とれ",
+    "收|とり": "收|とれ",
+    "改|あらたむ": "改|あらた",
+    "故|もとの": "故|もと",
+    "救|すくう": "救|すく",
+    "救|たすけ": "救|すく",
+    "敬|つつしみ": "敬|うやま",
+    "數|かぞ": "數|かず",
+    "數|かぞう": "數|かず",
+    "斬|きら": "斬|き",
+    "斬|きれ": "斬|き",
+    "斯|かかれ": "斯|かか",
+    "於|おけ": "於|おい",
+    "施|あたえ": "施|ほどこ",
+    "施|おこな": "施|ほどこ",
+    "施|せ": "施|ほどこ",
+    "施|せら": "施|ほどこ",
+    "施|ほどこし": "施|ほどこ",
+    "旁|かたわ": "旁|かたわら",
+    "旁|ほとり": "旁|かたわら",
+    "既|もは": "既|すで",
+    "明|あくる": "明|あきら",
+    "明日|あす": "明日|あくるひ",
+    "明白|あらわ": "明白|めいはく",
+    "昧爽|よあけ": "昧爽|よのあくるころ",
+    "是|こ": "是|これ",
+    "時|おり": "時|じ",
+    "暗|くらか": "暗|くら",
+    "暗黒|くらき": "暗黒|あんこく",
+    "暫|しばし": "暫|しば",
+    "暮|くら": "暮|くる",
+    "曉|さとり": "曉|さと",
+    "曳|ひか": "曳|ひ",
+    "更|こう": "更|さら",
+    "書|かけ": "書|か",
+    "有|もつ": "有|も",
+    "有司|やくにん": "有司|つかさ",
+    "望|のぞま": "望|のぞ",
+    "望|のぞめ": "望|のぞ",
+    "朝|あした": "朝|あさ",
+    "束|しめ": "束|くく",
+    "束|つか": "束|くく",
+    "果|みた": "果|み",
+    "査|しらぶ": "査|しら",
+    "業|なりわい": "業|わざ",
+    "極|きわ": "極|きわみ",
+    "榮|あが": "榮|あがむ",
+    "樂|たのしみ": "樂|たのし",
+    "權威|ちから": "權威|けんい",
+    "欲|おもう": "欲|おも",
+    "欲|する": "欲|ほっ",
+    "欲|のぞむ": "欲|のぞま",
+    "止|と": "止|とど",
+    "止|とまり": "止|とど",
+    "止|やみ": "止|や",
+    "止|やむ": "止|や",
+    "正|ただしく": "正|ただ",
+    "此處|こなた": "此處|ここ",
+    "歩|あゆみ": "歩|あゆ",
+    "歸|かえる": "歸|かえ",
+    "死|しの": "死|し",
+    "殘|のこさ": "殘|のこ",
+    "殺|ころし": "殺|ころ",
+    "殿|いえ": "殿|みや",
+    "民|ひと": "民|たみ",
+    "永遠|かぎりなき": "永遠|かぎりなく",
+    "求|ねがわ": "求|ねが",
+    "河|がわ": "河|かわ",
+    "泣|なき": "泣|な",
+    "注|とめ": "注|そそ",
+    "洗|あらわ": "洗|あら",
+    "流|ながす": "流|なが",
+    "深|ふかみ": "深|ふか",
+    "渇|かわき": "渇|かわ",
+    "渉|わたら": "渉|わたり",
+    "渡|わたら": "渡|わた",
+    "渡|わたり": "渡|わた",
+    "渡|わたる": "渡|わた",
+    "滅|ほろび": "滅|ほろ",
+    "漸|やうや": "漸|やや",
+    "濡|うるお": "濡|つけ",
+    "濡|ぬら": "濡|つけ",
+    "焚|た": "焚|やく",
+    "焚|や": "焚|やく",
+    "焚|やか": "焚|やく",
+    "焚|やかる": "焚|やく",
+    "無|む": "無|な",
+    "然|されど": "然|され",
+    "然|しかる": "然|しか",
+    "照|てらし": "照|てら",
+    "燃|とも": "燃|ともし",
+    "燃|もえ": "燃|も",
+    "燈|あかり": "燈|ともしび",
+    "燒|たく": "燒|たき",
+    "燒|やき": "燒|や",
+    "燒|やく": "燒|や",
+    "爲|させ": "爲|な",
+    "爲|すれ": "爲|する",
+    "父母|ふたおや": "父母|ふぼ",
+    "爾|なくじ": "爾|なんじ",
+    "牧|ぼく": "牧|か",
+    "牧|やしな": "牧|か",
+    "特|こと": "特|ただ",
+    "犯|おかさ": "犯|おか",
+    "犯|おかし": "犯|おか",
+    "状|かたち": "状|さま",
+    "獲|う": "獲|とり",
+    "獲|うる": "獲|とり",
+    "獲|え": "獲|とり",
+    "王|おうの": "王|おう",
+    "王|きみ": "王|おう",
+    "甚|いと": "甚|はなは",
+    "甞|あじわ": "甞|なめ",
+    "生|いける": "生|いけ",
+    "生|うむ": "生|う",
+    "生|しょう": "生|う",
+    "田|はたけ": "田|はた",
+    "由|よし": "由|よ",
+    "留|おき": "留|とど",
+    "異能|ふしぎなるわざ": "異能|ことなるわざ",
+    "當|あ": "當|あた",
+    "當|あえ": "當|あた",
+    "當|あたる": "當|あた",
+    "當|かなわ": "當|あた",
+    "當|むこう": "當|あた",
+    "疲|つかれ": "疲|つか",
+    "病|なやみ": "病|や",
+    "病者|やまいのもの": "病者|やめるもの",
+    "癒|いや": "癒|い",
+    "登|つか": "登|のせ",
+    "白|しろく": "白|しろ",
+    "百|ぴゃく": "百|ひゃく",
+    "盈|みつ": "盈|みて",
+    "益|まさ": "益|ますます",
+    "盜|ぬすびと": "盜|ぬす",
+    "盡|つ": "盡|つく",
+    "盡|つき": "盡|つく",
+    "盤|さら": "盤|たらい",
+    "直|す": "直|なお",
+    "眞中|もなか": "眞中|まんなか",
+    "着|つく": "着|つき",
+    "瞽|めくら": "瞽|めしい",
+    "石|いしの": "石|いし",
+    "礙|つまずき": "礙|つまず",
+    "示|しめし": "示|しめ",
+    "示|み": "示|みす",
+    "祈|いのら": "祈|いの",
+    "福|よき": "福|さいわい",
+    "程|じ": "程|ほど",
+    "稱|いい": "稱|いえ",
+    "稱|なず": "稱|とな",
+    "稱|なずけ": "稱|とな",
+    "稱|よば": "稱|とな",
+    "積|たくわ": "積|あつ",
+    "積|つ": "積|あつ",
+    "穫|かり": "穫|から",
+    "空|あ": "空|むな",
+    "窮|かぎ": "窮|かぎり",
+    "立|たた": "立|た",
+    "立刻|ただち": "立刻|たちどころ",
+    "竟|おわ": "竟|おわり",
+    "竟|つい": "竟|おわり",
+    "竟|はて": "竟|おわり",
+    "第三日|みっかめ": "第三日|みつかめ",
+    "等|など": "等|ら",
+    "糧|くいもの": "糧|かて",
+    "納|いる": "納|いれ",
+    "納|うけ": "納|うく",
+    "納|かく": "納|いれ",
+    "結|むすび": "結|むす",
+    "結|むすぶ": "結|むす",
+    "經|すぎ": "經|へ",
+    "經|とおり": "經|へ",
+    "縛|つな": "縛|しば",
+    "繫|つなぐ": "繫|しばり",
+    "罪人|ざいにん": "罪人|つみびと",
+    "置|すえ": "置|お",
+    "罰|つみ": "罰|ばつ",
+    "罹|かか": "罹|かから",
+    "群|む": "群|むれ",
+    "義|こころ": "義|ぎ",
+    "老|おゆ": "老|お",
+    "老人|としより": "老人|ろうじん",
+    "者|しゃ": "者|もの",
+    "者|ひと": "者|もの",
+    "而|しかし": "而|しか",
+    "聖|きよ": "聖|きよき",
+    "聖|きよく": "聖|きよき",
+    "聞|きこゆ": "聞|きこ",
+    "聽|きこゆ": "聽|き",
+    "背|そむ": "背|そむき",
+    "背|そむか": "背|そむき",
+    "背|そむく": "背|そむき",
+    "胎|たい": "胎|はら",
+    "臥|ふさ": "臥|ふ",
+    "臨|おれ": "臨|きた",
+    "臨|のぞま": "臨|のぞ",
+    "自由|じいう": "自由|じゆう",
+    "至|いたる": "至|いた",
+    "至|いと": "至|いた",
+    "與|あずか": "與|あた",
+    "與|あたう": "與|あた",
+    "苦|あしき": "苦|くるしみ",
+    "苦痛|くるしみ": "苦痛|くつう",
+    "萬|まん": "萬|よろず",
+    "落|おつ": "落|お",
+    "虚|むなしき": "虚|むな",
+    "衆|あつまり": "衆|おおく",
+    "衆|みな": "衆|おおく",
+    "行|あゆみ": "行|あゆ",
+    "行|あゆめ": "行|あゆ",
+    "行|おこなう": "行|おこな",
+    "行|す": "行|せ",
+    "行|する": "行|せ",
+    "行|せし": "行|せ",
+    "行|ゆか": "行|ゆく",
+    "行爲|しわざ": "行爲|おこない",
+    "衣|きせ": "衣|き",
+    "衣|きもの": "衣|き",
+    "褻涜|けがすこと": "褻涜|けがす",
+    "見|みせ": "見|み",
+    "見|みら": "見|み",
+    "見|みれ": "見|み",
+    "視|みれ": "視|み",
+    "親|したし": "親|した",
+    "親|したしみ": "親|した",
+    "親戚|しんるい": "親戚|しんせき",
+    "觀|みれ": "觀|み",
+    "觸|ふれ": "觸|さわ",
+    "記|おぼえ": "記|しる",
+    "訝|いぶかり": "訝|いぶか",
+    "訟|うった": "訟|うったう",
+    "設|もうく": "設|もう",
+    "許多|いくばく": "許多|おおく",
+    "許多|おおぜい": "許多|おおく",
+    "訴|うったえ": "訴|うった",
+    "訴|うつた": "訴|うった",
+    "詛|のろう": "詛|のろ",
+    "詭譎|あしきたくみ": "詭譎|いつわり",
+    "詰|つ": "詰|たずね",
+    "話|こと": "話|はなし",
+    "語|かたれ": "語|かた",
+    "語|こと": "語|ことば",
+    "語|ごと": "語|ご",
+    "誰|たが": "誰|たれ",
+    "請|こう": "請|こ",
+    "請|ねが": "請|こ",
+    "請|ねがい": "請|こ",
+    "請|まね": "請|まねか",
+    "請|まねき": "請|まねか",
+    "請|まねく": "請|まねか",
+    "請|まねけ": "請|まねか",
+    "請|もとめ": "請|こ",
+    "諸|さまざま": "諸|すべて",
+    "諸|しょ": "諸|すべて",
+    "諸|もろもろ": "諸|すべて",
+    "謀|はかれ": "謀|はか",
+    "謂|いい": "謂|いう",
+    "謂|いえ": "謂|いう",
+    "謂|いわ": "謂|いう",
+    "譏|そしり": "譏|つぶやき",
+    "議|かたり": "議|いい",
+    "議|ぎ": "議|いい",
+    "譽|ほ": "譽|ほまれ",
+    "譽|ほめ": "譽|ほまれ",
+    "豐|みのり": "豐|ゆたか",
+    "負|おう": "負|お",
+    "負|おえ": "負|お",
+    "負|かけ": "負|お",
+    "責|いさめ": "責|せ",
+    "責|いましめ": "責|せ",
+    "貴|とうとき": "貴|とうと",
+    "貴|まさ": "貴|とうと",
+    "買|かう": "買|か",
+    "買|かえ": "買|か",
+    "貿易|うりかい": "貿易|あきない",
+    "貿易|はたらか": "貿易|あきない",
+    "賜|たまえ": "賜|たま",
+    "賣|うら": "賣|う",
+    "賣|うり": "賣|う",
+    "赦|ゆるす": "赦|ゆる",
+    "走|ゆき": "走|はし",
+    "起|おこら": "起|おこ",
+    "起|たつ": "起|た",
+    "足|たり": "足|た",
+    "足|たる": "足|た",
+    "踰|まさら": "踰|こゆ",
+    "躓|つまずか": "躓|つまず",
+    "輕|かろし": "輕|かろ",
+    "輝|かがやけ": "輝|かがや",
+    "近|ちかし": "近|ちか",
+    "近|より": "近|ちか",
+    "近傍|このあたり": "近傍|あたり",
+    "退|の": "退|しりぞ",
+    "送|おくら": "送|おく",
+    "逐|おわれ": "逐|お",
+    "速|いそ": "速|すみや",
+    "速|すみやか": "速|すみや",
+    "速|はやき": "速|すみや",
+    "造|つくり": "造|つく",
+    "造|づく": "造|つく",
+    "逢|あわ": "逢|あ",
+    "進|すすめ": "進|すす",
+    "逾越節|すぎこし": "逾越節|すぎこしのいわい",
+    "遁|に": "遁|のが",
+    "遂|とぐ": "遂|と",
+    "遇|あしら": "遇|あ",
+    "遊行|あるく": "遊行|あるき",
+    "遠|とおき": "遠|とお",
+    "遠|はるか": "遠|とお",
+    "遠|へだた": "遠|とお",
+    "遣|おくら": "遣|おく",
+    "遣|つかわさ": "遣|つかわ",
+    "適|かない": "適|かな",
+    "適|かなえ": "適|かな",
+    "適|てき": "適|かな",
+    "遺|おく": "遺|おき",
+    "遺|おける": "遺|おき",
+    "遺|のこさ": "遺|のこ",
+    "避|さく": "避|さ",
+    "避|のがれ": "避|にぐ",
+    "郷|むら": "郷|さと",
+    "醉|え": "醉|よい",
+    "醉|えい": "醉|よい",
+    "醒|おこ": "醒|さま",
+    "醒|さめ": "醒|さま",
+    "醫|い": "醫|いや",
+    "醫|いやす": "醫|いや",
+    "釋|こころ": "釋|と",
+    "釋|とく": "釋|と",
+    "釋|ゆるさ": "釋|ゆる",
+    "釋|ゆるす": "釋|ゆる",
+    "量|はから": "量|はか",
+    "量|ますめ": "量|はか",
+    "金|きん": "金|かね",
+    "金|こがね": "金|かね",
+    "録|しるさ": "録|しる",
+    "長|そだち": "長|た",
+    "長|そだつ": "長|た",
+    "長|そだて": "長|た",
+    "長|たけ": "長|た",
+    "閉|とざ": "閉|と",
+    "開|ひらき": "開|ひら",
+    "降|ふ": "降|お",
+    "降|ふら": "降|お",
+    "除|のけ": "除|の",
+    "陷|おち": "陷|おちい",
+    "陷|おと": "陷|おちい",
+    "隨|まま": "隨|したが",
+    "隱|かくる": "隱|かく",
+    "集|あつむ": "集|あつ",
+    "離|さり": "離|はな",
+    "靈|たましい": "靈|れい",
+    "靠|よれ": "靠|より",
+    "面|おもて": "面|かお",
+    "鞫|さばく": "鞫|さばか",
+    "鞫|さばけ": "鞫|さばか",
+    "預|あず": "預|あずか",
+    "預|あずく": "預|あずか",
+    "預|あずけ": "預|あずか",
+    "頼|たの": "頼|たのみ",
+    "頼|より": "頼|たのみ",
+    "頼|よる": "頼|たのみ",
+    "願|このま": "願|ねが",
+    "顧|かえりみ": "顧|かえり",
+    "顧|みまわ": "顧|いとわ",
+    "顯|あら": "顯|あらわ",
+    "飽|あく": "飽|あ",
+    "飽|あける": "飽|あ",
+    "餘|のこり": "餘|あまり",
+    "餘|ほか": "餘|あまり",
+    "餘|よ": "餘|あまり",
+    "體|み": "體|からだ",
+    "高|たかき": "高|たか",
+    "高|たかく": "高|たか",
+    "高|たかぶ": "高|たか",
+    "高|たこう": "高|たか",
+    "鳴|なら": "鳴|な",
+    "鴿|いえばと": "鴿|はと",
+    "鴿|ばと": "鴿|はと"
+  },
+  "dictionary": {
+    "一匹|いっぴき": [
+      "一匹",
+      "いっぴき",
+      "one"
+    ],
+    "一同|いちどう": [
+      "一同",
+      "いちどう",
+      "all present"
+    ],
+    "一家|いっか": [
+      "一家",
+      "いっか",
+      "a family"
+    ],
+    "一度|ひとたび": [
+      "一度",
+      "ひとたび",
+      "once"
+    ],
+    "一筋|ひとすじ": [
+      "一筋",
+      "ひとすじ",
+      "one line"
+    ],
+    "一般|いっぱん": [
+      "一般",
+      "いっぱん",
+      "general"
+    ],
+    "一萬|いちまん": [
+      "１万",
+      "いちまん",
+      "10,000"
+    ],
+    "一點|いってん": [
+      "一点",
+      "いってん",
+      "point"
+    ],
+    "七十|しちじゅう": [
+      "７０",
+      "しちじゅう",
+      "seventy"
+    ],
+    "七度|ななたび": [
+      "七度",
+      "ななたび",
+      "seven times"
+    ],
+    "丈|たけ": [
+      "丈",
+      "たけ",
+      "height"
+    ],
+    "三人|さんにん": [
+      "三人",
+      "さんにん",
+      "three people"
+    ],
+    "三年|さんねん": [
+      "三年",
+      "さんねん",
+      "three years"
+    ],
+    "三月|みつき": [
+      "三月",
+      "みつき",
+      "three months"
+    ],
+    "不|ふ": [
+      "不",
+      "ふ",
+      "un-"
+    ],
+    "不信者|ふしんじゃ": [
+      "不信者",
+      "ふしんじゃ",
+      "unbeliever"
+    ],
+    "不正|ふせい": [
+      "不正",
+      "ふせい",
+      "injustice"
+    ],
+    "不法|ふほう": [
+      "不法",
+      "ふほう",
+      "unlawful"
+    ],
+    "世々|よよ": [
+      "代々",
+      "よよ",
+      "for generations"
+    ],
+    "乳房|ちぶさ": [
+      "乳房",
+      "ちぶさ",
+      "breast"
+    ],
+    "乳香|にゅうこう": [
+      "乳香",
+      "にゅうこう",
+      "frankincense"
+    ],
+    "了|お": [
+      "終える",
+      "おえる",
+      "to finish"
+    ],
+    "事柄|ことがら": [
+      "事柄",
+      "ことがら",
+      "matter"
+    ],
+    "五百|ごひゃく": [
+      "５００",
+      "ごひゃく",
+      "500"
+    ],
+    "五體|ごたい": [
+      "五体",
+      "ごたい",
+      "the whole body"
+    ],
+    "仁|じん": [
+      "仁",
+      "じん",
+      "benevolence"
+    ],
+    "仇|あた": [
+      "仇",
+      "あた",
+      "foe"
+    ],
+    "仇|あだ": [
+      "仇",
+      "あだ",
+      "foe"
+    ],
+    "今宵|こよい": [
+      "今宵",
+      "こよい",
+      "this evening"
+    ],
+    "今年|ことし": [
+      "今年",
+      "ことし",
+      "this year"
+    ],
+    "介抱|かいほう": [
+      "介抱",
+      "かいほう",
+      "nursing"
+    ],
+    "仕|つか": [
+      "仕える",
+      "つかえる",
+      "to serve"
+    ],
+    "仕業|しわざ": [
+      "仕業",
+      "しわざ",
+      "deed"
+    ],
+    "代々|よよ": [
+      "代々",
+      "よよ",
+      "for generations"
+    ],
+    "以下|いか": [
+      "以下",
+      "いか",
+      "not exceeding ..."
+    ],
+    "伺|うかが": [
+      "伺う",
+      "うかがう",
+      "to call on someone"
+    ],
+    "住居|すまい": [
+      "住まい",
+      "すまい",
+      "dwelling"
+    ],
+    "何所|いずこ": [
+      "何処",
+      "いずこ",
+      "where"
+    ],
+    "作物|さくもつ": [
+      "作物",
+      "さくもつ",
+      "crop"
+    ],
+    "作物|つくりもの": [
+      "作物",
+      "さくもつ",
+      "crop"
+    ],
+    "使女|つかいめ": [
+      "使女",
+      "つかいめ",
+      "maidservant"
+    ],
+    "侍者|じしゃ": [
+      "侍者",
+      "じしゃ",
+      "attendant"
+    ],
+    "侍臣|じしん": [
+      "侍臣",
+      "じしん",
+      "courtier"
+    ],
+    "侮|あなど": [
+      "侮り",
+      "あなどり",
+      "contempt"
+    ],
+    "侶|とも": [
+      "供",
+      "とも",
+      "companion"
+    ],
+    "倉|くら": [
+      "蔵",
+      "くら",
+      "warehouse"
+    ],
+    "借|か": [
+      "借り",
+      "かり",
+      "borrowing"
+    ],
+    "値|あたい": [
+      "値",
+      "あたい",
+      "price"
+    ],
+    "健康|けんこう": [
+      "健康",
+      "けんこう",
+      "health"
+    ],
+    "傾|かたぶ": [
+      "傾く",
+      "かたぶく",
+      "to incline toward"
+    ],
+    "傾|かたむ": [
+      "傾き",
+      "かたむき",
+      "slope"
+    ],
+    "僞善|ぎぜん": [
+      "偽善",
+      "ぎぜん",
+      "hypocrisy"
+    ],
+    "僞證者|ぎしょうしゃ": [
+      "偽証者",
+      "ぎしょうしゃ",
+      "perjurer"
+    ],
+    "儲|もうけ": [
+      "儲け",
+      "もうけ",
+      "profit"
+    ],
+    "元金|もときん": [
+      "元金",
+      "もときん",
+      "principal"
+    ],
+    "兒|こ": [
+      "子",
+      "こ",
+      "child"
+    ],
+    "全備|ぜんび": [
+      "全備",
+      "ぜんび",
+      "completeness"
+    ],
+    "全地|ぜんち": [
+      "全地",
+      "ぜんち",
+      "the whole world"
+    ],
+    "全快|ぜんかい": [
+      "全快",
+      "ぜんかい",
+      "complete recovery of health"
+    ],
+    "全體|ぜんたい": [
+      "全体",
+      "ぜんたい",
+      "whole"
+    ],
+    "兩|ふたつ": [
+      "両",
+      "りょう",
+      "both"
+    ],
+    "兩|りょう": [
+      "両",
+      "りょう",
+      "both"
+    ],
+    "八人|はちにん": [
+      "八人",
+      "はちにん",
+      "eight people"
+    ],
+    "公役|こうえき": [
+      "公役",
+      "こうえき",
+      "public service"
+    ],
+    "共々|ともども": [
+      "共々",
+      "ともども",
+      "together"
+    ],
+    "分配|ぶんぱい": [
+      "分配",
+      "ぶんぱい",
+      "division"
+    ],
+    "分釐|ぶんり": [
+      "分厘",
+      "ぶんり",
+      "(not) in the least"
+    ],
+    "初子|ういご": [
+      "初子",
+      "ういご",
+      "first child"
+    ],
+    "判斷|はんだん": [
+      "判断",
+      "はんだん",
+      "judgment"
+    ],
+    "利|り": [
+      "利",
+      "り",
+      "advantage"
+    ],
+    "利子|りし": [
+      "利子",
+      "りし",
+      "interest"
+    ],
+    "劫|おびや": [
+      "脅かす",
+      "おびやかす",
+      "to intimidate"
+    ],
+    "募|つの": [
+      "募る",
+      "つのる",
+      "to become stronger"
+    ],
+    "北|きた": [
+      "北",
+      "きた",
+      "north"
+    ],
+    "匣|はこ": [
+      "箱",
+      "はこ",
+      "box"
+    ],
+    "十五|じゅうご": [
+      "十五",
+      "じゅうご",
+      "fifteen"
+    ],
+    "十分|じゅうぶん": [
+      "十分",
+      "じゅうぶん",
+      "enough"
+    ],
+    "千萬|せんまん": [
+      "千万",
+      "せんまん",
+      "10,000,000"
+    ],
+    "半死半生|はんしはんしょう": [
+      "半死半生",
+      "はんしはんしょう",
+      "all but dead"
+    ],
+    "南|みなみ": [
+      "南",
+      "みなみ",
+      "south"
+    ],
+    "占|し": [
+      "占む",
+      "しむ",
+      "to occupy"
+    ],
+    "卵|たまご": [
+      "卵",
+      "たまご",
+      "eggs"
+    ],
+    "叶|かな": [
+      "叶う",
+      "かなう",
+      "to come true"
+    ],
+    "叶|かなわ": [
+      "叶う",
+      "かなう",
+      "to come true"
+    ],
+    "吁|ああ": [
+      "嗚呼",
+      "ああ",
+      "ah!"
+    ],
+    "同僚|どうりょう": [
+      "同僚",
+      "どうりょう",
+      "coworker"
+    ],
+    "同輩|どうはい": [
+      "同輩",
+      "どうはい",
+      "fellows"
+    ],
+    "名高|なだか": [
+      "名高い",
+      "なだかい",
+      "famous"
+    ],
+    "周章|あわ": [
+      "慌てる",
+      "あわてる",
+      "to become confused"
+    ],
+    "和睦|わぼく": [
+      "和睦",
+      "わぼく",
+      "reconciliation"
+    ],
+    "和解|わかい": [
+      "和解",
+      "わかい",
+      "reconciliation"
+    ],
+    "商|あきな": [
+      "商い",
+      "あきない",
+      "trade"
+    ],
+    "商人|あきびと": [
+      "商人",
+      "あきびと",
+      "merchant"
+    ],
+    "商人|あきんど": [
+      "商人",
+      "あきんど",
+      "merchant"
+    ],
+    "啻|ただ": [
+      "唯に",
+      "ただに",
+      "merely"
+    ],
+    "喉|のど": [
+      "喉",
+      "のど",
+      "throat"
+    ],
+    "喉|のんど": [
+      "喉",
+      "のんど",
+      "throat"
+    ],
+    "嗚呼|ああ": [
+      "嗚呼",
+      "ああ",
+      "ah!"
+    ],
+    "嗜|たし": [
+      "嗜む",
+      "たしむ",
+      "to have a taste for"
+    ],
+    "嘉|よ": [
+      "嘉する",
+      "よみする",
+      "to praise"
+    ],
+    "嘉|よみ": [
+      "嘉する",
+      "よみする",
+      "to praise"
+    ],
+    "嘲|あざけ": [
+      "嘲り",
+      "あざけり",
+      "ridicule"
+    ],
+    "噛|か": [
+      "噛む",
+      "かむ",
+      "to bite"
+    ],
+    "國々|くにぐに": [
+      "国々",
+      "くにぐに",
+      "countries"
+    ],
+    "國訛|くになまり": [
+      "国訛り",
+      "くになまり",
+      "provincial dialect"
+    ],
+    "在位|ざいい": [
+      "在位",
+      "ざいい",
+      "reign"
+    ],
+    "均|ひと": [
+      "等しい",
+      "ひとしい",
+      "equal"
+    ],
+    "城下|じょうか": [
+      "城下",
+      "じょうか",
+      "land near a castle"
+    ],
+    "城中|じょうちゅう": [
+      "城中",
+      "じょうちゅう",
+      "inside of a castle"
+    ],
+    "塒|ねぐら": [
+      "塒",
+      "ねぐら",
+      "roost"
+    ],
+    "墓地|ぼち": [
+      "墓地",
+      "ぼち",
+      "cemetery"
+    ],
+    "壓|お": [
+      "押し",
+      "おし",
+      "push"
+    ],
+    "壓|おさ": [
+      "押し",
+      "おし",
+      "push"
+    ],
+    "士卒|しそつ": [
+      "士卒",
+      "しそつ",
+      "officers and soldiers"
+    ],
+    "多年|たねん": [
+      "多年",
+      "たねん",
+      "many years"
+    ],
+    "夜晝|よるひる": [
+      "夜昼",
+      "よるひる",
+      "day and night"
+    ],
+    "夢|ゆめ": [
+      "夢",
+      "ゆめ",
+      "dream"
+    ],
+    "夥|おびただ": [
+      "夥しい",
+      "おびただしい",
+      "large number"
+    ],
+    "大事|だいじ": [
+      "大事",
+      "だいじ",
+      "important"
+    ],
+    "大水|おおみず": [
+      "大水",
+      "おおみず",
+      "flood"
+    ],
+    "大路|おおじ": [
+      "大路",
+      "おおじ",
+      "main street"
+    ],
+    "天下|てんか": [
+      "天下",
+      "てんか",
+      "the whole world"
+    ],
+    "天軍|てんぐん": [
+      "天軍",
+      "てんぐん",
+      "heavenly hosts"
+    ],
+    "奉納|ほうのう": [
+      "奉納",
+      "ほうのう",
+      "dedication"
+    ],
+    "女王|じょおう": [
+      "女王",
+      "じょおう",
+      "queen"
+    ],
+    "奸惡|かんあく": [
+      "姦悪",
+      "かんあく",
+      "wickedness"
+    ],
+    "妻子|さいし": [
+      "妻子",
+      "さいし",
+      "wife and children"
+    ],
+    "姑|しゅうとめ": [
+      "姑",
+      "しゅうとめ",
+      "mother-in-law"
+    ],
+    "嬰兒|おさなご": [
+      "嬰児",
+      "みどりご",
+      "infant"
+    ],
+    "嬰兒|みどりご": [
+      "嬰児",
+      "みどりご",
+      "infant"
+    ],
+    "子孫|しそん": [
+      "子孫",
+      "しそん",
+      "descendant"
+    ],
+    "子孫|すえ": [
+      "子孫",
+      "しそん",
+      "descendant"
+    ],
+    "安全|あんぜん": [
+      "安全",
+      "あんぜん",
+      "safety"
+    ],
+    "安否|あんぴ": [
+      "安否",
+      "あんぴ",
+      "safety"
+    ],
+    "安心|あんしん": [
+      "安心",
+      "あんしん",
+      "peace of mind"
+    ],
+    "宗旨|しゅうし": [
+      "宗旨",
+      "しゅうし",
+      "tenets"
+    ],
+    "客|きゃく": [
+      "客",
+      "きゃく",
+      "guest"
+    ],
+    "宥|なだ": [
+      "宥める",
+      "なだめる",
+      "to soothe"
+    ],
+    "宴|えん": [
+      "宴",
+      "えん",
+      "banquet"
+    ],
+    "家令|かれい": [
+      "家令",
+      "かれい",
+      "steward"
+    ],
+    "家來|けらい": [
+      "家来",
+      "けらい",
+      "retainer"
+    ],
+    "寶|たから": [
+      "宝",
+      "たから",
+      "treasure"
+    ],
+    "寸陰|すんいん": [
+      "寸陰",
+      "すんいん",
+      "moment"
+    ],
+    "封印|ふういん": [
+      "封印",
+      "ふういん",
+      "seal"
+    ],
+    "小事|しょうじ": [
+      "小事",
+      "しょうじ",
+      "trifling matter"
+    ],
+    "小屋|こや": [
+      "小屋",
+      "こや",
+      "hut"
+    ],
+    "小路|こうじ": [
+      "小路",
+      "こうじ",
+      "lane"
+    ],
+    "小麥|こむぎ": [
+      "小麦",
+      "こむぎ",
+      "wheat"
+    ],
+    "屋敷|やしき": [
+      "屋敷",
+      "やしき",
+      "residence"
+    ],
+    "山羊|やぎ": [
+      "山羊",
+      "やぎ",
+      "goat"
+    ],
+    "山里|やまざと": [
+      "山里",
+      "やまざと",
+      "mountain hamlet"
+    ],
+    "山鳩|やまばと": [
+      "山鳩",
+      "やまばと",
+      "mountain-dwelling dove"
+    ],
+    "岡|おか": [
+      "丘",
+      "おか",
+      "hill"
+    ],
+    "嶮|けわ": [
+      "険しい",
+      "けわしい",
+      "precipitous"
+    ],
+    "巖|いわ": [
+      "岩",
+      "いわ",
+      "rock"
+    ],
+    "差招|さしまね": [
+      "差し招く",
+      "さしまねく",
+      "to beckon"
+    ],
+    "席上|せきじょう": [
+      "席上",
+      "せきじょう",
+      "at the meeting"
+    ],
+    "幅|はば": [
+      "幅",
+      "はば",
+      "width"
+    ],
+    "平|たいら": [
+      "平らか",
+      "たいらか",
+      "level"
+    ],
+    "平和|へいわ": [
+      "平和",
+      "へいわ",
+      "peace"
+    ],
+    "年毎|としごと": [
+      "年ごと",
+      "としごと",
+      "every year"
+    ],
+    "幾度|いくたび": [
+      "幾度",
+      "いくたび",
+      "(how) many times"
+    ],
+    "幾歳|いくとせ": [
+      "幾年",
+      "いくとせ",
+      "number of years"
+    ],
+    "幾許|いくばく": [
+      "幾ばく",
+      "いくばく",
+      "how much"
+    ],
+    "序|ついで": [
+      "序で",
+      "ついで",
+      "opportunity"
+    ],
+    "底|そこ": [
+      "底",
+      "そこ",
+      "bottom"
+    ],
+    "庫|くら": [
+      "蔵",
+      "くら",
+      "warehouse"
+    ],
+    "廉|かど": [
+      "廉",
+      "かど",
+      "grounds"
+    ],
+    "引揚|ひきあ": [
+      "引き上げ",
+      "ひきあげ",
+      "pulling up"
+    ],
+    "弟|おとうと": [
+      "弟",
+      "おとうと",
+      "younger brother"
+    ],
+    "彌|いや": [
+      "弥",
+      "いや",
+      "more and more"
+    ],
+    "待構|まちかま": [
+      "待ち構える",
+      "まちかまえる",
+      "to lie in wait"
+    ],
+    "御旨|みむね": [
+      "御旨",
+      "みむね",
+      "God's will"
+    ],
+    "微塵|みじん": [
+      "微塵",
+      "みじん",
+      "particle"
+    ],
+    "必要|ひつよう": [
+      "必要",
+      "ひつよう",
+      "necessary"
+    ],
+    "忍耐|たえしのび": [
+      "忍耐",
+      "にんたい",
+      "endurance"
+    ],
+    "忍耐|にんたい": [
+      "忍耐",
+      "にんたい",
+      "endurance"
+    ],
+    "忠|ちゅう": [
+      "忠",
+      "ちゅう",
+      "loyalty"
+    ],
+    "忠信|ちゅうしん": [
+      "忠信",
+      "ちゅうしん",
+      "faithfulness"
+    ],
+    "忠義|ちゅうぎ": [
+      "忠義",
+      "ちゅうぎ",
+      "loyalty"
+    ],
+    "快樂|けらく": [
+      "快楽",
+      "けらく",
+      "pleasure"
+    ],
+    "怖|お": [
+      "怖じる",
+      "おじる",
+      "to be scared"
+    ],
+    "恩|おん": [
+      "恩",
+      "おん",
+      "favour"
+    ],
+    "恩|めぐみ": [
+      "恩",
+      "おん",
+      "favour"
+    ],
+    "恩人|おんじん": [
+      "恩人",
+      "おんじん",
+      "benefactor"
+    ],
+    "息子|むすこ": [
+      "息子",
+      "むすこ",
+      "son"
+    ],
+    "悶|もだ": [
+      "悶え",
+      "もだえ",
+      "agony"
+    ],
+    "惠|めぐ": [
+      "恵み",
+      "めぐみ",
+      "blessing"
+    ],
+    "惠|めぐま": [
+      "恵み",
+      "めぐみ",
+      "blessing"
+    ],
+    "惠|めぐみ": [
+      "恵み",
+      "めぐみ",
+      "blessing"
+    ],
+    "惡人|あくにん": [
+      "悪人",
+      "あくにん",
+      "bad person"
+    ],
+    "惡人|あしきもの": [
+      "悪人",
+      "あくにん",
+      "bad person"
+    ],
+    "愛情|あいじょう": [
+      "愛情",
+      "あいじょう",
+      "love"
+    ],
+    "感謝|かんしゃ": [
+      "感謝",
+      "かんしゃ",
+      "thanks"
+    ],
+    "慈悲|じひ": [
+      "慈悲",
+      "じひ",
+      "mercy"
+    ],
+    "憐|あわれ": [
+      "哀れみ",
+      "あわれみ",
+      "pity"
+    ],
+    "懲|こら": [
+      "懲らしめる",
+      "こらしめる",
+      "to chastise"
+    ],
+    "懶|ものう": [
+      "物憂げ",
+      "ものうげ",
+      "languorous"
+    ],
+    "成行|なりゆき": [
+      "成り行き",
+      "なりゆき",
+      "course"
+    ],
+    "戸籍|こせき": [
+      "戸籍",
+      "こせき",
+      "family register"
+    ],
+    "戻|もど": [
+      "戻す",
+      "もどす",
+      "to put back"
+    ],
+    "手引|てびき": [
+      "手引き",
+      "てびき",
+      "guidance"
+    ],
+    "打倒|うちたお": [
+      "打ち倒す",
+      "うちたおす",
+      "to knock down"
+    ],
+    "押|お": [
+      "押し",
+      "おし",
+      "push"
+    ],
+    "括|くく": [
+      "括る",
+      "くくる",
+      "to tie up"
+    ],
+    "括|くくり": [
+      "括る",
+      "くくる",
+      "to tie up"
+    ],
+    "持主|もちぬし": [
+      "持ち主",
+      "もちぬし",
+      "owner"
+    ],
+    "指輪|ゆびわ": [
+      "指輪",
+      "ゆびわ",
+      "(finger) ring"
+    ],
+    "挨拶|あいさつ": [
+      "挨拶",
+      "あいさつ",
+      "greeting"
+    ],
+    "振向|ふりむ": [
+      "振り向く",
+      "ふりむく",
+      "to turn one's face"
+    ],
+    "捉|とら": [
+      "捉える",
+      "とらえる",
+      "to catch"
+    ],
+    "捧|ささ": [
+      "捧ぐ",
+      "ささぐ",
+      "to lift up"
+    ],
+    "据|す": [
+      "据える",
+      "すえる",
+      "to place"
+    ],
+    "掃|は": [
+      "掃く",
+      "はく",
+      "to sweep"
+    ],
+    "掃|はき": [
+      "掃く",
+      "はく",
+      "to sweep"
+    ],
+    "推|お": [
+      "推す",
+      "おす",
+      "to recommend"
+    ],
+    "揉|も": [
+      "揉む",
+      "もむ",
+      "to rub"
+    ],
+    "據|よ": [
+      "依る",
+      "よる",
+      "to be due to"
+    ],
+    "支|ささ": [
+      "支え",
+      "ささえ",
+      "support"
+    ],
+    "支配|しはい": [
+      "支配",
+      "しはい",
+      "rule"
+    ],
+    "支配人|しはいにん": [
+      "支配人",
+      "しはいにん",
+      "manager"
+    ],
+    "放|はな": [
+      "放す",
+      "はなす",
+      "to release"
+    ],
+    "放蕩|ほうとう": [
+      "放蕩",
+      "ほうとう",
+      "dissipation"
+    ],
+    "政事|せいじ": [
+      "政事",
+      "せいじ",
+      "political affairs"
+    ],
+    "效力|こうりょく": [
+      "効力",
+      "こうりょく",
+      "effect"
+    ],
+    "教師|きょうし": [
+      "教師",
+      "きょうし",
+      "teacher"
+    ],
+    "教會|きょうかい": [
+      "教会",
+      "きょうかい",
+      "church"
+    ],
+    "整|ととの": [
+      "整え",
+      "ととのえ",
+      "preparation"
+    ],
+    "敵對|てきたい": [
+      "敵対",
+      "てきたい",
+      "hostility"
+    ],
+    "數倍|すうばい": [
+      "数倍",
+      "すうばい",
+      "several times"
+    ],
+    "斃|たお": [
+      "倒す",
+      "たおす",
+      "to throw down"
+    ],
+    "文字|もじ": [
+      "文字",
+      "もじ",
+      "letter"
+    ],
+    "斛|こく": [
+      "石",
+      "こく",
+      "koku"
+    ],
+    "斧|おの": [
+      "斧",
+      "おの",
+      "axe"
+    ],
+    "方舟|はこぶね": [
+      "箱舟",
+      "はこぶね",
+      "ark"
+    ],
+    "旅人|たびびと": [
+      "旅人",
+      "たびびと",
+      "traveller"
+    ],
+    "日毎|ひごと": [
+      "日ごと",
+      "ひごと",
+      "every day"
+    ],
+    "日用|にちよう": [
+      "日用",
+      "にちよう",
+      "daily use"
+    ],
+    "時代|じだい": [
+      "時代",
+      "じだい",
+      "period"
+    ],
+    "時間|じかん": [
+      "時間",
+      "じかん",
+      "time"
+    ],
+    "晝夜|ちゅうや": [
+      "昼夜",
+      "ちゅうや",
+      "day and night"
+    ],
+    "普|あまね": [
+      "遍く",
+      "あまねく",
+      "widely"
+    ],
+    "景色|けしき": [
+      "景色",
+      "けしき",
+      "scenery"
+    ],
+    "晴|はれ": [
+      "晴れ",
+      "はれ",
+      "clear weather"
+    ],
+    "智者|かしこきもの": [
+      "知者",
+      "ちしゃ",
+      "sage"
+    ],
+    "智者|ちしゃ": [
+      "知者",
+      "ちしゃ",
+      "sage"
+    ],
+    "暑|あつ": [
+      "暑い",
+      "あつい",
+      "hot"
+    ],
+    "暴風|あらし": [
+      "暴風",
+      "あらし",
+      "storm"
+    ],
+    "曇|くも": [
+      "曇る",
+      "くもる",
+      "to get cloudy"
+    ],
+    "曇|くもり": [
+      "曇り",
+      "くもり",
+      "cloudiness"
+    ],
+    "最|いと": [
+      "最も",
+      "もっとも",
+      "most"
+    ],
+    "最|もっと": [
+      "最も",
+      "もっとも",
+      "most"
+    ],
+    "最上|さいじょう": [
+      "最上",
+      "さいじょう",
+      "highest"
+    ],
+    "會計|かいけい": [
+      "会計",
+      "かいけい",
+      "accounting"
+    ],
+    "末席|ばっせき": [
+      "末席",
+      "ばっせき",
+      "lowest seat"
+    ],
+    "末座|まつざ": [
+      "末座",
+      "まつざ",
+      "lowest seat"
+    ],
+    "本|もと": [
+      "元",
+      "もと",
+      "origin"
+    ],
+    "東|ひがし": [
+      "東",
+      "ひがし",
+      "east"
+    ],
+    "枯木|かれき": [
+      "枯れ木",
+      "かれき",
+      "dead tree"
+    ],
+    "某|ある": [
+      "某",
+      "それがし",
+      "someone"
+    ],
+    "某|それがし": [
+      "某",
+      "それがし",
+      "someone"
+    ],
+    "柩|ひつぎ": [
+      "棺",
+      "ひつぎ",
+      "coffin"
+    ],
+    "桑|くわ": [
+      "桑",
+      "くわ",
+      "mulberry"
+    ],
+    "桝目|ますめ": [
+      "マス目",
+      "ますめ",
+      "measure"
+    ],
+    "植|う": [
+      "植う",
+      "うう",
+      "to plant"
+    ],
+    "植|うえ": [
+      "植う",
+      "うう",
+      "to plant"
+    ],
+    "植|うわ": [
+      "植う",
+      "うう",
+      "to plant"
+    ],
+    "榮華|えいが": [
+      "栄華",
+      "えいが",
+      "prosperity"
+    ],
+    "樣々|さまざま": [
+      "様々",
+      "さまざま",
+      "various"
+    ],
+    "樽|たる": [
+      "樽",
+      "たる",
+      "cask"
+    ],
+    "次第|しだい": [
+      "次第",
+      "しだい",
+      "depending on"
+    ],
+    "欣|よろこ": [
+      "喜ぶ",
+      "よろこぶ",
+      "to be delighted"
+    ],
+    "正義|せいぎ": [
+      "正義",
+      "せいぎ",
+      "justice"
+    ],
+    "此方|こなた": [
+      "此方",
+      "こなた",
+      "this way"
+    ],
+    "武具|ぶぐ": [
+      "武具",
+      "ぶぐ",
+      "arms"
+    ],
+    "死骸|しがい": [
+      "死骸",
+      "しがい",
+      "(dead) body"
+    ],
+    "殼|から": [
+      "殻",
+      "から",
+      "shell"
+    ],
+    "氣色|けしき": [
+      "気色",
+      "けしき",
+      "sign"
+    ],
+    "氣色|けはい": [
+      "気色",
+      "けしき",
+      "sign"
+    ],
+    "汗|あせ": [
+      "汗",
+      "あせ",
+      "sweat"
+    ],
+    "沈|しず": [
+      "沈む",
+      "しずむ",
+      "to sink"
+    ],
+    "沈|しずみ": [
+      "沈む",
+      "しずむ",
+      "to sink"
+    ],
+    "沙|すな": [
+      "砂",
+      "すな",
+      "sand"
+    ],
+    "治療|ちりょう": [
+      "治療",
+      "ちりょう",
+      "(medical) treatment"
+    ],
+    "波|なみ": [
+      "波",
+      "なみ",
+      "wave"
+    ],
+    "洪水|おおみず": [
+      "洪水",
+      "こうずい",
+      "flood"
+    ],
+    "洪水|こうずい": [
+      "洪水",
+      "こうずい",
+      "flood"
+    ],
+    "淨|きよ": [
+      "清い",
+      "きよい",
+      "clean"
+    ],
+    "淨|きよま": [
+      "清い",
+      "きよい",
+      "clean"
+    ],
+    "淫欲|いんよく": [
+      "淫欲",
+      "いんよく",
+      "sexual desire"
+    ],
+    "淵|ふち": [
+      "淵",
+      "ふち",
+      "deep pool"
+    ],
+    "清|きよ": [
+      "清い",
+      "きよい",
+      "clean"
+    ],
+    "渚|なぎさ": [
+      "渚",
+      "なぎさ",
+      "water's edge"
+    ],
+    "溝|みぞ": [
+      "溝",
+      "みぞ",
+      "ditch"
+    ],
+    "滴|したた": [
+      "滴り",
+      "したたり",
+      "dripping"
+    ],
+    "漉|こ": [
+      "漉す",
+      "こす",
+      "to filter"
+    ],
+    "漉|こし": [
+      "漉す",
+      "こす",
+      "to filter"
+    ],
+    "澳|おき": [
+      "沖",
+      "おき",
+      "open sea"
+    ],
+    "濃|こ": [
+      "濃",
+      "こ",
+      "dark"
+    ],
+    "濃|こき": [
+      "濃",
+      "こ",
+      "dark"
+    ],
+    "濤|なみ": [
+      "波",
+      "なみ",
+      "wave"
+    ],
+    "灰|はい": [
+      "灰",
+      "はい",
+      "ash"
+    ],
+    "炙|あぶ": [
+      "炙る",
+      "あぶる",
+      "to warm"
+    ],
+    "炙|あぶり": [
+      "炙る",
+      "あぶる",
+      "to warm"
+    ],
+    "焔|ほのお": [
+      "炎",
+      "ほのお",
+      "flame"
+    ],
+    "無數|むすう": [
+      "無数",
+      "むすう",
+      "innumerable"
+    ],
+    "無益|むえき": [
+      "無益",
+      "むえき",
+      "useless"
+    ],
+    "煙|けぶ": [
+      "煙",
+      "けぶ",
+      "smoke"
+    ],
+    "熱病|ねつびょう": [
+      "熱病",
+      "ねつびょう",
+      "fever"
+    ],
+    "爐|ろ": [
+      "炉",
+      "ろ",
+      "hearth"
+    ],
+    "爲遂|しと": [
+      "し遂げる",
+      "しとげる",
+      "to accomplish"
+    ],
+    "物語|ものがたり": [
+      "物語",
+      "ものがたり",
+      "story"
+    ],
+    "犢|こうし": [
+      "子牛",
+      "こうし",
+      "calf"
+    ],
+    "狐|きつね": [
+      "狐",
+      "きつね",
+      "fox"
+    ],
+    "狭|せま": [
+      "狭い",
+      "せまい",
+      "narrow"
+    ],
+    "狹|せま": [
+      "狭い",
+      "せまい",
+      "narrow"
+    ],
+    "狼狽|うろた": [
+      "狼狽える",
+      "うろたえる",
+      "to be flustered"
+    ],
+    "猛|たけ": [
+      "武し",
+      "たけし",
+      "brave"
+    ],
+    "猛|たけき": [
+      "武し",
+      "たけし",
+      "brave"
+    ],
+    "獄卒|ごくそつ": [
+      "獄卒",
+      "ごくそつ",
+      "low-ranking prison guard"
+    ],
+    "王宮|おうきゅう": [
+      "王宮",
+      "おうきゅう",
+      "royal palace"
+    ],
+    "珍|めずら": [
+      "珍か",
+      "めずらか",
+      "rare"
+    ],
+    "瓦|かわら": [
+      "瓦",
+      "かわら",
+      "tile"
+    ],
+    "生涯|しょうがい": [
+      "生涯",
+      "しょうがい",
+      "life"
+    ],
+    "田地|でんじ": [
+      "田地",
+      "でんじ",
+      "farmland"
+    ],
+    "田地|でんち": [
+      "田地",
+      "でんち",
+      "farmland"
+    ],
+    "界|さかい": [
+      "境",
+      "さかい",
+      "border"
+    ],
+    "番兵|ばんぺい": [
+      "番兵",
+      "ばんぺい",
+      "sentry"
+    ],
+    "當然|とうぜん": [
+      "当然",
+      "とうぜん",
+      "natural"
+    ],
+    "疫病|えきびょう": [
+      "疫病",
+      "えきびょう",
+      "epidemic"
+    ],
+    "癲癇|てんかん": [
+      "癲癇",
+      "てんかん",
+      "epilepsy"
+    ],
+    "登録|とうろく": [
+      "登録",
+      "とうろく",
+      "registration"
+    ],
+    "百合|ゆり": [
+      "百合",
+      "ゆり",
+      "lily"
+    ],
+    "皿|さら": [
+      "皿",
+      "さら",
+      "plate"
+    ],
+    "目撃者|もくげきしゃ": [
+      "目撃者",
+      "もくげきしゃ",
+      "eye-witness"
+    ],
+    "相應|ふさわ": [
+      "相応しい",
+      "ふさわしい",
+      "appropriate"
+    ],
+    "相當|そうとう": [
+      "相当",
+      "そうとう",
+      "corresponding to"
+    ],
+    "省|かえり": [
+      "省みる",
+      "かえりみる",
+      "to reflect on"
+    ],
+    "眞珠|しんじゅ": [
+      "真珠",
+      "しんじゅ",
+      "pearl"
+    ],
+    "眺|なが": [
+      "眺め",
+      "ながめ",
+      "scene"
+    ],
+    "睡氣|ねむけ": [
+      "眠気",
+      "ねむけ",
+      "sleepiness"
+    ],
+    "知識|ちしき": [
+      "知識",
+      "ちしき",
+      "knowledge"
+    ],
+    "石女|うまずめ": [
+      "石女",
+      "うまずめ",
+      "barren woman"
+    ],
+    "碑|ひ": [
+      "碑",
+      "ひ",
+      "stone monument bearing an inscription"
+    ],
+    "磯|いそ": [
+      "磯",
+      "いそ",
+      "(rocky) beach"
+    ],
+    "祈祷|きとう": [
+      "祈祷",
+      "きとう",
+      "prayer"
+    ],
+    "祭壇|さいだん": [
+      "祭壇",
+      "さいだん",
+      "altar"
+    ],
+    "祭壇|まつりだん": [
+      "祭壇",
+      "さいだん",
+      "altar"
+    ],
+    "禮服|れいふく": [
+      "礼服",
+      "れいふく",
+      "formal dress"
+    ],
+    "禱|いの": [
+      "祈る",
+      "いのる",
+      "to pray"
+    ],
+    "税|ぜい": [
+      "税",
+      "ぜい",
+      "tax"
+    ],
+    "税|みつぎ": [
+      "税",
+      "ぜい",
+      "tax"
+    ],
+    "穀物|こくもつ": [
+      "穀物",
+      "こくもつ",
+      "grain"
+    ],
+    "穴藏|あなぐら": [
+      "穴蔵",
+      "あなぐら",
+      "cellar"
+    ],
+    "空虚|くうきょ": [
+      "空虚",
+      "くうきょ",
+      "emptiness"
+    ],
+    "竣工|しゅんこう": [
+      "竣工",
+      "しゅんこう",
+      "completion of construction"
+    ],
+    "童|わらべ": [
+      "童",
+      "わらべ",
+      "child"
+    ],
+    "笛|ふえ": [
+      "笛",
+      "ふえ",
+      "flute"
+    ],
+    "笞|しもと": [
+      "笞",
+      "しもと",
+      "scourge"
+    ],
+    "等閑|なおざり": [
+      "等閑",
+      "なおざり",
+      "neglect"
+    ],
+    "箕|み": [
+      "箕",
+      "み",
+      "winnow"
+    ],
+    "築|きず": [
+      "築く",
+      "きずく",
+      "to build"
+    ],
+    "築|きづき": [
+      "築く",
+      "きずく",
+      "to build"
+    ],
+    "篩|ふる": [
+      "篩",
+      "ふるい",
+      "sieve"
+    ],
+    "粉|こ": [
+      "粉",
+      "こ",
+      "flour"
+    ],
+    "粉|こな": [
+      "粉",
+      "こな",
+      "flour"
+    ],
+    "粒|つぶ": [
+      "粒",
+      "つぶ",
+      "grain"
+    ],
+    "糺|ただ": [
+      "糺す",
+      "ただす",
+      "to ascertain"
+    ],
+    "系圖|けいず": [
+      "系図",
+      "けいず",
+      "family tree"
+    ],
+    "約束|やくそく": [
+      "約束",
+      "やくそく",
+      "promise"
+    ],
+    "納屋|なや": [
+      "納屋",
+      "なや",
+      "barn"
+    ],
+    "素直|すなお": [
+      "素直",
+      "すなお",
+      "obedient"
+    ],
+    "紡|つむ": [
+      "紡ぐ",
+      "つむぐ",
+      "to spin"
+    ],
+    "終夜|よもすがら": [
+      "夜もすがら",
+      "よもすがら",
+      "all night"
+    ],
+    "終日|ひねもす": [
+      "終日",
+      "ひねもす",
+      "for the whole day"
+    ],
+    "給料|きゅうりょう": [
+      "給料",
+      "きゅうりょう",
+      "salary"
+    ],
+    "緋色|ひいろ": [
+      "緋色",
+      "ひいろ",
+      "scarlet"
+    ],
+    "締|し": [
+      "締め",
+      "しめ",
+      "tying up"
+    ],
+    "縊|くび": [
+      "縊る",
+      "くびる",
+      "to strangle to death"
+    ],
+    "縊|くびれ": [
+      "縊る",
+      "くびる",
+      "to strangle to death"
+    ],
+    "縱|たと": [
+      "仮令",
+      "たとえ",
+      "even if"
+    ],
+    "總督|そうとく": [
+      "総督",
+      "そうとく",
+      "governor-general"
+    ],
+    "繙|ひもと": [
+      "紐解く",
+      "ひもとく",
+      "to read"
+    ],
+    "罷|や": [
+      "止む",
+      "やむ",
+      "to cease"
+    ],
+    "羂|わな": [
+      "罠",
+      "わな",
+      "trap"
+    ],
+    "美|うつく": [
+      "美しい",
+      "うつくしい",
+      "beautiful"
+    ],
+    "美|うるわ": [
+      "美しい",
+      "うつくしい",
+      "beautiful"
+    ],
+    "羞|はじ": [
+      "恥",
+      "はじ",
+      "shame"
+    ],
+    "羽|は": [
+      "羽",
+      "は",
+      "feather"
+    ],
+    "翌日|よくじつ": [
+      "翌日",
+      "よくじつ",
+      "next day"
+    ],
+    "翼|つばさ": [
+      "翼",
+      "つばさ",
+      "wing"
+    ],
+    "耀|かがや": [
+      "輝き",
+      "かがやき",
+      "brightness"
+    ],
+    "耕|たがや": [
+      "耕す",
+      "たがやす",
+      "to till"
+    ],
+    "耽|ふけ": [
+      "耽る",
+      "ふける",
+      "to indulge in"
+    ],
+    "聖徒|せいと": [
+      "聖徒",
+      "せいと",
+      "saint"
+    ],
+    "肩|かた": [
+      "肩",
+      "かた",
+      "shoulder"
+    ],
+    "胎内|たいない": [
+      "胎内",
+      "たいない",
+      "interior of the womb"
+    ],
+    "胸|むね": [
+      "胸",
+      "むね",
+      "chest"
+    ],
+    "腫|は": [
+      "腫れ",
+      "はれ",
+      "swelling"
+    ],
+    "腫物|しゅもつ": [
+      "腫物",
+      "しゅもつ",
+      "swelling"
+    ],
+    "膝|ひざ": [
+      "膝",
+      "ひざ",
+      "knee"
+    ],
+    "膳|ぜん": [
+      "膳",
+      "ぜん",
+      "small dining table"
+    ],
+    "臂|ひじ": [
+      "肘",
+      "ひじ",
+      "elbow"
+    ],
+    "臥所|ふしど": [
+      "臥所",
+      "ふしど",
+      "bedroom"
+    ],
+    "臼|うす": [
+      "臼",
+      "うす",
+      "millstone"
+    ],
+    "舐|なむ": [
+      "舐る",
+      "ねぶる",
+      "to lick"
+    ],
+    "舐|ねぶ": [
+      "舐る",
+      "ねぶる",
+      "to lick"
+    ],
+    "船出|ふなで": [
+      "船出",
+      "ふなで",
+      "setting sail"
+    ],
+    "艘|そう": [
+      "艘",
+      "そう",
+      "counter for"
+    ],
+    "色|いろ": [
+      "色",
+      "いろ",
+      "colour"
+    ],
+    "色情|しきじょう": [
+      "色情",
+      "しきじょう",
+      "sexual passion"
+    ],
+    "花|はな": [
+      "花",
+      "はな",
+      "flower"
+    ],
+    "芸香|うんこう": [
+      "芸香",
+      "うんこう",
+      "common rue"
+    ],
+    "苦味|にがみ": [
+      "苦味",
+      "にがみ",
+      "bitterness"
+    ],
+    "茴香|ういきょう": [
+      "茴香",
+      "ういきょう",
+      "fennel"
+    ],
+    "荒地|あれち": [
+      "荒地",
+      "あれち",
+      "wasteland"
+    ],
+    "荷|に": [
+      "荷",
+      "に",
+      "load"
+    ],
+    "蒙|かむ": [
+      "被る",
+      "こうむる",
+      "to suffer"
+    ],
+    "蒙|こうむ": [
+      "被る",
+      "こうむる",
+      "to suffer"
+    ],
+    "蓄|たくわ": [
+      "蓄え",
+      "たくわえ",
+      "store"
+    ],
+    "薊|あざみ": [
+      "薊",
+      "あざみ",
+      "thistle"
+    ],
+    "蚋|ぶよ": [
+      "蚋",
+      "ぶよ",
+      "black fly"
+    ],
+    "蝮|まむし": [
+      "蝮",
+      "まむし",
+      "pit viper"
+    ],
+    "蠍|さそり": [
+      "蠍",
+      "さそり",
+      "scorpion"
+    ],
+    "衆議|しゅうぎ": [
+      "衆議",
+      "しゅうぎ",
+      "mass meeting"
+    ],
+    "衝|つ": [
+      "突く",
+      "つく",
+      "to prick"
+    ],
+    "表|あらわ": [
+      "表す",
+      "あらわす",
+      "to represent"
+    ],
+    "袋|ふくろ": [
+      "袋",
+      "ふくろ",
+      "bag"
+    ],
+    "被|おお": [
+      "覆い",
+      "おおい",
+      "cover"
+    ],
+    "袱紗|ふくさ": [
+      "袱紗",
+      "ふくさ",
+      "small silk wrapper"
+    ],
+    "裁判人|さいばんにん": [
+      "裁判人",
+      "さいばんにん",
+      "judge"
+    ],
+    "裝|よそお": [
+      "装う",
+      "よそおう",
+      "to dress"
+    ],
+    "裝|よそおい": [
+      "装う",
+      "よそおう",
+      "to dress"
+    ],
+    "西|にし": [
+      "西",
+      "にし",
+      "west"
+    ],
+    "見分|みわ": [
+      "見分け",
+      "みわけ",
+      "distinction"
+    ],
+    "覺悟|かくご": [
+      "覚悟",
+      "かくご",
+      "readiness"
+    ],
+    "言渡|いいわた": [
+      "言い渡し",
+      "いいわたし",
+      "sentence"
+    ],
+    "計算|けいさん": [
+      "計算",
+      "けいさん",
+      "calculation"
+    ],
+    "訪|たずね": [
+      "訪い",
+      "とぶらい",
+      "visit"
+    ],
+    "訪|とぶら": [
+      "訪い",
+      "とぶらい",
+      "visit"
+    ],
+    "詐|いつわ": [
+      "偽り",
+      "いつわり",
+      "lie"
+    ],
+    "評議|ひょうぎ": [
+      "評議",
+      "ひょうぎ",
+      "conference"
+    ],
+    "誣|し": [
+      "誣いる",
+      "しいる",
+      "to slander"
+    ],
+    "誣|しい": [
+      "誣いる",
+      "しいる",
+      "to slander"
+    ],
+    "説|と": [
+      "説く",
+      "とく",
+      "to explain"
+    ],
+    "説明|ときあか": [
+      "説き明かし",
+      "ときあかし",
+      "explanation"
+    ],
+    "請求|せいきゅう": [
+      "請求",
+      "せいきゅう",
+      "claim"
+    ],
+    "諸共|もろとも": [
+      "諸共",
+      "もろとも",
+      "(all) together"
+    ],
+    "諸國|くにぐに": [
+      "諸国",
+      "しょこく",
+      "various countries"
+    ],
+    "諸國|しょこく": [
+      "諸国",
+      "しょこく",
+      "various countries"
+    ],
+    "諺|ことわざ": [
+      "諺",
+      "ことわざ",
+      "proverb"
+    ],
+    "諾|うけが": [
+      "諾う",
+      "うべなう",
+      "to agree"
+    ],
+    "諾|うべな": [
+      "諾う",
+      "うべなう",
+      "to agree"
+    ],
+    "謗|そし": [
+      "謗る",
+      "そしる",
+      "to slander"
+    ],
+    "謹|つつし": [
+      "慎み",
+      "つつしみ",
+      "modesty"
+    ],
+    "證書|しょうしょ": [
+      "証書",
+      "しょうしょ",
+      "document"
+    ],
+    "讓|ゆず": [
+      "譲る",
+      "ゆずる",
+      "to hand over"
+    ],
+    "讚美|あがめ": [
+      "賛美",
+      "さんび",
+      "praise"
+    ],
+    "讚美|さんび": [
+      "賛美",
+      "さんび",
+      "praise"
+    ],
+    "讚美|ほむ": [
+      "賛美",
+      "さんび",
+      "praise"
+    ],
+    "讚美|ほめ": [
+      "賛美",
+      "さんび",
+      "praise"
+    ],
+    "谷|たに": [
+      "谷",
+      "たに",
+      "valley"
+    ],
+    "豆|まめ": [
+      "豆",
+      "まめ",
+      "legume"
+    ],
+    "負債|おいめ": [
+      "負債",
+      "ふさい",
+      "debt"
+    ],
+    "負債|ひきおい": [
+      "負債",
+      "ふさい",
+      "debt"
+    ],
+    "負債|ふさい": [
+      "負債",
+      "ふさい",
+      "debt"
+    ],
+    "負債者|ふさいしゃ": [
+      "負債者",
+      "ふさいしゃ",
+      "debtor"
+    ],
+    "財布|さいふ": [
+      "財布",
+      "さいふ",
+      "wallet"
+    ],
+    "財産|ざいさん": [
+      "財産",
+      "ざいさん",
+      "property"
+    ],
+    "貨|たから": [
+      "宝",
+      "たから",
+      "treasure"
+    ],
+    "貪|むさぼ": [
+      "貪る",
+      "むさぼる",
+      "to covet"
+    ],
+    "貪慾|どんよく": [
+      "貪欲",
+      "どんよく",
+      "greedy"
+    ],
+    "貪欲|どんよく": [
+      "貪欲",
+      "どんよく",
+      "greedy"
+    ],
+    "貪欲|むさぼり": [
+      "貪欲",
+      "どんよく",
+      "greedy"
+    ],
+    "貫|つらぬ": [
+      "貫く",
+      "つらぬく",
+      "to go through"
+    ],
+    "賃銀|ちんぎん": [
+      "賃金",
+      "ちんぎん",
+      "wages"
+    ],
+    "質|ただ": [
+      "質す",
+      "ただす",
+      "to ask"
+    ],
+    "賺|すか": [
+      "賺す",
+      "すかす",
+      "to coax"
+    ],
+    "賽錢箱|さいせんばこ": [
+      "賽銭箱",
+      "さいせんばこ",
+      "offertory box"
+    ],
+    "贈|おく": [
+      "贈る",
+      "おくる",
+      "to give"
+    ],
+    "赤|あか": [
+      "赤",
+      "あか",
+      "red"
+    ],
+    "足臺|あしだい": [
+      "足台",
+      "あしだい",
+      "footrest"
+    ],
+    "跳|おど": [
+      "躍る",
+      "おどる",
+      "to jump up"
+    ],
+    "踊|おど": [
+      "踊る",
+      "おどる",
+      "to dance"
+    ],
+    "踊|おどら": [
+      "踊る",
+      "おどる",
+      "to dance"
+    ],
+    "踏|ふ": [
+      "踏む",
+      "ふむ",
+      "to step on"
+    ],
+    "蹂躙|じゅうりん": [
+      "蹂躙",
+      "じゅうりん",
+      "trampling down"
+    ],
+    "身代|しんだい": [
+      "身代",
+      "しんだい",
+      "fortune"
+    ],
+    "身體|からだ": [
+      "体",
+      "からだ",
+      "body"
+    ],
+    "軍|ぐん": [
+      "軍",
+      "ぐん",
+      "army"
+    ],
+    "軍勢|ぐんぜい": [
+      "軍勢",
+      "ぐんぜい",
+      "military forces"
+    ],
+    "軛|くびき": [
+      "軛",
+      "くびき",
+      "yoke"
+    ],
+    "轟|とどろ": [
+      "轟",
+      "とどろ",
+      "roaring"
+    ],
+    "辨|わきま": [
+      "弁え",
+      "わきまえ",
+      "discernment"
+    ],
+    "近寄|ちかよ": [
+      "近寄る",
+      "ちかよる",
+      "to approach"
+    ],
+    "迫|せま": [
+      "迫る",
+      "せまる",
+      "to approach"
+    ],
+    "迷|まよ": [
+      "迷う",
+      "まよう",
+      "to lose one's way"
+    ],
+    "迷|まよい": [
+      "迷う",
+      "まよう",
+      "to lose one's way"
+    ],
+    "迷|まよわ": [
+      "迷う",
+      "まよう",
+      "to lose one's way"
+    ],
+    "逆風|ぎゃくふう": [
+      "逆風",
+      "ぎゃくふう",
+      "headwind"
+    ],
+    "逝去|せいきょ": [
+      "逝去",
+      "せいきょ",
+      "death"
+    ],
+    "逸速|いちはや": [
+      "いち早く",
+      "いちはやく",
+      "promptly"
+    ],
+    "遠國|えんごく": [
+      "遠国",
+      "えんごく",
+      "distant land"
+    ],
+    "遭|あ": [
+      "会う",
+      "あう",
+      "to meet"
+    ],
+    "遲|おそ": [
+      "遅い",
+      "おそい",
+      "slow"
+    ],
+    "遲|おそか": [
+      "遅い",
+      "おそい",
+      "slow"
+    ],
+    "邸|やしき": [
+      "屋敷",
+      "やしき",
+      "residence"
+    ],
+    "部屋|へや": [
+      "部屋",
+      "へや",
+      "room"
+    ],
+    "鄰|となり": [
+      "隣",
+      "となり",
+      "next"
+    ],
+    "酢|す": [
+      "酢",
+      "す",
+      "vinegar"
+    ],
+    "重立|おもだ": [
+      "主立つ",
+      "おもだつ",
+      "to be main"
+    ],
+    "重荷|おもに": [
+      "重荷",
+      "おもに",
+      "heavy load"
+    ],
+    "野宿|のじゅく": [
+      "野宿",
+      "のじゅく",
+      "sleeping outdoors"
+    ],
+    "釣|つり": [
+      "釣り",
+      "つり",
+      "fishing"
+    ],
+    "銀行|ぎんこう": [
+      "銀行",
+      "ぎんこう",
+      "bank"
+    ],
+    "銀貨|ぎんか": [
+      "銀貨",
+      "ぎんか",
+      "silver coin"
+    ],
+    "銹|さび": [
+      "錆",
+      "さび",
+      "rust"
+    ],
+    "鋤|すき": [
+      "鋤",
+      "すき",
+      "spade"
+    ],
+    "錆|さび": [
+      "錆",
+      "さび",
+      "rust"
+    ],
+    "鍵|かぎ": [
+      "鍵",
+      "かぎ",
+      "key"
+    ],
+    "鎧|よろい": [
+      "鎧",
+      "よろい",
+      "armor"
+    ],
+    "鑰|かぎ": [
+      "鍵",
+      "かぎ",
+      "key"
+    ],
+    "間者|かんじゃ": [
+      "間者",
+      "かんじゃ",
+      "spy"
+    ],
+    "閹人|えんじん": [
+      "閹人",
+      "えんじん",
+      "eunuch"
+    ],
+    "闇|やみ": [
+      "闇",
+      "やみ",
+      "darkness"
+    ],
+    "關|かかわ": [
+      "関わる",
+      "かかわる",
+      "to be involved"
+    ],
+    "隔|へだ": [
+      "隔て",
+      "へだて",
+      "partition"
+    ],
+    "隔|へだた": [
+      "隔たり",
+      "へだたり",
+      "distance"
+    ],
+    "隔|へだて": [
+      "隔て",
+      "へだて",
+      "partition"
+    ],
+    "雀|すずめ": [
+      "雀",
+      "すずめ",
+      "tree sparrow"
+    ],
+    "雇|やと": [
+      "雇う",
+      "やとう",
+      "to employ"
+    ],
+    "雖|いえど": [
+      "雖も",
+      "いえども",
+      "even though"
+    ],
+    "雖|ども": [
+      "雖も",
+      "いえども",
+      "even though"
+    ],
+    "雛|ひな": [
+      "雛",
+      "ひな",
+      "young bird"
+    ],
+    "雛|わかき": [
+      "雛",
+      "ひな",
+      "young bird"
+    ],
+    "雞|にわとり": [
+      "鶏",
+      "にわとり",
+      "chicken"
+    ],
+    "離緣|りえん": [
+      "離縁",
+      "りえん",
+      "divorce"
+    ],
+    "離縁|りえん": [
+      "離縁",
+      "りえん",
+      "divorce"
+    ],
+    "雨|あめ": [
+      "雨",
+      "あめ",
+      "rain"
+    ],
+    "雫|しずく": [
+      "滴",
+      "しずく",
+      "drop"
+    ],
+    "電|いなずま": [
+      "稲妻",
+      "いなずま",
+      "lightning"
+    ],
+    "震動|しんどう": [
+      "震動",
+      "しんどう",
+      "shock"
+    ],
+    "革袋|かわぶくろ": [
+      "革袋",
+      "かわぶくろ",
+      "leather bag"
+    ],
+    "音|おと": [
+      "音",
+      "おと",
+      "sound"
+    ],
+    "音|おとずれ": [
+      "音",
+      "おと",
+      "sound"
+    ],
+    "頂|いただき": [
+      "頂",
+      "いただき",
+      "crown"
+    ],
+    "領主|りょうしゅ": [
+      "領主",
+      "りょうしゅ",
+      "feudal lord"
+    ],
+    "領地|りょうち": [
+      "領地",
+      "りょうち",
+      "territory"
+    ],
+    "頬|ほほ": [
+      "頬",
+      "ほほ",
+      "cheek"
+    ],
+    "顏色|かおいろ": [
+      "顔色",
+      "かおいろ",
+      "complexion"
+    ],
+    "顛倒|てんとう": [
+      "転倒",
+      "てんとう",
+      "fall"
+    ],
+    "飮食|いんしょく": [
+      "飲食",
+      "いんしょく",
+      "food and drink"
+    ],
+    "飮食|のみくい": [
+      "飲食",
+      "いんしょく",
+      "food and drink"
+    ],
+    "飾|かざ": [
+      "飾り",
+      "かざり",
+      "decoration"
+    ],
+    "餓|う": [
+      "飢え",
+      "うえ",
+      "hunger"
+    ],
+    "餓|うえ": [
+      "飢え",
+      "うえ",
+      "hunger"
+    ],
+    "香壇|こうだん": [
+      "香壇",
+      "こうだん",
+      "incense altar"
+    ],
+    "馬槽|うまぶね": [
+      "馬槽",
+      "うまぶね",
+      "horse trough"
+    ],
+    "驗|ため": [
+      "試し",
+      "ためし",
+      "trial"
+    ],
+    "骸骨|がいこつ": [
+      "骸骨",
+      "がいこつ",
+      "skeleton"
+    ],
+    "高座|こうざ": [
+      "高座",
+      "こうざ",
+      "platform"
+    ],
+    "魂|たましい": [
+      "魂",
+      "たましい",
+      "soul"
+    ],
+    "鴉|からす": [
+      "烏",
+      "からす",
+      "crow"
+    ],
+    "鷲|わし": [
+      "鷲",
+      "わし",
+      "eagle"
+    ],
+    "黄泉|よみ": [
+      "黄泉",
+      "よみ",
+      "Hades"
+    ],
+    "黄金|おうごん": [
+      "黄金",
+      "おうごん",
+      "gold"
+    ],
+    "黄金|こがね": [
+      "黄金",
+      "こがね",
+      "gold"
+    ],
+    "黒|くろ": [
+      "黒",
+      "くろ",
+      "black"
+    ],
+    "黒|くろく": [
+      "黒",
+      "くろ",
+      "black"
+    ],
+    "齡|よわい": [
+      "齢",
+      "よわい",
+      "(one's) age"
+    ]
+  }
+}

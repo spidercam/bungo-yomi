@@ -1,5 +1,7 @@
 {
-  "characters": "bc49f29ace3235528eec0ef37e0fea311155eea3e129a5e866d90e07524f7d61",
-  "ScriptureSans.woff2": "d7d415cc3b1eedd56b2c2eddce0097c5e547dae2addaeb18a65344203c843637",
-  "ScriptureSerif.woff2": "6b7a6a365bc2fc22d24919378f20c5e42111b6d090870d01ea2a097ae7e724e5"
+  "characters": "528460e17959b65941bce82e36d79e0da9c72b7d77a3c9358d7c39b91d85d762",
+  "ScriptureSans.woff2": "1aba9af3bb2d2a50e137e0d949e2cb5176bb6325ac37ef9fb698125e54dd7911",
+  "ScriptureSerif.woff2": "e47561f42e5a15acac285dce6dfa99a438c3a2f1bfb54bb9980dead78edfdf04",
+  "NotoSansTC.woff2": "3822677d3817236d710aa693dd3504f90a027355d71cd930d34a036ad7b2e2c8",
+  "NotoSerifTC.woff2": "270c100a34d9eefcc67063647d68d9ab0d2b4320dd48dda8e08e10e10f66d331"
 }

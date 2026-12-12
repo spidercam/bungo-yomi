@@ -38,7 +38,7 @@ export type Book = {
   glosses: Record<string, Gloss>;
 };
 
-export const bookNames = ["Mark", "John"] as const;
+export const bookNames = ["Matthew", "Mark", "Luke", "John"] as const;
 export type BookName = (typeof bookNames)[number];
 
 export type ChapterPageData = {

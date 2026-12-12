@@ -1,8 +1,8 @@
 # 文語読み
 
-A parallel reader for learning classical Japanese from the public-domain 文語訳 Bible alongside the English King James Version (1611). It covers all 16 chapters of Mark and all 21 chapters of John, with verse-by-verse synchronized alignment, live chapter and verse navigation, and a toggleable single-column Japanese view.
+A parallel reader for learning classical Japanese from the public-domain 文語訳 Bible alongside the English King James Version (1611). It covers all 89 chapters of Matthew, Mark, Luke and John, with verse-by-verse synchronized alignment, live chapter and verse navigation, and a toggleable single-column Japanese view.
 
-Open the chapter and verse menu to switch books. John remains at the home page and Mark starts at `/mark/1/`. Both books support links to an edition and verse, such as `/mark/16/?ed=meiji#v20`.
+Open the chapter and verse menu to switch books. John remains at the home page. The other Gospels start at `/matthew/1/`, `/mark/1/` and `/luke/1/`. All four books support links to an edition and verse, such as `/mark/16/?ed=meiji#v20`.
 
 Two Japanese texts sit behind the switch at the top:
 
@@ -24,11 +24,13 @@ The dev server listens on port 3847. The reader shares two regular-weight Furifo
 
 Add each book as JSON anywhere under `src/data/` using the chapter, edition, paragraph, verse and token structure in `john.json`. The script includes token text (`s`) and readings (`r`) from every edition. If the character set changes, it downloads missing originals and installs missing Python tools in `.font-venv` (requires venv and pip). Include the updated `src/fonts/Scripture*.woff2` and `src/fonts/coverage.json` with the book so other builds can skip regeneration.
 
-The script selects plain Japanese glyphs with `ss01` and checks glyphs and advances against the originals. Characters missing from one face use the CSS fallback, including 唾 in Sans. Generation stops and lists any characters missing from both originals.
+The script selects plain Japanese glyphs with `ss01` and checks glyphs and advances against the originals. Characters missing from one face use the CSS fallback, including 唾 in Sans. The character 湱 in Meiji Luke 21:25 uses bundled Noto Serif TC and Noto Sans TC subsets. Generation stops if a character has no bundled font.
 
 `pnpm chapter` rebuilds `src/data/john.json` from `data/taisho-marked.txt`, `data/meiji-john.wiki`, `data/kjv-john.txt`, and `data/gloss-table.mjs`. Chapters are marked with `##` headings in the Taishō and KJV files and `== 第n章 ==` headings in the Meiji file. The 1917 verses are checked against `data/taisho-plain.json` before the file is written.
 
 The same command builds `src/data/mark.json` from `data/taisho-mark.txt`, `data/taisho-mark-plain.json`, `data/meiji-mark.wiki` and `data/kjv-mark.txt`. Mark’s Meiji readings are already in modern kana. Entries in `data/mark-glosses.json` link additional readings to shared glosses and supply short English study notes for new vocabulary.
+
+Matthew and Luke use the same file naming pattern as Mark. They reuse the existing glosses and share additional entries in `data/matthew-luke-glosses.json`. The `dictionary` entries contain a JMdict headword, reading and short English sense. The `aliases` map other readings to existing entries, and `notes` supply contextual glosses.
 
 `pnpm build` writes a static site to `out/`. Pushes to `master` run that build and deploy it to GitHub Pages at <https://spidercam.github.io/bungo-yomi/>.
 
@@ -38,6 +40,15 @@ The 1917 wording is the Taishō revision. The 1880 wording follows the public tr
 
 Mark follows the Wikisource transcriptions of [大正改訳](https://ja.wikisource.org/wiki/マルコ傳福音書_(文語訳)) and [明治元訳](https://ja.wikisource.org/wiki/馬可傳福音書(明治元訳)). Taishō readings draw on [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b41.html). The [KJV text](https://github.com/thiagobodruk/bible/blob/master/json/en_kjv.json) has normalized punctuation spacing. All 678 verse numbers are aligned. Taishō marks 7:16, 9:44, 9:46, 11:26 and 15:28 as `[なし]`. Meiji combines 1:43–44 and 5:3–4.
 
+Matthew and Luke use the same KJV source and the following Japanese texts.
+
+| Gospel | Taishō | Meiji | Taishō readings |
+| --- | --- | --- | --- |
+| Matthew | [マタイ傳福音書](https://ja.wikisource.org/wiki/マタイ傳福音書(文語訳)) | [馬太傳福音書](https://ja.wikisource.org/wiki/馬太傳福音書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b40.html) |
+| Luke | [ルカ傳福音書](https://ja.wikisource.org/wiki/ルカ傳福音書(文語訳)) | [路加傳福音書](https://ja.wikisource.org/wiki/路加傳福音書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b42.html) |
+
+The reader aligns 1,071 verse numbers in Matthew and 1,151 in Luke. Taishō marks Matthew 17:21, 18:11, 23:14 and Luke 17:36, 23:17 as `[なし]`. Luke 2:4–5 follows the verse break in the ruby edition. Meiji combines Luke 8:41–42, 11:5–6, 20:42–43 and 24:6–7. Its final verse of Luke 17 is numbered 36 in the transcription. The reader places that sentence at 37 with the corresponding KJV and Taishō text and inserts `[なし]` at 36.
+
 English glosses are shortened from JMdict and JMnedict, Electronic Dictionary Research and Development Group, and are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Notes marked 文語の注 are study notes for literary Japanese, not dictionary entries.
 
 The serif and sans faces are Furifont, by Anthony Fu, built from Source Han Serif and Source Han Sans. The font files are under the [SIL Open Font License 1.1](public/fonts/OFL.txt). Their reserved name “Source” is not used. The readings baked into those files come from the dictionary sources listed in [public/fonts/DATA-LICENSE.md](public/fonts/DATA-LICENSE.md); the page does not display them.
@@ -46,4 +57,4 @@ The serif and sans faces are Furifont, by Anthony Fu, built from Source Han Seri
 
 Cameron Morgan’s application source, scripts, and study notes marked 文語の注 are under the [MIT License](LICENSE), copyright 2026.
 
-Borrowed material keeps its own terms, recorded in [LICENSE](LICENSE). English glosses shortened from JMdict and JMnedict, in `data/gloss-table.mjs` and in the dictionary entries of `src/data/john.json` and `src/data/mark.json`, are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The 1880 and 1917 New Testament wording in both books is public domain. The Furifont subsets remain under the [SIL Open Font License 1.1](public/fonts/OFL.txt); the notices in `public/fonts` stay as they are, including [public/fonts/DATA-LICENSE.md](public/fonts/DATA-LICENSE.md).
+Borrowed material keeps its own terms, recorded in [LICENSE](LICENSE). English glosses shortened from JMdict and JMnedict, in `data/gloss-table.mjs`, `data/matthew-luke-glosses.json` and the generated books in `src/data/`, are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The 1880 and 1917 New Testament wording in all four books is public domain. The Furifont subsets remain under the [SIL Open Font License 1.1](public/fonts/OFL.txt); the notices in `public/fonts` stay as they are, including [public/fonts/DATA-LICENSE.md](public/fonts/DATA-LICENSE.md).

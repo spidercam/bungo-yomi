@@ -38,4 +38,4 @@ jobs:
         run: pnpm build
 
       - name: Verify generated chapter data is up to date
-        run: git diff --exit-code src/data/john.json src/data/mark.json
+        run: git diff --exit-code -- src/data/

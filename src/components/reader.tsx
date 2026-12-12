@@ -496,7 +496,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                     <span className="sm:hidden" lang="ja">
                       {meta.shortJa}
                     </span>
-                    <span className="text-[0.65rem] tabular-nums">
+                    <span className="hidden text-[0.65rem] tabular-nums min-[470px]:inline">
                       {item.year}
                     </span>
                   </button>

@@ -7,6 +7,10 @@ const mark = JSON.parse(
   fs.readFileSync(path.join(root, "data/mark-glosses.json"), "utf8"),
 );
 
+const additions = JSON.parse(
+  fs.readFileSync(path.join(root, "data/matthew-luke-glosses.json"), "utf8"),
+);
+
 const glosses = {};
 for (const row of rows) {
   for (const key of row.keys) {
@@ -22,99 +26,6 @@ for (const row of rows) {
     };
   }
 }
-
-const NAMES = [
-  ...Object.keys(mark.notes).filter((key) => /^[ァ-ヺー]+$/.test(key)),
-  "アイノム",
-  "アイノン",
-  "アブラハム",
-  "アメン",
-  "アリマタヤ",
-  "アンデレ",
-  "アンナス",
-  "イエス",
-  "イザヤ",
-  "イスカリオテ",
-  "イスカリヲテ",
-  "イスラエル",
-  "エフライム",
-  "エリヤ",
-  "エルサレム",
-  "オリブ",
-  "カイザル",
-  "カナ",
-  "カペナウム",
-  "カペナウン",
-  "カヤパ",
-  "ガバタ",
-  "ガリラヤ",
-  "キリスト",
-  "ギリシヤ",
-  "クロパ",
-  "ケデロン",
-  "ケパ",
-  "ゴルゴタ",
-  "ゴルゴダ",
-  "サタン",
-  "サマリア",
-  "サマリヤ",
-  "サリム",
-  "シオン",
-  "シモン",
-  "シロアム",
-  "スカル",
-  "ゼベダイ",
-  "ソロモン",
-  "ダビデ",
-  "テベリア",
-  "テベリヤ",
-  "デドモ",
-  "デナリ",
-  "トマス",
-  "ナザレ",
-  "ナタナエル",
-  "ナルダ",
-  "ナルド",
-  "ニコデモ",
-  "バプテスマ",
-  "バラバ",
-  "パリサイ",
-  "パン",
-  "ヒソプ",
-  "ピラト",
-  "ピリポ",
-  "ヘブル",
-  "ベタニヤ",
-  "ベツサイダ",
-  "ベツレヘム",
-  "ベテサイダ",
-  "ベテスダ",
-  "ベテレヘム",
-  "ペテロ",
-  "ホサナ",
-  "ホザナ",
-  "マグダラ",
-  "マナ",
-  "マリア",
-  "マリヤ",
-  "マルコス",
-  "マルタ",
-  "メシヤ",
-  "メツシヤ",
-  "モーセ",
-  "ヤコブ",
-  "ユダ",
-  "ユダヤ",
-  "ヨセフ",
-  "ヨナ",
-  "ヨハネ",
-  "ヨルダン",
-  "ラザロ",
-  "ラビ",
-  "ラボニ",
-  "レビ",
-  "ロマ",
-].sort((a, b) => b.length - a.length);
 
 const MODERN = {
   すなはち: "すなわち",
@@ -412,6 +323,15 @@ const MODERN_H_ALLOWLIST = new Set([
   "ほふ", "ひれふ", "いやはて", "しはじ", "たはた", "いほうじん",
   "すはだ", "ただしきひと", "えいへい", "いいふら", "むほん",
   "ざいほう", "おきふし", "としより",
+  "あさひ", "いいはり", "いいひろめ", "いいふく", "いいふせぎ",
+  "いくひ", "いちはや", "いふく", "いほう", "おもいはかる", "かいほう",
+  "きょうふだ", "きょうほう", "きょうほうし", "ぎゃくふう", "くつのひも",
+  "けはい", "こうへい", "このひ", "さいふ", "しはいにん", "しゅくふく",
+  "じひ", "ぜんちほう", "ちのはたけ", "ちふる", "つぎのひ", "つげひろめ",
+  "つるぎのは", "どうはい", "なにほど", "はじめのひ", "はばひろく",
+  "はんしはんしょう", "ひとひ", "ひのひかり", "ひれふさ", "ふたふり",
+  "ふほう", "ほどへ", "ほふり", "ほほ", "ぼうふり", "みちのほとり",
+  "もは", "もはや", "よのはじめ", "よるひる", "れいふく",
   "にひゃく",
   "ごひゃく",
   "れいはい",
@@ -437,6 +357,7 @@ const MODERN_H_ALLOWLIST = new Set([
   "しょはん",
 ]);
 const MODERN_DAKUTEN_ALLOWLIST = new Set([
+  "きづき", "ちりぢり", "づく", "みちづれ", "やづくり",
   "こころづかい",
   "いろづき",
   "いろづく",
@@ -452,7 +373,7 @@ const MODERN_DAKUTEN_ALLOWLIST = new Set([
   "みかづき",
 ]);
 
-const MODERN_PATTERN_ALLOWLIST = new Set(["じゆう", "くわう", "おりよき"]);
+const MODERN_PATTERN_ALLOWLIST = new Set(["じゆう", "くわう", "おりよき", "さりゆく", "なりゆき"]);
 
 function modernize(reading) {
   return MODERN[reading] ?? reading;
@@ -460,7 +381,7 @@ function modernize(reading) {
 
 function assertModernKana(reading, label) {
   if (
-    /[ゐゑを]/.test(reading) ||
+    (/[ゐゑを]/.test(reading) && reading !== "きをおと") ||
     (/[ぢづ]/.test(reading) && !MODERN_DAKUTEN_ALLOWLIST.has(reading)) ||
     (/.[はひふへほ]/.test(reading) && !MODERN_H_ALLOWLIST.has(reading)) ||
     (!MODERN_PATTERN_ALLOWLIST.has(reading) &&
@@ -477,21 +398,11 @@ function glossId(surface, reading) {
 }
 
 function pushText(tokens, text) {
-  if (!text) return;
-  let i = 0;
-  while (i < text.length) {
-    const name = NAMES.find((entry) => text.startsWith(entry, i));
-    if (name) {
-      tokens.push({ t: "name", s: name, g: `name|${name}` });
-      i += name.length;
-      continue;
-    }
-    let j = i + 1;
-    while (j < text.length && !NAMES.some((entry) => text.startsWith(entry, j))) {
-      j += 1;
-    }
-    tokens.push({ t: "text", s: text.slice(i, j) });
-    i = j;
+  // Match whole names so short names cannot split a longer one.
+  for (const [s] of text.matchAll(/[ァ-ヵー]+|[^ァ-ヵー]+/g)) {
+    tokens.push(/^[ァ-ヵー]/.test(s)
+      ? { t: "name", s, g: `name|${s}` }
+      : { t: "text", s });
   }
 }
 
@@ -728,7 +639,13 @@ function parseKjv(source) {
   return chapters;
 }
 
-function buildBook({ id, title, meijiTitle, taisho, reference, supplement }) {
+// Matthew and Luke share a supplement. Track usage across both books.
+const usedEntries = new Map([[mark, new Set()], [additions, new Set()]]);
+
+function buildBook({
+  id, title, meijiTitle, supplement, sharedGlosses = glosses,
+  taisho = `taisho-${id}`, reference = `${taisho}-plain`,
+}) {
   const plain = JSON.parse(
     fs.readFileSync(path.join(root, `data/${reference}.json`), "utf8"),
   );
@@ -811,43 +728,43 @@ function buildBook({ id, title, meijiTitle, taisho, reference, supplement }) {
   });
 
   const bookGlosses = {};
-  const usedNotes = new Set();
+  const tracked = usedEntries.get(supplement);
   for (const key of used) {
-    const shared = glosses[key] ?? glosses[supplement?.aliases[key]];
-    if (shared) {
-      bookGlosses[key] = shared;
+    if (sharedGlosses[key]) {
+      bookGlosses[key] = sharedGlosses[key];
       continue;
     }
-    const [surface, reading] = key.split("|");
-    const name = surface === "name";
-    const lemma = name ? reading : surface;
-    const sense = supplement?.notes[key] ?? supplement?.notes[lemma];
-    if (sense) {
-      usedNotes.add(supplement.notes[key] ? key : lemma);
+
+    const alias = supplement?.aliases[key];
+    const entry = supplement?.dictionary?.[key];
+    if (alias) {
+      if (!sharedGlosses[alias]) throw new Error(`Unknown gloss alias: ${alias}`);
+      bookGlosses[key] = sharedGlosses[alias];
+      tracked.add(key);
+    } else if (entry) {
+      const [lemma, reading, sense] = entry;
+      bookGlosses[key] = {
+        lemma, reading, pos: "Word", senses: [sense],
+        source: "jmdict", jisho: lemma, note: "",
+      };
+      tracked.add(key);
+    } else {
+      const [surface, reading] = key.split("|");
+      const name = surface === "name";
+      const lemma = name ? reading : surface;
+      const noteKey = supplement?.notes[key] ? key : lemma;
+      const sense = supplement?.notes[noteKey];
+      if (!sense) throw new Error(`Missing ${id} gloss: ${key}`);
+      tracked.add(noteKey);
       bookGlosses[key] = {
         lemma, reading, pos: name ? "Katakana" : "In context",
         senses: [sense], source: "note", jisho: lemma, note: "",
       };
     }
   }
-  const missing = [...used].filter((id) => !bookGlosses[id]).sort();
-  const unused = supplement
-    ? [
-        ...Object.keys(supplement.aliases).filter((key) => !used.has(key)),
-        ...Object.keys(supplement.notes).filter((key) => !usedNotes.has(key)),
-      ]
-    : Object.keys(glosses).filter((key) => !used.has(key));
-
-  if (missing.length || unused.length) {
-    if (missing.length) {
-      console.error(`Missing ${missing.length} glosses:`);
-      for (const id of missing) console.error(id);
-    }
-    if (unused.length) {
-      console.error(`Unused ${unused.length} glosses:`);
-      for (const id of unused) console.error(id);
-    }
-    process.exit(1);
+  if (!supplement) {
+    const unused = Object.keys(glosses).filter((key) => !used.has(key));
+    if (unused.length) throw new Error(`Unused glosses: ${unused.join(", ")}`);
   }
 
   const book = {
@@ -865,14 +782,31 @@ function buildBook({ id, title, meijiTitle, taisho, reference, supplement }) {
       .map((chapter) => chapter.editions[0].paragraphs.flat().length)
       .join(" + ")} verses).`,
   );
+  return book.glosses;
 }
 
 buildBook({
   id: "john", title: "ヨハネ傳福音書", meijiTitle: "約翰傳福音書",
   taisho: "taisho-marked", reference: "taisho-plain",
 });
-buildBook({
+const markGlosses = buildBook({
   id: "mark", title: "マルコ傳福音書", meijiTitle: "馬可傳福音書",
   supplement: mark,
-  taisho: "taisho-mark", reference: "taisho-mark-plain",
 });
+
+const sharedGlosses = { ...glosses, ...markGlosses };
+buildBook({
+  id: "matthew", title: "マタイ傳福音書", meijiTitle: "馬太傳福音書",
+  supplement: additions, sharedGlosses,
+});
+buildBook({
+  id: "luke", title: "ルカ傳福音書", meijiTitle: "路加傳福音書",
+  supplement: additions, sharedGlosses,
+});
+
+for (const [supplement, used] of usedEntries) {
+  for (const table of Object.values(supplement)) {
+    const unused = Object.keys(table).filter((key) => !used.has(key));
+    if (unused.length) throw new Error(`Unused glosses: ${unused.join(", ")}`);
+  }
+}
