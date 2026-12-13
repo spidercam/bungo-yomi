@@ -24,6 +24,15 @@ export function chapterHref(
 }
 
 const shortNames: Partial<Record<BookName, string>> = {
+  Psalms: "Ps.",
+  Proverbs: "Prov.",
+  Ecclesiastes: "Eccl.",
+  "Song of Solomon": "Song",
+  Jeremiah: "Jer.",
+  Lamentations: "Lam.",
+  Habakkuk: "Hab.",
+  Zephaniah: "Zeph.",
+  Zechariah: "Zech.",
   Matthew: "Matt.",
   "1 Corinthians": "1 Cor.",
   "2 Corinthians": "2 Cor.",

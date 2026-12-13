@@ -938,16 +938,25 @@ function buildOldTestamentBook(id, title, chapterCount) {
   const chapters = japanese.map((texts, index) => {
     const number = index + 1;
     const kjv = english.get(number);
-    if (!kjv || !kjv.length || texts.length !== kjv.length) {
+    let nextVerse = 1;
+    const verses = texts.map((entry) => {
+      // A single Meiji passage can span several numbered English verses.
+      const range = typeof entry !== "string";
+      const { n, end, text } = range ? entry ?? {} : { n: nextVerse, text: entry };
+      if (n !== nextVerse || (range && (!Number.isInteger(end) || end <= n))) {
+        throw new Error(`Invalid verse range at ${id} ${number}:${nextVerse}`);
+      }
+      const label = `${id} ${number}:${n}`;
+      if (typeof text !== "string" || !text.trim() || text.includes("�") || /&#(?:x[0-9a-f]+|[0-9]+);/i.test(text)) {
+        throw new Error(`Invalid text at ${label}`);
+      }
+      const tokens = parseOldTestament(text, bookGlosses, label);
+      nextVerse = (end ?? n) + 1;
+      return { n, end, tokens };
+    });
+    if (!kjv?.length || nextVerse !== kjv.length + 1) {
       throw new Error(`Verse count mismatch in ${id} ${number}`);
     }
-    const verses = texts.map((s, i) => {
-      if (!s.trim() || s.includes("�") || /&#(?:x[0-9a-f]+|[0-9]+);/i.test(s)) {
-        throw new Error(`Invalid text at ${id} ${number}:${i + 1}`);
-      }
-      const tokens = parseOldTestament(s, bookGlosses, `${id} ${number}:${i + 1}`);
-      return { n: i + 1, tokens };
-    });
     return {
       number,
       editions: [{
@@ -981,3 +990,24 @@ buildOldTestamentBook("ezra", "エズラ記", 10);
 buildOldTestamentBook("nehemiah", "ネヘミヤ記", 13);
 buildOldTestamentBook("esther", "エステル記", 10);
 buildOldTestamentBook("job", "ヨブ記", 42);
+buildOldTestamentBook("psalms", "詩篇", 150);
+buildOldTestamentBook("proverbs", "箴言", 31);
+buildOldTestamentBook("ecclesiastes", "コヘレトの言葉", 12);
+buildOldTestamentBook("song-of-solomon", "雅歌", 8);
+buildOldTestamentBook("isaiah", "イザヤ書", 66);
+buildOldTestamentBook("jeremiah", "エレミヤ書", 52);
+buildOldTestamentBook("lamentations", "哀歌", 5);
+buildOldTestamentBook("ezekiel", "エゼキエル書", 48);
+buildOldTestamentBook("daniel", "ダニエル書", 12);
+buildOldTestamentBook("hosea", "ホセア書", 14);
+buildOldTestamentBook("joel", "ヨエル書", 3);
+buildOldTestamentBook("amos", "アモス書", 9);
+buildOldTestamentBook("obadiah", "オバデヤ書", 1);
+buildOldTestamentBook("jonah", "ヨナ書", 4);
+buildOldTestamentBook("micah", "ミカ書", 7);
+buildOldTestamentBook("nahum", "ナホム書", 3);
+buildOldTestamentBook("habakkuk", "ハバクク書", 3);
+buildOldTestamentBook("zephaniah", "ゼファニヤ書", 3);
+buildOldTestamentBook("haggai", "ハガイ書", 2);
+buildOldTestamentBook("zechariah", "ゼカリヤ書", 14);
+buildOldTestamentBook("malachi", "マラキ書", 4);

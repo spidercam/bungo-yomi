@@ -1,10 +1,10 @@
 # 文語読み
 
-[Open the reader](https://spidercam.github.io/bungo-yomi/) to study classical Japanese alongside the King James Version (KJV) or the [Berean Standard Bible (BSB)](https://berean.bible/). The reader aligns Genesis through Job and all 27 books of the New Testament verse by verse, covering 738 chapters and 21,897 KJV verse numbers.
+[Open the reader](https://spidercam.github.io/bungo-yomi/) to study classical Japanese alongside the King James Version (KJV) or the [Berean Standard Bible (BSB)](https://berean.bible/). The reader aligns all 39 Old Testament books and 27 New Testament books verse by verse, covering 1,189 chapters and 31,102 KJV verse numbers.
 
 ## Reading a passage
 
-The reader opens at John 1. Open the passage reference to switch between **Old Testament** and **New Testament**. Search by English book name across both. Genesis through Job use the 1887 Meiji text. Tap kanji or selected katakana terms to see English glosses and headword readings. These books have no inline furigana.
+The reader opens at John 1. Open the passage reference to switch between **Old Testament** and **New Testament**. Search by English book name across both. The Old Testament books use the 1887 Meiji text. Tap kanji or selected katakana terms to see English glosses and headword readings. These books have no inline furigana.
 
 In the New Testament, use the **Taishō / Meiji** switch above the verses to compare two public-domain Japanese translations at the same passage.
 
@@ -66,7 +66,7 @@ The same command builds `src/data/mark.json` from `data/taisho-mark.txt`, `data/
 
 The remaining New Testament books use the same file naming pattern as Mark. Matthew and Luke share additional entries in `data/matthew-luke-glosses.json`. Acts and Romans reuse the four Gospels’ glosses and share `data/acts-romans-glosses.json`. The books from 1 Corinthians through Revelation extend the shared vocabulary in `data/epistles-glosses.json`. The `dictionary` entries contain a JMdict headword, reading and short English sense. The `aliases` map other readings to existing entries, and `notes` supply contextual glosses.
 
-For Old Testament books, add the English name to `oldTestament` in `src/lib/chapter.ts` and a `buildOldTestamentBook` call in `scripts/build-chapter.mjs`. Supply `data/meiji-<slug>.json` as an array of chapters, each containing verse strings in KJV order, and `data/kjv-<slug>.txt` in the existing numbered format. The builder checks chapter and verse counts before export.
+The Old Testament books are listed in `oldTestament` in `src/lib/chapter.ts` and built by `buildOldTestamentBook` in `scripts/build-chapter.mjs`. Each `data/meiji-<slug>.json` contains an array of chapters. Within each chapter, a string covers one KJV verse. An object such as `{ "n": 3, "end": 5, "text": "…" }` covers an inclusive range. The builder checks that the ranges are consecutive and that every verse in `data/kjv-<slug>.txt` is covered exactly once.
 
 Old Testament lookups use `data/old-testament-glosses.json`. The `shared` list selects existing New Testament glosses by surface form and reading. The `notes` entries pair a reading with an English explanation. The builder matches the longest listed word first and fails on uncovered kanji or undecoded numeric character references. Each written form has one entry across the Old Testament, so the reading and senses are general study aids and may vary in context. The original verse text stays unchanged.
 
@@ -74,15 +74,19 @@ Old Testament lookups use `data/old-testament-glosses.json`. The `shared` list s
 
 The reader shares two regular-weight Furifont subsets across all books. `pnpm fonts` scans book titles, token text (`s`) and readings (`r`) in every edition under `src/data/`. If the character set changes, it downloads missing originals and installs missing Python tools in `.font-venv` (requires venv and pip). Commit updated `src/fonts/Scripture*.woff2` files and `src/fonts/coverage.json` with the chapter changes.
 
-The script selects plain Japanese glyphs with `ss01` and checks glyphs and advances against the originals. Characters missing from one face use the CSS fallback, including 唾 in Sans. The characters 湱, 獾, 靀, 鸅, 鸆, 麆, 麣 and 𤧚 use bundled Noto Serif TC and Noto Sans TC subsets. Generation stops if a character has no bundled font.
+The script selects plain Japanese glyphs with `ss01` and checks glyphs and advances against the originals. Characters missing from one face use the CSS fallback, including 唾 in Sans. The characters 帓, 湱, 獾, 靀, 鸅, 鸆, 麆, 麣, 齑, 齼 and 𤧚 use bundled Noto Serif TC and Noto Sans TC subsets. Generation stops if a character has no bundled font.
 
 ## Sources
 
-Genesis through Job use the public-domain 1887 Meiji text from [biblequote](https://github.com/Arbeit2025/biblequote/tree/ea0ce42f65ebf23cb9792b94c70af2285544a4fe) (Japanese Wikisource and CrossWire JapBungo) and the same KJV source as Mark. Exodus 7:24–25 is split before ヱホバ河を撃たまひて to match KJV numbering. Leviticus follows the source verse breaks throughout. Numeric character references are decoded to their original characters, including 鸅鸆 in Leviticus 11:18.
+The Old Testament books use the public-domain 1887 Meiji text from [biblequote](https://github.com/Arbeit2025/biblequote/tree/ea0ce42f65ebf23cb9792b94c70af2285544a4fe) (Japanese Wikisource and CrossWire JapBungo) and the same KJV source as Mark. Exodus 7:24–25 is split before ヱホバ河を撃たまひて to match KJV numbering. Leviticus follows the source verse breaks throughout. Numeric character references are decoded to their original characters, including 鸅鸆 in Leviticus 11:18.
 
 Numbers (1,288 verses), Deuteronomy (959), Joshua (658), Judges (618) and Ruth (85) follow the source verse breaks throughout. In Ruth 2:20, the damaged character in 縁ある者 is restored from [JapBungo](https://github.com/scrollmapper/bible_databases/blob/master/formats/json/JapBungo.json).
 
 The ten books from 1 Samuel through Job add 242 chapters and 6,727 verses. All three texts follow the same verse numbering. The [JapBungo transcription](https://github.com/scrollmapper/bible_databases/blob/master/formats/json/JapBungo.json) supplies one damaged character each in Ezra 5:5 and 7:10, Nehemiah 3:11, 5:7 and 11:12, and Esther 2:16, 8:3 and 9:27.
+
+Psalms through Malachi add 451 chapters and 9,205 verse numbers. Psalm headings remain with the opening verse where the source includes them. Meiji combines Psalms 49:1–2, 49:8–9, 50:16–17, 58:4–5, 63:5–6, 66:13–14, 76:8–9, 89:50–51, 105:5–6, 113:5–6 and 132:3–5, Proverbs 26:18–19 and Jeremiah 9:25–26. The reader shows each passage once beside its English verses.
+
+[JapBungo](https://github.com/scrollmapper/bible_databases/blob/master/formats/json/JapBungo.json) supplies the missing text of Isaiah 1 and 55:8 and the readings for damaged characters in Jeremiah, Lamentations, Daniel, Hosea, Joel, Micah, Habakkuk and Zechariah. The transcription omits a stray Latin letter at Isaiah 59:11, a dictionary reference after 上咢 in Ezekiel 3:26 and an extra replacement character in Micah 4:4.
 
 Genesis, Exodus and Leviticus cover 1,533, 1,213 and 859 verses respectively. The glossary includes original study notes on the offering names in Leviticus 1–5. For example, 素祭 is a grain offering, called a “meat offering” in the KJV. References for the sacrificial vocabulary include [Strong’s Hebrew dictionary](https://github.com/openscriptures/strongs/blob/master/hebrew/strongs-hebrew-dictionary.js) (H5930, H4503, H8002, H2403 and H817) and [Brown–Driver–Briggs](https://github.com/openscriptures/HebrewLexicon/blob/master/BrownDriverBriggs.xml). These references help explain the English senses. The headword readings are editorial aids, especially for the rare animal names in Leviticus 11.
 

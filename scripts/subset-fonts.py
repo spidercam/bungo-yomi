@@ -93,10 +93,10 @@ def shaper(font):
 generated = {}
 uncovered = characters.copy()
 for path in fallbacks:
-    missing = set("湱獾靀鸅鸆麆麣𤧚") - set(map(chr, TTFont(path).getBestCmap()))
+    missing = set("帓湱獾靀鸅鸆麆麣齑齼𤧚") - set(map(chr, TTFont(path).getBestCmap()))
     if missing:
         sys.exit(f"{path.name} is missing {sorted(missing)}")
-uncovered -= set("湱獾靀鸅鸆麆麣𤧚")
+uncovered -= set("帓湱獾靀鸅鸆麆麣齑齼𤧚")
 for family in outputs:
     font = TTFont(fonts / f"Furifont{family}VF.woff2")
     original = shaper(font)
