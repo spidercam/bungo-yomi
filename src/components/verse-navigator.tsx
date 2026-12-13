@@ -9,7 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { bookNames, bookSlug, type BookName, type Edition } from "@/lib/chapter";
+import { bookNames, bookSlug, testamentFor, testaments, type BookName, type Edition } from "@/lib/chapter";
 import { cn } from "@/lib/utils";
 
 export function chapterHref(
@@ -75,9 +75,10 @@ export function VerseNavigator({
   const selectedBookRef = useRef<HTMLButtonElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const filter = query.toLowerCase().replaceAll(" ", "");
-  const matches = bookNames.filter((name) =>
+  const testament = testamentFor(selectedBook);
+  const matches = filter ? bookNames.filter((name) =>
     name.toLowerCase().replaceAll(" ", "").includes(filter),
-  );
+  ) : testament.books;
 
   const pendingFocus = useRef<number | "current" | null>(null);
 
@@ -162,7 +163,7 @@ export function VerseNavigator({
             <input
               type="search"
               aria-label="Filter books"
-              placeholder="Find a book"
+              placeholder="Search all books"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
@@ -171,7 +172,7 @@ export function VerseNavigator({
                   showPassage(matches[0], null);
                 }
               }}
-              className="w-full min-w-0 text-base outline-none sm:text-sm"
+              className="w-full min-w-0 text-base outline-none placeholder:text-sm sm:text-sm"
             />
           </label>
           <button
@@ -183,9 +184,28 @@ export function VerseNavigator({
             <span><BookLabel book={book} /> {chapterNumber}:{activeVerse}</span>
           </button>
         </div>
+        <div role="group" aria-label="Testament" className="mx-3 mt-2 flex shrink-0 gap-1 rounded-xl bg-muted p-1 sm:mx-4">
+          {testaments.map((group) => (
+            <button
+              key={group.name}
+              aria-pressed={!filter && group === testament}
+              className="min-h-10 flex-1 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-popover aria-pressed:text-primary aria-pressed:shadow-sm sm:text-sm"
+              onClick={() => {
+                setQuery("");
+                if (group !== testament) {
+                  setSelectedBook(group === testamentFor(book) ? book : group.books[0]);
+                  setSelectedChapter(null);
+                }
+              }}
+            >
+              {group.name}
+              <span aria-hidden="true" className="ml-1.5 text-xs tabular-nums opacity-75">{group.books.length}</span>
+            </button>
+          ))}
+        </div>
         <div className="grid h-[24.5rem] min-h-0 grid-cols-[36%_1fr]">
           <div className="flex min-h-0 flex-col border-r bg-muted/25">
-            <h3 className={label}>Books</h3>
+            <h3 className={label}>{filter ? "Results" : "Books"}</h3>
             <div className="overflow-y-auto overscroll-contain p-1.5" role="group" aria-label="Books">
               {matches.map((name) => (
                 <button
@@ -198,7 +218,8 @@ export function VerseNavigator({
                   onClick={() => showPassage(name, null)}
                 >
                   <span><BookLabel book={name} /></span>
-                  {name === book && <Bookmark aria-label="Current book" className="size-3.5 shrink-0 fill-primary text-primary" />}
+                  {filter && <span className="text-[10px] text-muted-foreground">{testamentFor(name) === testaments[0] ? "OT" : "NT"}</span>}
+                  {!filter && name === book && <Bookmark aria-label="Current book" className="size-3.5 shrink-0 fill-primary text-primary" />}
                 </button>
               ))}
               {!matches.length && <p role="status" className="px-2 py-3 text-xs text-muted-foreground">No matches</p>}
@@ -210,7 +231,7 @@ export function VerseNavigator({
                 <span className="mr-2 text-sm font-semibold tracking-normal text-foreground normal-case">
                   <BookLabel book={selectedBook} />
                 </span>
-                <span className="text-[10px] tracking-wide sm:text-[11px]">{verseCounts[selectedBook].length} chapters</span>
+                <span className="text-[10px] tracking-wide sm:text-[11px]">{verseCounts[selectedBook].length} {verseCounts[selectedBook].length === 1 ? "chapter" : "chapters"}</span>
               </h3>
             ) : (
               <div className="shrink-0 pt-1">

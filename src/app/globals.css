@@ -201,7 +201,7 @@
   src: url("../fonts/NotoSerifTC.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
-  unicode-range: U+6E71;
+  unicode-range: U+6E71, U+9E86, U+249DA;
 }
 
 @font-face {
@@ -209,7 +209,7 @@
   src: url("../fonts/NotoSansTC.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
-  unicode-range: U+6E71;
+  unicode-range: U+6E71, U+9E86, U+249DA;
 }
 
 .scripture {

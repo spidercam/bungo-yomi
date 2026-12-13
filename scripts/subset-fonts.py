@@ -28,7 +28,7 @@ if not characters:
     sys.exit("No scripture tokens found under src/data")
 
 outputs = {family: fonts / f"Scripture{family}.woff2" for family in ("Sans", "Serif")}
-# Noto TC covers 湱 in Meiji Luke 21:25, absent from both Furifont faces.
+# Noto TC covers rare characters absent from both Furifont faces.
 fallbacks = [fonts / f"Noto{family}TC.woff2" for family in outputs]
 manifest = fonts / "coverage.json"
 
@@ -93,9 +93,10 @@ def shaper(font):
 generated = {}
 uncovered = characters.copy()
 for path in fallbacks:
-    if ord("湱") not in TTFont(path).getBestCmap():
-        sys.exit(f"{path.name} is missing 湱")
-uncovered.discard("湱")
+    missing = set("湱麆𤧚") - set(map(chr, TTFont(path).getBestCmap()))
+    if missing:
+        sys.exit(f"{path.name} is missing {sorted(missing)}")
+uncovered -= set("湱麆𤧚")
 for family in outputs:
     font = TTFont(fonts / f"Furifont{family}VF.woff2")
     original = shaper(font)

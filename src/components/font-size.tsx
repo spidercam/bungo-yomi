@@ -28,6 +28,8 @@ export const DEFAULT_SCRIPTURE_STEP = 0;
 export type ScriptureFace = "serif" | "sans";
 
 export function FontSettings({
+  hasStudyAids,
+  hasEditions,
   step,
   onStep,
   face,
@@ -37,6 +39,8 @@ export function FontSettings({
   showGlossHints,
   onToggleGlossHints,
 }: {
+  hasStudyAids: boolean;
+  hasEditions: boolean;
   step: number;
   onStep: (step: number) => void;
   face: ScriptureFace;
@@ -143,7 +147,7 @@ export function FontSettings({
           </p>
         </div>
 
-        <div className="space-y-2 border-t border-border/80 pt-3">
+        {hasStudyAids && <div className="space-y-2 border-t border-border/80 pt-3">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             Study Aids
           </p>
@@ -159,7 +163,7 @@ export function FontSettings({
             checked={showGlossHints}
             onToggle={onToggleGlossHints}
           />
-        </div>
+        </div>}
 
         <div className="border-t border-border/80 pt-2.5 text-[0.7rem] leading-relaxed text-muted-foreground">
           <span className="font-medium text-foreground/80">Shortcuts:</span>{" "}
@@ -174,15 +178,15 @@ export function FontSettings({
           <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">
             P
           </kbd>{" "}
-          KJV ·{" "}
+          KJV{hasStudyAids && <> ·{" "}
           <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">
             F
           </kbd>{" "}
-          furigana ·{" "}
+          furigana</>}{hasEditions && <> ·{" "}
           <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">
             E
           </kbd>{" "}
-          edition
+          edition</>}
         </div>
       </PopoverContent>
     </Popover>

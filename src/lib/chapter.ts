@@ -38,16 +38,27 @@ export type Book = {
   glosses: Record<string, Gloss>;
 };
 
-export const bookNames = [
+const oldTestament = ["Genesis", "Exodus"] as const;
+const newTestament = [
   "Matthew", "Mark", "Luke", "John", "Acts", "Romans",
   "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians",
   "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy",
   "Titus", "Philemon", "Hebrews", "James", "1 Peter", "2 Peter",
   "1 John", "2 John", "3 John", "Jude", "Revelation",
 ] as const;
+export const testaments = [
+  { name: "Old Testament", books: oldTestament },
+  { name: "New Testament", books: newTestament },
+] as const;
+export const bookNames = [...oldTestament, ...newTestament] as const;
 export type BookName = (typeof bookNames)[number];
 
+export function testamentFor(book: BookName) {
+  return oldTestament.some((name) => name === book) ? testaments[0] : testaments[1];
+}
+
 export function bookTitle(book: BookName): string {
+  if (testamentFor(book) === testaments[0]) return `Book of ${book}`;
   if (book === "Acts") return "Acts of the Apostles";
   if (["Matthew", "Mark", "Luke", "John"].includes(book)) return `Gospel of ${book}`;
   if (book === "Revelation") return "Revelation of John";

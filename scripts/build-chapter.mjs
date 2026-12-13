@@ -875,3 +875,44 @@ for (const [supplement, used] of usedEntries) {
     if (unused.length) throw new Error(`Unused glosses: ${unused.join(", ")}`);
   }
 }
+
+// The Old Testament has a single Meiji text, without the NT ruby markup.
+function buildOldTestamentBook(id, title, chapterCount) {
+  const japanese = JSON.parse(
+    fs.readFileSync(path.join(root, `data/meiji-${id}.json`), "utf8"),
+  );
+  const english = parseKjv(
+    fs.readFileSync(path.join(root, `data/kjv-${id}.txt`), "utf8"),
+  );
+  if (japanese.length !== chapterCount || english.size !== chapterCount) {
+    throw new Error(`Expected ${chapterCount} chapters in ${id}`);
+  }
+  const chapters = japanese.map((texts, index) => {
+    const number = index + 1;
+    const kjv = english.get(number);
+    if (!kjv || !kjv.length || texts.length !== kjv.length) {
+      throw new Error(`Verse count mismatch in ${id} ${number}`);
+    }
+    const verses = texts.map((s, i) => {
+      if (!s.trim() || s.includes("�")) {
+        throw new Error(`Invalid text at ${id} ${number}:${i + 1}`);
+      }
+      return { n: i + 1, tokens: [{ t: "text", s }] };
+    });
+    return {
+      number,
+      editions: [{
+        id: "meiji", label: "明治元訳", year: "1887",
+        book: title, paragraphs: [verses],
+      }],
+      kjv,
+    };
+  });
+  fs.writeFileSync(
+    path.join(root, `src/data/${id}.json`),
+    JSON.stringify({ book: title, chapters, glosses: {} }) + "\n",
+  );
+}
+
+buildOldTestamentBook("genesis", "創世記", 50);
+buildOldTestamentBook("exodus", "出エジプト記", 40);

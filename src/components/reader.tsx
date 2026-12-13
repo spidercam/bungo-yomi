@@ -38,6 +38,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { BookLabel, chapterHref, VerseNavigator } from "@/components/verse-navigator";
 import {
   bookTitle,
+  testamentFor,
   isClickable,
   type ChapterPageData,
   type Edition,
@@ -120,7 +121,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
   const [fontFace, setFontFace] = useState<ScriptureFace>("serif");
   const [showKjv, setShowKjv] = useState(true);
   const [animationsReady, setAnimationsReady] = useState(false);
-  const [showFurigana, setShowFurigana] = useState(true);
+  const [furiganaEnabled, setShowFurigana] = useState(true);
   const [showGlossHints, setShowGlossHints] = useState(true);
   const [activeVerse, setActiveVerse] = useState(1);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -129,6 +130,9 @@ export function Reader({ data }: { data: ChapterPageData }) {
   const jumpLockUntil = useRef<number>(0);
   const glossHandle = useMemo(() => createPopoverHandle<GlossPayload>(), []);
 
+  const hasEditions = chapter.editions.length > 1;
+  const hasStudyAids = Object.keys(glosses).length > 0;
+  const showFurigana = hasStudyAids && furiganaEnabled;
   const previousChapter = chapter.number > 1 ? chapter.number - 1 : undefined;
   const nextChapter =
     chapter.number < chapterCount ? chapter.number + 1 : undefined;
@@ -413,10 +417,10 @@ export function Reader({ data }: { data: ChapterPageData }) {
       } else if (event.key === "p") {
         event.preventDefault();
         toggleKjv();
-      } else if (event.key === "f") {
+      } else if (hasStudyAids && event.key === "f") {
         event.preventDefault();
         toggleFurigana();
-      } else if (event.key === "e") {
+      } else if (hasEditions && event.key === "e") {
         event.preventDefault();
         chooseEdition(edition.id === "taisho" ? "meiji" : "taisho");
       }
@@ -427,6 +431,8 @@ export function Reader({ data }: { data: ChapterPageData }) {
   }, [
     activeVerse,
     chooseEdition,
+    hasEditions,
+    hasStudyAids,
     edition.id,
     glossHandle,
     jumpToVerse,
@@ -444,7 +450,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
           {/* Left: Title + live synced chapter/verse navigator */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
-              href={chapterHref(book, 1, edition.id)}
+              href={chapterHref(book, 1, editionId)}
               className="hidden items-baseline gap-2 transition-opacity hover:opacity-80 sm:flex"
               title={`${edition.book} — ${bookTitle(book)}`}
             >
@@ -464,14 +470,14 @@ export function Reader({ data }: { data: ChapterPageData }) {
               chapterNumber={chapter.number}
               verseCounts={data.verseCounts}
               activeVerse={activeVerse}
-              editionId={edition.id}
+              editionId={editionId}
               onSelectVerse={(v) => jumpToVerse(v, true)}
             />
           </div>
 
           {/* Right: Edition switch + KJV parallel toggle + typography + theme */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <div
+            {hasEditions && <div
               className="flex rounded-lg border border-border/70 bg-muted/80 p-0.5"
               role="group"
               aria-label="Japanese Bible edition"
@@ -503,7 +509,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                   </button>
                 );
               })}
-            </div>
+            </div>}
 
             <Button
               variant={showKjv ? "secondary" : "outline"}
@@ -529,6 +535,8 @@ export function Reader({ data }: { data: ChapterPageData }) {
             </Button>
 
             <FontSettings
+              hasStudyAids={hasStudyAids}
+              hasEditions={hasEditions}
               step={fontStep}
               onStep={changeFontStep}
               face={fontFace}
@@ -562,6 +570,9 @@ export function Reader({ data }: { data: ChapterPageData }) {
           className="reader-main mx-auto px-4 pt-8 pb-24 sm:px-6 sm:pt-10"
         >
           <section className="text-center">
+            <p className="mb-3 text-xs font-medium tracking-widest text-muted-foreground uppercase">
+              {testamentFor(book).name}
+            </p>
             <h1 className="flex flex-col items-center gap-3">
               <span
                 lang="ja"
@@ -580,24 +591,26 @@ export function Reader({ data }: { data: ChapterPageData }) {
                 book={book}
                 direction="previous"
                 targetChapter={previousChapter}
-                editionId={edition.id}
+                editionId={editionId}
               />
               <ChapterPicker
                 book={book}
                 chapter={chapter.number}
                 count={chapterCount}
-                editionId={edition.id}
+                editionId={editionId}
               />
               <ChapterArrow
                 book={book}
                 direction="next"
                 targetChapter={nextChapter}
-                editionId={edition.id}
+                editionId={editionId}
               />
             </nav>
-            <p className="mt-5 text-xs leading-relaxed text-balance text-muted-foreground">
-              Tap a kanji or name for its English gloss
-            </p>
+            {hasStudyAids && (
+              <p className="mt-5 text-xs leading-relaxed text-balance text-muted-foreground">
+                Tap a kanji or name for its English gloss
+              </p>
+            )}
           </section>
 
           <div className="mt-8">
@@ -809,7 +822,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
         >
           {previousChapter ? (
             <Link
-              href={chapterHref(book, previousChapter, edition.id)}
+              href={chapterHref(book, previousChapter, editionId)}
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
                 "h-auto gap-2 px-4 py-2.5",
@@ -835,7 +848,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
 
           {nextChapter ? (
             <Link
-              href={chapterHref(book, nextChapter, edition.id)}
+              href={chapterHref(book, nextChapter, editionId)}
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
                 "h-auto gap-2 px-4 py-2.5",
@@ -872,13 +885,17 @@ export function Reader({ data }: { data: ChapterPageData }) {
         {/* Scholarly Colophon Footer */}
         <footer className="mt-14 space-y-3 border-t border-border/70 pt-6 text-xs leading-relaxed text-muted-foreground sm:text-[0.8125rem]">
           <p>
-            The Meiji New Testament (<span lang="ja">明治元訳</span>) is from
+            {hasEditions ? <>The Meiji New Testament (<span lang="ja">明治元訳</span>) is from
             1880 (the Old Testament was completed in 1887). The Taishō Revision
             (<span lang="ja">大正改訳</span>) is from 1917. Both Japanese texts
             and the King James Version English text are in the public domain.
             The Meiji wording follows the public transcription of the 1904 New
             Testament (<span lang="ja">新約全書</span>). Furigana is rendered in
-            modern kana while the base characters remain unchanged.
+            modern kana while the base characters remain unchanged.</> : <>
+              The Meiji Old Testament (<span lang="ja">明治元訳</span>, 1887)
+              and the King James Version are in the public domain. This
+              transcription has no furigana or word glosses.
+            </>}
           </p>
           <p>
             Typefaces:{" "}
@@ -890,7 +907,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
             </a>{" "}
             serif and sans (SIL Open Font License, built from Source Han;
             built-in furigana disabled so readings match this edition). English
-            glosses are shortened from{" "}
+            glosses in the New Testament are shortened from{" "}
             <a
               className="underline decoration-border underline-offset-4 hover:text-foreground"
               href="https://www.edrdg.org/jmdict/j_jmdict.html"

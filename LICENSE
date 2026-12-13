@@ -69,10 +69,13 @@ MIT License above.
 
 2. Bible texts
 
-   The Meiji 1880 and Taishō 1917 文語訳 New Testament wording and the
+   The Meiji 1887 Old Testament, Meiji 1880 and Taishō 1917 文語訳
+   New Testament wording and the
    King James Version (1611; 1769 Cambridge standard text) wording are in
    the public domain. In this repository that wording is in:
 
+   data/meiji-genesis.json and data/meiji-exodus.json
+   data/kjv-genesis.txt and data/kjv-exodus.txt
    data/taisho-marked.txt
    data/taisho-plain.json
    data/meiji-john.wiki
@@ -107,7 +110,7 @@ MIT License above.
    scripts/fetch-fonts.mjs downloads the original fonts for regeneration.
    The subsets remain under the SIL Open Font License 1.1.
 
-   src/fonts/NotoSerifTC.woff2 and src/fonts/NotoSansTC.woff2 are Google
-   Fonts subsets converted to WOFF2 for the character 湱. They are under
+   src/fonts/NotoSerifTC.woff2 and src/fonts/NotoSansTC.woff2 are Noto CJK
+   TC subsets converted to WOFF2 for 湱, 麆 and 𤧚. They are under
    the SIL Open Font License 1.1. See public/fonts/NotoSerifTC-OFL.txt
    and public/fonts/NotoSansTC-OFL.txt for the copyright and license terms.

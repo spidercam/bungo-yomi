@@ -10,7 +10,7 @@ import {
 } from "@/lib/chapter";
 
 // Read the generated corpus on the server so TypeScript doesn't infer a
-// separate literal type for every verse and gloss in the New Testament.
+// separate literal type for every verse and gloss in the corpus.
 const books = Object.fromEntries(
   bookNames.map((name) => {
     const file = join(process.cwd(), "src/data", `${bookSlug(name)}.json`);
