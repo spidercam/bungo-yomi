@@ -24,7 +24,8 @@ The grant above covers the application source, the scripts, and the original
 study notes marked 文語の注. Those notes are the gloss rows whose source is
 "note", and the original note text on other rows. They are written in
 data/gloss-table.mjs, data/mark-glosses.json, data/matthew-luke-glosses.json,
-data/acts-romans-glosses.json and data/epistles-glosses.json,
+data/acts-romans-glosses.json, data/epistles-glosses.json and the notes
+in data/old-testament-glosses.json,
 and copied into the generated books in src/data/.
 The short edition notes are original work and are covered here as well.
 
@@ -48,7 +49,7 @@ MIT License above.
    and data/epistles-glosses.json,
    and the same gloss text copied
    into the generated books in src/data/.
-   `pnpm chapter` rebuilds all 16 JSON files. Senses on rows marked
+   `pnpm chapter` rebuilds the chapter JSON files. Senses on rows marked
    文語の注 are original study notes and stay under the MIT License above.
 
    Attribution: This project uses shortened English glosses from the JMdict
@@ -74,8 +75,8 @@ MIT License above.
    King James Version (1611; 1769 Cambridge standard text) wording are in
    the public domain. In this repository that wording is in:
 
-   data/meiji-genesis.json and data/meiji-exodus.json
-   data/kjv-genesis.txt and data/kjv-exodus.txt
+   data/meiji-genesis.json, data/meiji-exodus.json and data/meiji-leviticus.json
+   data/kjv-genesis.txt, data/kjv-exodus.txt and data/kjv-leviticus.txt
    data/taisho-marked.txt
    data/taisho-plain.json
    data/meiji-john.wiki
@@ -111,6 +112,6 @@ MIT License above.
    The subsets remain under the SIL Open Font License 1.1.
 
    src/fonts/NotoSerifTC.woff2 and src/fonts/NotoSansTC.woff2 are Noto CJK
-   TC subsets converted to WOFF2 for 湱, 麆 and 𤧚. They are under
+   TC subsets converted to WOFF2 for 湱, 麆, 𤧚, 鸅 and 鸆. They are under
    the SIL Open Font License 1.1. See public/fonts/NotoSerifTC-OFL.txt
    and public/fonts/NotoSansTC-OFL.txt for the copyright and license terms.

@@ -886,7 +886,7 @@ const vocabulary = JSON.parse(
 );
 const otWords = new Map();
 function addWord(surface, gloss) {
-  if (!/^[\p{Script=Han}々]+$/u.test(surface) || !gloss?.reading || !gloss.senses[0]) {
+  if (!/^(?:[\p{Script=Han}々]+|[\p{Script=Katakana}ー]+)$/u.test(surface) || !gloss?.reading || !gloss.senses[0]) {
     throw new Error(`Invalid Old Testament gloss: ${surface}`);
   }
   if (otWords.has(surface)) throw new Error(`Duplicate word: ${surface}`);
@@ -942,7 +942,7 @@ function buildOldTestamentBook(id, title, chapterCount) {
       throw new Error(`Verse count mismatch in ${id} ${number}`);
     }
     const verses = texts.map((s, i) => {
-      if (!s.trim() || s.includes("�")) {
+      if (!s.trim() || s.includes("�") || /&#(?:x[0-9a-f]+|[0-9]+);/i.test(s)) {
         throw new Error(`Invalid text at ${id} ${number}:${i + 1}`);
       }
       const tokens = parseOldTestament(s, bookGlosses, `${id} ${number}:${i + 1}`);
@@ -965,3 +965,4 @@ function buildOldTestamentBook(id, title, chapterCount) {
 
 buildOldTestamentBook("genesis", "創世記", 50);
 buildOldTestamentBook("exodus", "出エジプト記", 40);
+buildOldTestamentBook("leviticus", "レビ記", 27);

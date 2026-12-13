@@ -1,10 +1,10 @@
 # 文語読み
 
-[Open the reader](https://spidercam.github.io/bungo-yomi/) to study classical Japanese alongside the English King James Version (KJV). The reader aligns Genesis, Exodus and all 27 books of the New Testament verse by verse, covering 350 chapters and 10,703 KJV verse numbers.
+[Open the reader](https://spidercam.github.io/bungo-yomi/) to study classical Japanese alongside the English King James Version (KJV). The reader aligns Genesis, Exodus, Leviticus and all 27 books of the New Testament verse by verse, covering 377 chapters and 11,562 KJV verse numbers.
 
 ## Reading a passage
 
-The reader opens at John 1. Open the passage reference to switch between **Old Testament** and **New Testament**. Search by English book name across both. Genesis and Exodus use the 1887 Meiji text. Tap kanji to see English glosses and headword readings. These books have no inline furigana.
+The reader opens at John 1. Open the passage reference to switch between **Old Testament** and **New Testament**. Search by English book name across both. Genesis, Exodus and Leviticus use the 1887 Meiji text. Tap kanji or selected katakana terms to see English glosses and headword readings. These books have no inline furigana.
 
 In the New Testament, use the edition switch in the header to compare two public-domain Japanese translations at the same passage.
 
@@ -68,17 +68,19 @@ The remaining New Testament books use the same file naming pattern as Mark. Matt
 
 For Old Testament books, add the English name to `oldTestament` in `src/lib/chapter.ts` and a `buildOldTestamentBook` call in `scripts/build-chapter.mjs`. Supply `data/meiji-<slug>.json` as an array of chapters, each containing verse strings in KJV order, and `data/kjv-<slug>.txt` in the existing numbered format. The builder checks chapter and verse counts before export.
 
-Old Testament lookups use `data/old-testament-glosses.json`. The `shared` list selects existing New Testament glosses by surface form and reading. The `notes` entries pair a reading with an English explanation. The builder matches the longest listed kanji word first and fails on uncovered kanji. Each written form has one entry across both books, so the reading and senses are general study aids and may vary in context. The original verse text stays unchanged.
+Old Testament lookups use `data/old-testament-glosses.json`. The `shared` list selects existing New Testament glosses by surface form and reading. The `notes` entries pair a reading with an English explanation. The builder matches the longest listed word first and fails on uncovered kanji or undecoded numeric character references. Each written form has one entry across the Old Testament, so the reading and senses are general study aids and may vary in context. The original verse text stays unchanged.
 
 ### Font coverage
 
 The reader shares two regular-weight Furifont subsets across all books. `pnpm fonts` scans book titles, token text (`s`) and readings (`r`) in every edition under `src/data/`. If the character set changes, it downloads missing originals and installs missing Python tools in `.font-venv` (requires venv and pip). Commit updated `src/fonts/Scripture*.woff2` files and `src/fonts/coverage.json` with the chapter changes.
 
-The script selects plain Japanese glyphs with `ss01` and checks glyphs and advances against the originals. Characters missing from one face use the CSS fallback, including 唾 in Sans. The characters 湱, 麆 and 𤧚 use bundled Noto Serif TC and Noto Sans TC subsets. Generation stops if a character has no bundled font.
+The script selects plain Japanese glyphs with `ss01` and checks glyphs and advances against the originals. Characters missing from one face use the CSS fallback, including 唾 in Sans. The characters 湱, 麆, 𤧚, 鸅 and 鸆 use bundled Noto Serif TC and Noto Sans TC subsets. Generation stops if a character has no bundled font.
 
 ## Sources
 
-Genesis and Exodus use the public-domain 1887 Meiji text from [biblequote](https://github.com/Arbeit2025/biblequote/tree/ea0ce42f65ebf23cb9792b94c70af2285544a4fe) (Japanese Wikisource and CrossWire JapBungo) and the same KJV source as Mark. Exodus 7:24–25 is split before ヱホバ河を撃たまひて to match KJV numbering.
+Genesis, Exodus and Leviticus use the public-domain 1887 Meiji text from [biblequote](https://github.com/Arbeit2025/biblequote/tree/ea0ce42f65ebf23cb9792b94c70af2285544a4fe) (Japanese Wikisource and CrossWire JapBungo) and the same KJV source as Mark. Exodus 7:24–25 is split before ヱホバ河を撃たまひて to match KJV numbering. Leviticus follows the source verse breaks throughout. Numeric character references are decoded to their original characters, including 鸅鸆 in Leviticus 11:18.
+
+The three books cover 1,533, 1,213 and 859 verses respectively. The glossary includes original study notes on the offering names in Leviticus 1–5. For example, 素祭 is a grain offering, called a “meat offering” in the KJV. References for the sacrificial vocabulary include [Strong’s Hebrew dictionary](https://github.com/openscriptures/strongs/blob/master/hebrew/strongs-hebrew-dictionary.js) (H5930, H4503, H8002, H2403 and H817) and [Brown–Driver–Briggs](https://github.com/openscriptures/HebrewLexicon/blob/master/BrownDriverBriggs.xml). These references help explain the English senses. The headword readings are editorial aids, especially for the rare animal names in Leviticus 11.
 
 The 1917 wording is the Taishō revision. The 1880 wording follows the public transcription of the 1904 printing of the Meiji New Testament, including that edition’s ruby, with furigana respelled in modern kana. The English parallel text is the King James Version (1611; 1769 Cambridge standard text), also in the public domain.
 

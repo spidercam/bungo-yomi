@@ -38,7 +38,7 @@ export type Book = {
   glosses: Record<string, Gloss>;
 };
 
-const oldTestament = ["Genesis", "Exodus"] as const;
+const oldTestament = ["Genesis", "Exodus", "Leviticus"] as const;
 const newTestament = [
   "Matthew", "Mark", "Luke", "John", "Acts", "Romans",
   "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians",
