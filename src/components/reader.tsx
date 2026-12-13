@@ -866,7 +866,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
               align="start"
               sideOffset={8}
             >
-              {payload ? <GlossCard {...payload} /> : null}
+              {payload ? <GlossCard {...payload} fontFace={fontFace} /> : null}
             </PopoverContent>
           )}
         </Popover>
@@ -1060,7 +1060,8 @@ function TokenView({
   );
 }
 
-function GlossCard({ gloss, ruby }: GlossPayload) {
+function GlossCard({ gloss, ruby, fontFace }: GlossPayload & { fontFace: ScriptureFace }) {
+  const japaneseFont = fontFace === "sans" ? "scripture-sans" : "font-serif";
   const query = encodeURIComponent(gloss.jisho);
   const isNote = gloss.source === "note";
 
@@ -1086,13 +1087,13 @@ function GlossCard({ gloss, ruby }: GlossPayload) {
 
         <div className="flex items-baseline gap-2.5 pt-0.5">
           <PopoverTitle
-            className="font-serif text-2xl leading-tight font-medium"
+            className={cn(japaneseFont, "text-2xl leading-tight font-medium")}
             lang="ja"
           >
             {gloss.lemma}
           </PopoverTitle>
           <PopoverDescription
-            className="font-serif text-base text-foreground/75"
+            className={cn(japaneseFont, "text-base text-foreground/75")}
             lang="ja"
           >
             {gloss.reading}
@@ -1102,7 +1103,7 @@ function GlossCard({ gloss, ruby }: GlossPayload) {
         {ruby && ruby !== gloss.reading ? (
           <p className="text-xs text-muted-foreground">
             Reading here:{" "}
-            <span className="font-serif text-foreground/85" lang="ja">
+            <span className={cn(japaneseFont, "text-foreground/85")} lang="ja">
               {ruby}
             </span>
           </p>
