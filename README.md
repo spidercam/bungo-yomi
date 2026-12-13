@@ -1,6 +1,6 @@
 # 文語読み
 
-[Open the reader](https://spidercam.github.io/bungo-yomi/) to study classical Japanese alongside the English King James Version (KJV). The reader aligns Genesis, Exodus, Leviticus and all 27 books of the New Testament verse by verse, covering 377 chapters and 11,562 KJV verse numbers.
+[Open the reader](https://spidercam.github.io/bungo-yomi/) to study classical Japanese alongside the King James Version (KJV) or the [Berean Standard Bible (BSB)](https://berean.bible/). The reader aligns Genesis, Exodus, Leviticus and all 27 books of the New Testament verse by verse, covering 377 chapters and 11,562 KJV verse numbers.
 
 ## Reading a passage
 
@@ -17,13 +17,13 @@ The passage reference in the header follows the verse as you scroll. Open it to 
 
 Tap an underlined word or name to open an English gloss without moving the surrounding text. Text selection is disabled in the Japanese passage. The gloss shows the headword, reading, part of speech and a link to Jisho. If the passage uses a different reading, the card shows that reading too. Entries marked 文語の注 are study notes for literary Japanese.
 
-Use **KJV** to switch between parallel text and a single Japanese column. The display menu controls text size, [Furifont](https://furifont.antfu.me/) Serif or Sans, furigana and gloss underlines. Hiding the underlines leaves lookups available. Furigana uses modern kana while the base characters retain their original spelling. The browser remembers these display settings and KJV visibility. The theme follows the system until you choose light or dark.
+Choose **English translation** in the display menu to switch between KJV (the default) and BSB. Use the parallel column button to show or hide English. The display menu controls text size, [Furifont](https://furifont.antfu.me/) Serif or Sans, furigana and gloss underlines. Hiding the underlines leaves lookups available. Furigana uses modern kana while the base characters retain their original spelling. The browser remembers these display settings and the English translation and visibility. The theme follows the system until you choose light or dark.
 
 | Key | Action |
 | --- | --- |
 | `j` / `k` | Move to the next / previous verse in this chapter |
 | `e` | Switch Japanese editions |
-| `p` | Show or hide the KJV |
+| `p` | Show or hide English |
 | `f` | Show or hide furigana |
 
 ### Sharing a verse
@@ -58,7 +58,7 @@ The build regenerates the chapters, checks font coverage and exports the static 
 
 ## Maintaining the texts
 
-Edit the source files in `data/` and commit the regenerated books in `src/data/`. The server reads the full corpus at build time. Each page receives the available Japanese editions and the KJV for one chapter, the glosses used there and verse counts for the passage menu.
+Edit the source files in `data/` and commit the regenerated books in `src/data/`. The server reads the full corpus at build time. Each page receives the available Japanese editions and both English translations for one chapter, the glosses used there and verse counts for the passage menu.
 
 `pnpm chapter` rebuilds `src/data/john.json` from `data/taisho-marked.txt`, `data/meiji-john.wiki`, `data/kjv-john.txt`, and `data/gloss-table.mjs`. Chapters are marked with `##` headings in the Taishō and KJV files and `== 第n章 ==` headings in the Meiji file. The 1917 verses are checked against `data/taisho-plain.json` before the file is written.
 
@@ -82,7 +82,9 @@ Genesis, Exodus and Leviticus use the public-domain 1887 Meiji text from [bibleq
 
 The three books cover 1,533, 1,213 and 859 verses respectively. The glossary includes original study notes on the offering names in Leviticus 1–5. For example, 素祭 is a grain offering, called a “meat offering” in the KJV. References for the sacrificial vocabulary include [Strong’s Hebrew dictionary](https://github.com/openscriptures/strongs/blob/master/hebrew/strongs-hebrew-dictionary.js) (H5930, H4503, H8002, H2403 and H817) and [Brown–Driver–Briggs](https://github.com/openscriptures/HebrewLexicon/blob/master/BrownDriverBriggs.xml). These references help explain the English senses. The headword readings are editorial aids, especially for the rare animal names in Leviticus 11.
 
-The 1917 wording is the Taishō revision. The 1880 wording follows the public transcription of the 1904 printing of the Meiji New Testament, including that edition’s ruby, with furigana respelled in modern kana. The English parallel text is the King James Version (1611; 1769 Cambridge standard text), also in the public domain.
+The 1917 wording is the Taishō revision. The 1880 wording follows the public transcription of the 1904 printing of the Meiji New Testament, including that edition’s ruby, with furigana respelled in modern kana. The King James Version (1611, 1769 Cambridge standard text) is also in the public domain.
+
+The [Berean Standard Bible](https://berean.bible/) is in the public domain. `data/bsb.json` contains the supported books from [Scrollmapper’s BSB transcription](https://github.com/scrollmapper/bible_databases/blob/e1b254cef86d0e65b1a5d1a94b8b112d0f296a2c/formats/json/BSB.json), keyed by book slug with chapters and verses in numerical order. Keep the 16 empty verse slots when updating the file. The reader displays them as `[Omitted in BSB]` to preserve alignment. The static build checks each chapter’s verse count against the KJV.
 
 Mark follows the Wikisource transcriptions of [大正改訳](https://ja.wikisource.org/wiki/マルコ傳福音書_(文語訳)) and [明治元訳](https://ja.wikisource.org/wiki/馬可傳福音書(明治元訳)). Taishō readings draw on [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b41.html). The [KJV text](https://github.com/thiagobodruk/bible/blob/master/json/en_kjv.json) has normalized punctuation spacing. All 678 verse numbers are aligned. Taishō marks 7:16, 9:44, 9:46, 11:26 and 15:28 as `[なし]`. Meiji combines 1:43–44 and 5:3–4.
 

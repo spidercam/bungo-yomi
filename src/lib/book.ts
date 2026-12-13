@@ -18,6 +18,11 @@ const books = Object.fromEntries(
   }),
 ) as Record<BookName, Book>;
 
+// BSB retains empty slots for verses omitted from its main text.
+const bsb: Record<string, string[][]> = JSON.parse(
+  readFileSync(join(process.cwd(), "data/bsb.json"), "utf8"),
+);
+
 // Only send the lengths to the picker, keeping the other chapters server-side.
 const verseCounts = Object.fromEntries(
   Object.entries(books).map(([name, book]) => [
@@ -42,6 +47,11 @@ export function getChapterPageData(
   const chapter = book.chapters.find((item) => item.number === chapterNumber);
   if (!chapter) return undefined;
 
+  const bsbChapter = bsb[bookSlug(name)]?.[chapterNumber - 1];
+  if (bsbChapter?.length !== chapter.kjv.length) {
+    throw new Error(`BSB verse count mismatch for ${name} ${chapterNumber}`);
+  }
+
   const glosses: Record<string, Gloss> = {};
   for (const edition of chapter.editions) {
     for (const paragraph of edition.paragraphs) {
@@ -61,6 +71,7 @@ export function getChapterPageData(
     verseCounts,
     chapterCount: book.chapters.length,
     chapter,
+    bsb: bsbChapter,
     glosses,
   };
 }

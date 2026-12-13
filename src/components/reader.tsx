@@ -39,6 +39,8 @@ import { BookLabel, chapterHref, VerseNavigator } from "@/components/verse-navig
 import {
   bookTitle,
   testamentFor,
+  translations,
+  type Translation,
   isClickable,
   type ChapterPageData,
   type Edition,
@@ -70,7 +72,9 @@ const editionMeta = {
 
 const FONT_STEP_KEY = "bungo-yomi-font-step-v2";
 const FONT_FACE_KEY = "bungo-yomi-font-face";
-const SHOW_KJV_KEY = "bungo-yomi-show-kjv";
+const TRANSLATION_KEY = "bungo-yomi-translation";
+// Keep the original visibility key for existing readers.
+const SHOW_ENGLISH_KEY = "bungo-yomi-show-kjv";
 const SHOW_FURIGANA_KEY = "bungo-yomi-show-furigana";
 const SHOW_GLOSS_HINTS_KEY = "bungo-yomi-show-gloss-hints";
 
@@ -119,7 +123,8 @@ export function Reader({ data }: { data: ChapterPageData }) {
   const [editionId, setEditionId] = useState<Edition["id"]>("taisho");
   const [fontStep, setFontStep] = useState(DEFAULT_SCRIPTURE_STEP);
   const [fontFace, setFontFace] = useState<ScriptureFace>("serif");
-  const [showKjv, setShowKjv] = useState(true);
+  const [translation, setTranslation] = useState<Translation>("KJV");
+  const [showEnglish, setShowEnglish] = useState(true);
   const [animationsReady, setAnimationsReady] = useState(false);
   const [furiganaEnabled, setShowFurigana] = useState(true);
   const [showGlossHints, setShowGlossHints] = useState(true);
@@ -146,14 +151,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
   );
   const showFurigana = hasFurigana && furiganaEnabled;
 
-  const kjvByVerse = useMemo(() => {
-    const map = new Map<number, string>();
-    for (const verse of chapter.kjv) {
-      map.set(verse.n, verse.text);
-    }
-    return map;
-  }, [chapter.kjv]);
-
+  const english = translation === "BSB" ? data.bsb : chapter.kjv.map((verse) => verse.text);
   const totalVerses = chapter.kjv.length;
 
   const jumpToVerse = useCallback(
@@ -197,8 +195,11 @@ export function Reader({ data }: { data: ChapterPageData }) {
       const face = localStorage.getItem(FONT_FACE_KEY);
       if (face === "serif" || face === "sans") setFontFace(face);
 
-      const savedKjv = localStorage.getItem(SHOW_KJV_KEY);
-      if (savedKjv === "false") setShowKjv(false);
+      const savedTranslation = localStorage.getItem(TRANSLATION_KEY);
+      if (savedTranslation === "BSB") setTranslation(savedTranslation);
+
+      const savedEnglish = localStorage.getItem(SHOW_ENGLISH_KEY);
+      if (savedEnglish === "false") setShowEnglish(false);
 
       const savedFurigana = localStorage.getItem(SHOW_FURIGANA_KEY);
       if (savedFurigana === "false") setShowFurigana(false);
@@ -234,7 +235,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
     if (!verse) return;
     pendingVerse.current = undefined;
     restoreVerseInstant(verse);
-  }, [fontStep, fontFace, editionId, showFurigana]);
+  }, [fontStep, fontFace, editionId, translation, showFurigana]);
 
   // Sync active verse and reading progress bar as the user scrolls
   useEffect(() => {
@@ -303,7 +304,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
     };
-  }, [editionId, showKjv, totalVerses]);
+  }, [editionId, translation, showEnglish, totalVerses]);
 
   const chooseEdition = useCallback(
     (next: Edition["id"]) => {
@@ -358,19 +359,30 @@ export function Reader({ data }: { data: ChapterPageData }) {
     [fontFace, glossHandle],
   );
 
-  const toggleKjv = useCallback(() => {
+  const toggleEnglish = useCallback(() => {
     glossHandle.close();
     setAnimationsReady(true);
-    setShowKjv((prev) => {
+    setShowEnglish((prev) => {
       const next = !prev;
       try {
-        localStorage.setItem(SHOW_KJV_KEY, String(next));
+        localStorage.setItem(SHOW_ENGLISH_KEY, String(next));
       } catch {
         // Storage unavailable
       }
       return next;
     });
   }, [glossHandle]);
+
+  function chooseTranslation(next: Translation) {
+    pendingVerse.current = nearestVerse();
+    setTranslation(next);
+    if (!showEnglish) toggleEnglish();
+    try {
+      localStorage.setItem(TRANSLATION_KEY, next);
+    } catch {
+      // Storage unavailable
+    }
+  }
 
   const toggleFurigana = useCallback(() => {
     pendingVerse.current = nearestVerse();
@@ -422,7 +434,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
         jumpToVerse(activeVerse - 1);
       } else if (event.key === "p") {
         event.preventDefault();
-        toggleKjv();
+        toggleEnglish();
       } else if (hasFurigana && event.key === "f") {
         event.preventDefault();
         toggleFurigana();
@@ -443,7 +455,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
     glossHandle,
     jumpToVerse,
     toggleFurigana,
-    toggleKjv,
+    toggleEnglish,
   ]);
 
   const currentEditionMeta = editionMeta[edition.id];
@@ -481,7 +493,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
             />
           </div>
 
-          {/* Right: Edition switch + KJV parallel toggle + typography + theme */}
+          {/* Right: Edition switch + English parallel toggle + typography + theme */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             {hasEditions && <div
               className="flex rounded-lg border border-border/70 bg-muted/80 p-0.5"
@@ -518,29 +530,25 @@ export function Reader({ data }: { data: ChapterPageData }) {
             </div>}
 
             <Button
-              variant={showKjv ? "secondary" : "outline"}
+              variant={showEnglish ? "secondary" : "outline"}
               size="sm"
-              aria-pressed={showKjv}
-              aria-label={
-                showKjv
-                  ? "Hide King James Version parallel column"
-                  : "Show King James Version parallel column"
-              }
-              title={
-                showKjv ? "Hide KJV parallel column (P)" : "Show KJV parallel column (P)"
-              }
+              aria-pressed={showEnglish}
+              aria-label={`${showEnglish ? "Hide" : "Show"} ${translations[translation]} parallel column`}
+              title={`${showEnglish ? "Hide" : "Show"} ${translation} parallel column (P)`}
               className={cn(
                 "h-8.5 gap-1.5 px-2.5 text-xs font-medium",
-                showKjv &&
+                showEnglish &&
                   "border-gloss/40 bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground",
               )}
-              onClick={toggleKjv}
+              onClick={toggleEnglish}
             >
               <Columns2 className="size-3.5" />
-              <span className="hidden sm:inline">KJV</span>
+              <span className="hidden sm:inline">{translation}</span>
             </Button>
 
             <FontSettings
+              translation={translation}
+              onTranslation={chooseTranslation}
               hasStudyAids={hasStudyAids}
               hasFurigana={hasFurigana}
               hasEditions={hasEditions}
@@ -572,7 +580,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
 
       <div className="reader-stage">
         <main
-          data-kjv={showKjv ? "true" : "false"}
+          data-english={showEnglish ? "true" : "false"}
           data-animate={animationsReady ? "true" : "false"}
           className="reader-main mx-auto px-4 pt-8 pb-24 sm:px-6 sm:pt-10"
         >
@@ -625,7 +633,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
               <div
                 className={cn(
                   "flex items-baseline justify-between pl-9 transition-[padding] duration-300",
-                  showKjv ? "pr-7" : "pr-4",
+                  showEnglish ? "pr-7" : "pr-4",
                 )}
               >
                 <div className="flex items-baseline gap-2.5">
@@ -645,15 +653,15 @@ export function Reader({ data }: { data: ChapterPageData }) {
               </div>
 
               <div
-                className="kjv-cell"
-                aria-hidden={!showKjv}
-                inert={!showKjv}
+                className="english-cell"
+                aria-hidden={!showEnglish}
+                inert={!showEnglish}
               >
-                <div className="kjv-cell-clip">
-                  <div className="kjv-cell-inner flex items-baseline justify-between pr-3 pl-7">
+                <div className="english-cell-clip">
+                  <div className="english-cell-inner flex items-baseline justify-between pr-3 pl-7">
                     <div className="flex items-baseline gap-2.5">
                       <span className="font-serif text-base font-medium text-foreground">
-                        King James Version
+                        {translations[translation]}
                       </span>
                       <span className="text-xs text-muted-foreground">
                         English
@@ -691,7 +699,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                       const verseLabel = verse.end
                         ? `${verse.n}–${verse.end}`
                         : String(verse.n);
-                      const kjvNumbers = Array.from(
+                      const englishNumbers = Array.from(
                         { length: verseEnd - verse.n + 1 },
                         (_, idx) => verse.n + idx,
                       );
@@ -719,7 +727,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                           <div
                             className={cn(
                               "flex items-start gap-2.5 py-2.5 pr-3 pl-3.5 transition-[padding] duration-300 md:gap-3 md:py-3 md:pl-4",
-                              showKjv ? "md:pr-7" : "md:pr-5",
+                              showEnglish ? "md:pr-7" : "md:pr-5",
                             )}
                           >
                             <button
@@ -761,15 +769,15 @@ export function Reader({ data }: { data: ChapterPageData }) {
                             </p>
                           </div>
 
-                          {/* Right column: English KJV verse (collapses smoothly on toggle) */}
+                          {/* Right column: English verse (collapses smoothly on toggle) */}
                           <div
                             lang="en"
-                            className="kjv-cell"
-                            aria-hidden={!showKjv}
-                            inert={!showKjv}
+                            className="english-cell"
+                            aria-hidden={!showEnglish}
+                            inert={!showEnglish}
                           >
-                            <div className="kjv-cell-clip">
-                              <div className="kjv-cell-inner pb-3 pr-3 pl-11 md:py-3 md:pr-4 md:pl-7">
+                            <div className="english-cell-clip">
+                              <div className="english-cell-inner pb-3 pr-3 pl-11 md:py-3 md:pr-4 md:pl-7">
                                 <div
                                   className={cn(
                                     "border-l-2 border-border/65 pl-3.5 md:border-l-0 md:pl-0",
@@ -787,14 +795,14 @@ export function Reader({ data }: { data: ChapterPageData }) {
                                       fontSize: ENGLISH_SIZES[fontStep],
                                     }}
                                   >
-                                    {kjvNumbers.map((num, idx) => (
+                                    {englishNumbers.map((num, idx) => (
                                       <span key={num}>
                                         {idx > 0 ? " " : null}
                                         <button
                                           type="button"
-                                          tabIndex={showKjv ? 0 : -1}
+                                          tabIndex={showEnglish ? 0 : -1}
                                           onClick={() => jumpToVerse(num, true)}
-                                          aria-label={`KJV verse ${num}`}
+                                          aria-label={`${translation} verse ${num}`}
                                           className={cn(
                                             "verse-mark mr-1.5 cursor-pointer align-super text-[0.68em] font-medium transition-colors",
                                             idx === 0 && "hidden md:inline",
@@ -805,7 +813,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                                         >
                                           {num}
                                         </button>
-                                        <span>{kjvByVerse.get(num) ?? ""}</span>
+                                        <span>{english[num - 1] || "[Omitted in BSB]"}</span>
                                       </span>
                                     ))}
                                   </p>
@@ -895,12 +903,12 @@ export function Reader({ data }: { data: ChapterPageData }) {
             {hasEditions ? <>The Meiji New Testament (<span lang="ja">明治元訳</span>) is from
             1880 (the Old Testament was completed in 1887). The Taishō Revision
             (<span lang="ja">大正改訳</span>) is from 1917. Both Japanese texts
-            and the King James Version English text are in the public domain.
+            and the {translations[translation]} are in the public domain.
             The Meiji wording follows the public transcription of the 1904 New
             Testament (<span lang="ja">新約全書</span>). Furigana is rendered in
             modern kana while the base characters remain unchanged.</> : <>
               The Meiji Old Testament (<span lang="ja">明治元訳</span>, 1887)
-              and the King James Version are in the public domain. Glosses show dictionary readings. The source text has no inline furigana.
+              and the {translations[translation]} are in the public domain. Glosses show dictionary readings. The source text has no inline furigana.
             </>}
           </p>
           <p>

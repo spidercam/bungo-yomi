@@ -16,6 +16,12 @@ export type NameToken = { t: "name"; s: string; g: string };
 export type Token = TextToken | WordToken | NameToken;
 
 export type Verse = { n: number; end?: number; tokens: Token[] };
+export const translations = {
+  KJV: "King James Version",
+  BSB: "Berean Standard Bible",
+} as const;
+export type Translation = keyof typeof translations;
+
 export type KjvVerse = { n: number; text: string };
 
 export type Edition = {
@@ -78,6 +84,7 @@ export type ChapterPageData = {
   chapterCount: number;
   verseCounts: Record<BookName, number[]>;
   chapter: Chapter;
+  bsb: string[];
   glosses: Record<string, Gloss>;
 };
 

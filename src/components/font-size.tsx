@@ -7,6 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { translations, type Translation } from "@/lib/chapter";
 import { cn } from "@/lib/utils";
 
 export const SCRIPTURE_SIZES = [
@@ -28,6 +29,8 @@ export const DEFAULT_SCRIPTURE_STEP = 0;
 export type ScriptureFace = "serif" | "sans";
 
 export function FontSettings({
+  translation,
+  onTranslation,
   hasStudyAids,
   hasFurigana,
   hasEditions,
@@ -40,6 +43,8 @@ export function FontSettings({
   showGlossHints,
   onToggleGlossHints,
 }: {
+  translation: Translation;
+  onTranslation: (translation: Translation) => void;
   hasStudyAids: boolean;
   hasFurigana: boolean;
   hasEditions: boolean;
@@ -66,7 +71,21 @@ export function FontSettings({
       >
         <ALargeSmall />
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} className="w-76 gap-4 p-4">
+      <PopoverContent align="end" sideOffset={8} className="max-h-[var(--available-height)] w-76 gap-4 overflow-y-auto p-4">
+        <label>
+          <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            English translation
+          </span>
+          <select
+            className="mt-2 w-full rounded-md border bg-background p-2 text-sm"
+            value={translation}
+            onChange={(event) => onTranslation(event.target.value as Translation)}
+          >
+            {Object.entries(translations).map(([id, name]) => (
+              <option key={id} value={id}>{name} ({id})</option>
+            ))}
+          </select>
+        </label>
         <div>
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
@@ -145,7 +164,7 @@ export function FontSettings({
             </Button>
           </div>
           <p className="mt-1.5 text-[0.72rem] leading-relaxed text-muted-foreground">
-            Furifont for Japanese paired with book serif/sans for KJV.
+            Furifont for Japanese paired with book serif/sans for English.
           </p>
         </div>
 
@@ -182,7 +201,7 @@ export function FontSettings({
           <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">
             P
           </kbd>{" "}
-          KJV{hasFurigana && <> ·{" "}
+          English{hasFurigana && <> ·{" "}
           <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">
             F
           </kbd>{" "}

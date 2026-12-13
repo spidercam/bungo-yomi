@@ -6,8 +6,8 @@ import { bookTitle, type BookName } from "@/lib/chapter";
 
 export function chapterMetadata(book: BookName, chapter: string): Metadata {
   return {
-    title: `文語読み — ${bookTitle(book)} ${chapter} (Bungo & KJV)`,
-    description: `Read ${book} ${chapter} in the classical Japanese Bible verse by verse alongside the King James Version.`,
+    title: `文語読み — ${bookTitle(book)} ${chapter} (Bungo & KJV or BSB)`,
+    description: `Read ${book} ${chapter} in the classical Japanese Bible verse by verse alongside the King James Version or Berean Standard Bible.`,
   };
 }
 
