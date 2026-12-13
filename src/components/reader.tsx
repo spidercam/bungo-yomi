@@ -132,13 +132,19 @@ export function Reader({ data }: { data: ChapterPageData }) {
 
   const hasEditions = chapter.editions.length > 1;
   const hasStudyAids = Object.keys(glosses).length > 0;
-  const showFurigana = hasStudyAids && furiganaEnabled;
   const previousChapter = chapter.number > 1 ? chapter.number - 1 : undefined;
   const nextChapter =
     chapter.number < chapterCount ? chapter.number + 1 : undefined;
   const edition =
     chapter.editions.find((item) => item.id === editionId) ??
     chapter.editions[0];
+  const hasFurigana = useMemo(
+    () => edition.paragraphs.some((paragraph) =>
+      paragraph.some((verse) => verse.tokens.some((token) => token.t === "word" && token.r)),
+    ),
+    [edition],
+  );
+  const showFurigana = hasFurigana && furiganaEnabled;
 
   const kjvByVerse = useMemo(() => {
     const map = new Map<number, string>();
@@ -417,7 +423,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
       } else if (event.key === "p") {
         event.preventDefault();
         toggleKjv();
-      } else if (hasStudyAids && event.key === "f") {
+      } else if (hasFurigana && event.key === "f") {
         event.preventDefault();
         toggleFurigana();
       } else if (hasEditions && event.key === "e") {
@@ -432,7 +438,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
     activeVerse,
     chooseEdition,
     hasEditions,
-    hasStudyAids,
+    hasFurigana,
     edition.id,
     glossHandle,
     jumpToVerse,
@@ -536,6 +542,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
 
             <FontSettings
               hasStudyAids={hasStudyAids}
+              hasFurigana={hasFurigana}
               hasEditions={hasEditions}
               step={fontStep}
               onStep={changeFontStep}
@@ -608,7 +615,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
             </nav>
             {hasStudyAids && (
               <p className="mt-5 text-xs leading-relaxed text-balance text-muted-foreground">
-                Tap a kanji or name for its English gloss
+                Tap a kanji for its English gloss
               </p>
             )}
           </section>
@@ -893,8 +900,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
             Testament (<span lang="ja">新約全書</span>). Furigana is rendered in
             modern kana while the base characters remain unchanged.</> : <>
               The Meiji Old Testament (<span lang="ja">明治元訳</span>, 1887)
-              and the King James Version are in the public domain. This
-              transcription has no furigana or word glosses.
+              and the King James Version are in the public domain. Glosses show dictionary readings. The source text has no inline furigana.
             </>}
           </p>
           <p>
@@ -907,7 +913,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
             </a>{" "}
             serif and sans (SIL Open Font License, built from Source Han;
             built-in furigana disabled so readings match this edition). English
-            glosses in the New Testament are shortened from{" "}
+            dictionary glosses are shortened from{" "}
             <a
               className="underline decoration-border underline-offset-4 hover:text-foreground"
               href="https://www.edrdg.org/jmdict/j_jmdict.html"
@@ -1043,10 +1049,11 @@ function TokenView({
 }) {
   if (!isClickable(token) || !gloss) return token.s;
 
-  const label = token.t === "word" ? `${token.s}、${token.r}` : token.s;
+  const ruby = token.t === "word" ? token.r : undefined;
+  const label = ruby ? `${token.s}、${ruby}` : token.s;
   const payload: GlossPayload = {
     gloss,
-    ruby: token.t === "word" ? token.r : undefined,
+    ruby,
   };
 
   return (
@@ -1059,10 +1066,10 @@ function TokenView({
       className="gloss-token inline cursor-pointer underline decoration-gloss/35 decoration-1 underline-offset-[0.28em] hover:bg-secondary hover:decoration-gloss/70 data-[popup-open]:bg-accent data-[popup-open]:decoration-gloss focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       aria-label={label}
     >
-      {token.t === "word" ? (
+      {ruby ? (
         <ruby>
           {token.s}
-          <rt>{token.r}</rt>
+          <rt>{ruby}</rt>
         </ruby>
       ) : (
         token.s

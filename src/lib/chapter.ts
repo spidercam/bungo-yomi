@@ -11,7 +11,7 @@ export type Gloss = {
 };
 
 export type TextToken = { t: "text"; s: string };
-export type WordToken = { t: "word"; s: string; r: string; g: string };
+export type WordToken = { t: "word"; s: string; r?: string; g: string };
 export type NameToken = { t: "name"; s: string; g: string };
 export type Token = TextToken | WordToken | NameToken;
 

@@ -29,6 +29,7 @@ export type ScriptureFace = "serif" | "sans";
 
 export function FontSettings({
   hasStudyAids,
+  hasFurigana,
   hasEditions,
   step,
   onStep,
@@ -40,6 +41,7 @@ export function FontSettings({
   onToggleGlossHints,
 }: {
   hasStudyAids: boolean;
+  hasFurigana: boolean;
   hasEditions: boolean;
   step: number;
   onStep: (step: number) => void;
@@ -151,15 +153,17 @@ export function FontSettings({
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             Study Aids
           </p>
-          <SettingToggleRow
-            label="Furigana readings"
-            description="Show modern kana above kanji"
-            checked={showFurigana}
-            onToggle={onToggleFurigana}
-          />
+          {hasFurigana && (
+            <SettingToggleRow
+              label="Furigana readings"
+              description="Show modern kana above kanji"
+              checked={showFurigana}
+              onToggle={onToggleFurigana}
+            />
+          )}
           <SettingToggleRow
             label="Gloss underlines"
-            description="Mark clickable kanji & names"
+            description="Mark words with English glosses"
             checked={showGlossHints}
             onToggle={onToggleGlossHints}
           />
@@ -178,7 +182,7 @@ export function FontSettings({
           <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">
             P
           </kbd>{" "}
-          KJV{hasStudyAids && <> ·{" "}
+          KJV{hasFurigana && <> ·{" "}
           <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">
             F
           </kbd>{" "}

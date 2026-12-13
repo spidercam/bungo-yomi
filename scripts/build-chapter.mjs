@@ -668,6 +668,8 @@ const usedEntries = new Map(
   [mark, additions, actsRomans, epistles].map((table) => [table, new Set()]),
 );
 
+const ntGlosses = {};
+
 function buildBook({
   id, title, meijiTitle, supplement, sharedGlosses = glosses,
   taisho = `taisho-${id}`, reference = `${taisho}-plain`,
@@ -810,6 +812,7 @@ function buildBook({
       .map((chapter) => chapter.kjv.length)
       .join(" + ")} verses).`,
   );
+  Object.assign(ntGlosses, book.glosses);
   return book.glosses;
 }
 
@@ -876,7 +879,51 @@ for (const [supplement, used] of usedEntries) {
   }
 }
 
-// The Old Testament has a single Meiji text, without the NT ruby markup.
+// Meiji OT has no ruby. Match the longest listed word at each position,
+// keeping dictionary readings in the popover only.
+const vocabulary = JSON.parse(
+  fs.readFileSync(path.join(root, "data/old-testament-glosses.json"), "utf8"),
+);
+const otWords = new Map();
+function addWord(surface, gloss) {
+  if (!/^[\p{Script=Han}々]+$/u.test(surface) || !gloss?.reading || !gloss.senses[0]) {
+    throw new Error(`Invalid Old Testament gloss: ${surface}`);
+  }
+  if (otWords.has(surface)) throw new Error(`Duplicate word: ${surface}`);
+  otWords.set(surface, gloss);
+}
+for (const key of vocabulary.shared) {
+  const entry = ntGlosses[key];
+  if (!entry) throw new Error(`Unknown shared gloss: ${key}`);
+  // NT notes can refer to particular verses or differences between editions.
+  addWord(key.split("|")[0], { ...entry, note: "" });
+}
+for (const [lemma, [reading, sense]] of Object.entries(vocabulary.notes)) {
+  addWord(lemma, {
+    lemma, reading, senses: [sense], pos: "Word", source: "note", jisho: lemma, note: "",
+  });
+}
+
+const pattern = new RegExp([...otWords.keys()].sort((a, b) => b.length - a.length).join("|"), "gu");
+
+function parseOldTestament(text, bookGlosses, label) {
+  const tokens = [];
+  let cursor = 0;
+  function appendText(s) {
+    if (/[\p{Script=Han}々]/u.test(s)) throw new Error(`Missing gloss at ${label}: ${s}`);
+    if (s) tokens.push({ t: "text", s });
+  }
+  for (const match of text.matchAll(pattern)) {
+    appendText(text.slice(cursor, match.index));
+    const s = match[0];
+    bookGlosses[s] = otWords.get(s);
+    tokens.push({ t: "word", s, g: s });
+    cursor = match.index + s.length;
+  }
+  appendText(text.slice(cursor));
+  return tokens;
+}
+
 function buildOldTestamentBook(id, title, chapterCount) {
   const japanese = JSON.parse(
     fs.readFileSync(path.join(root, `data/meiji-${id}.json`), "utf8"),
@@ -887,6 +934,7 @@ function buildOldTestamentBook(id, title, chapterCount) {
   if (japanese.length !== chapterCount || english.size !== chapterCount) {
     throw new Error(`Expected ${chapterCount} chapters in ${id}`);
   }
+  const bookGlosses = {};
   const chapters = japanese.map((texts, index) => {
     const number = index + 1;
     const kjv = english.get(number);
@@ -897,7 +945,8 @@ function buildOldTestamentBook(id, title, chapterCount) {
       if (!s.trim() || s.includes("�")) {
         throw new Error(`Invalid text at ${id} ${number}:${i + 1}`);
       }
-      return { n: i + 1, tokens: [{ t: "text", s }] };
+      const tokens = parseOldTestament(s, bookGlosses, `${id} ${number}:${i + 1}`);
+      return { n: i + 1, tokens };
     });
     return {
       number,
@@ -910,7 +959,7 @@ function buildOldTestamentBook(id, title, chapterCount) {
   });
   fs.writeFileSync(
     path.join(root, `src/data/${id}.json`),
-    JSON.stringify({ book: title, chapters, glosses: {} }) + "\n",
+    JSON.stringify({ book: title, chapters, glosses: bookGlosses }) + "\n",
   );
 }
 

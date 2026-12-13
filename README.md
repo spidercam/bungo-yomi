@@ -4,7 +4,7 @@
 
 ## Reading a passage
 
-The reader opens at John 1. Open the passage reference to switch between **Old Testament** and **New Testament**. Search by English book name across both. Genesis and Exodus use the 1887 Meiji text without furigana or glosses.
+The reader opens at John 1. Open the passage reference to switch between **Old Testament** and **New Testament**. Search by English book name across both. Genesis and Exodus use the 1887 Meiji text. Tap kanji to see English glosses and headword readings. These books have no inline furigana.
 
 In the New Testament, use the edition switch in the header to compare two public-domain Japanese translations at the same passage.
 
@@ -67,6 +67,8 @@ The same command builds `src/data/mark.json` from `data/taisho-mark.txt`, `data/
 The remaining New Testament books use the same file naming pattern as Mark. Matthew and Luke share additional entries in `data/matthew-luke-glosses.json`. Acts and Romans reuse the four Gospels’ glosses and share `data/acts-romans-glosses.json`. The books from 1 Corinthians through Revelation extend the shared vocabulary in `data/epistles-glosses.json`. The `dictionary` entries contain a JMdict headword, reading and short English sense. The `aliases` map other readings to existing entries, and `notes` supply contextual glosses.
 
 For Old Testament books, add the English name to `oldTestament` in `src/lib/chapter.ts` and a `buildOldTestamentBook` call in `scripts/build-chapter.mjs`. Supply `data/meiji-<slug>.json` as an array of chapters, each containing verse strings in KJV order, and `data/kjv-<slug>.txt` in the existing numbered format. The builder checks chapter and verse counts before export.
+
+Old Testament lookups use `data/old-testament-glosses.json`. The `shared` list selects existing New Testament glosses by surface form and reading. The `notes` entries pair a reading with an English explanation. The builder matches the longest listed kanji word first and fails on uncovered kanji. Each written form has one entry across both books, so the reading and senses are general study aids and may vary in context. The original verse text stays unchanged.
 
 ### Font coverage
 
