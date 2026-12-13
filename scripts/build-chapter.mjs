@@ -966,3 +966,8 @@ function buildOldTestamentBook(id, title, chapterCount) {
 buildOldTestamentBook("genesis", "創世記", 50);
 buildOldTestamentBook("exodus", "出エジプト記", 40);
 buildOldTestamentBook("leviticus", "レビ記", 27);
+buildOldTestamentBook("numbers", "民数記", 36);
+buildOldTestamentBook("deuteronomy", "申命記", 34);
+buildOldTestamentBook("joshua", "ヨシュア記", 24);
+buildOldTestamentBook("judges", "士師記", 21);
+buildOldTestamentBook("ruth", "ルツ記", 4);
