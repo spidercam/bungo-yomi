@@ -34,7 +34,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { BookLabel, chapterHref, VerseNavigator } from "@/components/verse-navigator";
+import { BookLabel, chapterHref, verseHash, VerseNavigator } from "@/components/verse-navigator";
 import {
   bookTitle,
   testamentFor,
@@ -158,14 +158,18 @@ export function Reader({ data }: { data: ChapterPageData }) {
   const jumpToVerse = useCallback(
     (verseNumber: number, updateHash = false) => {
       const clamped = Math.max(1, Math.min(totalVerses, verseNumber));
-      const target = findVerseAnchor(clamped);
-      if (!target) return;
+      if (clamped === 1) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        const target = findVerseAnchor(clamped);
+        if (!target) return;
+        target.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
       setActiveVerse(clamped);
       jumpLockUntil.current = performance.now() + 550;
-      target.scrollIntoView({ block: "start", behavior: "smooth" });
       if (updateHash) {
         const url = new URL(window.location.href);
-        url.hash = `v${clamped}`;
+        url.hash = verseHash(clamped);
         window.history.replaceState(
           null,
           "",

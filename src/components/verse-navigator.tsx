@@ -23,6 +23,10 @@ export function chapterHref(
   return editionId === "meiji" ? `${pathname}?ed=meiji` : pathname;
 }
 
+export function verseHash(verse: number): string {
+  return verse === 1 ? "" : `#v${verse}`;
+}
+
 const shortNames: Partial<Record<BookName, string>> = {
   Psalms: "Ps.",
   Proverbs: "Prov.",
@@ -311,7 +315,7 @@ export function VerseNavigator({
                     className={cell}
                     aria-label={`Verse ${verse}`}
                     aria-current={current && verse === activeVerse ? "location" : undefined}
-                    href={`${chapterHref(selectedBook, selectedChapter, editionId)}#v${verse}`}
+                    href={chapterHref(selectedBook, selectedChapter, editionId) + verseHash(verse)}
                     onNavigate={(event) => {
                       setOpen(false);
                       if (current) {
