@@ -1,30 +1,62 @@
 # 文語読み
 
-A parallel reader for learning classical Japanese from the public-domain 文語訳 Bible alongside the English King James Version (1611). It covers all 260 New Testament chapters from Matthew through Revelation, with verse-by-verse synchronized alignment, live chapter and verse navigation, and a toggleable single-column Japanese view.
+[Open the reader](https://spidercam.github.io/bungo-yomi/) to study classical Japanese alongside the English King James Version (KJV). The reader aligns all 27 books of the New Testament verse by verse, covering 260 chapters and 7,957 KJV verse numbers.
 
-Open the chapter and verse menu to switch books. John remains at the home page. The other Gospels start at `/matthew/1/`, `/mark/1/` and `/luke/1/`. Acts starts at `/acts/1/` and Romans at `/romans/1/`. The letters after Romans use lowercase, hyphenated URLs such as `/1-corinthians/13/` and `/3-john/1/`. Revelation ends at `/revelation/22/`. All 27 books support links to an edition and verse, such as `/mark/16/?ed=meiji#v20`.
+## Reading a passage
 
-Two Japanese texts sit behind the switch at the top:
+The reader opens at John 1. Use the edition switch in the header to compare two public-domain Japanese translations at the same passage.
 
-- **大正改訳 (1917)** is the New Testament usually called 文語訳.
-- **明治元訳 (1880)** is the earlier New Testament. The Old Testament of that translation was finished in 1887, which is why the whole Bible is often dated 1887.
+- **大正改訳 (1917)** is the default edition, usually called 文語訳.
+- **明治元訳 (1880)** is the earlier New Testament. The Old Testament was completed in 1887, which is why the whole Bible is often dated 1887.
 
-Kanji carry furigana in modern kana (which can be toggled on or off in the display menu). The characters of the text itself are unchanged. Press a kanji or a name and an English gloss opens. Word senses are shortened from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) and JMnedict. A link opens the same headword on Jisho. The display button beside the theme control changes the scripture size, switches between [Furifont](https://furifont.antfu.me/) Serif and Furifont Sans, and toggles furigana visibility. Those choices stay in this browser. Furifont’s own furigana is turned off, so the reading above each kanji stays the one marked in the text. Light and dark follow the system theme until you switch them.
+The passage reference in the header follows the verse as you scroll. Open it to filter books by English name, choose a chapter, then select a verse or **Read chapter**. Within a book, use **Chapter … of …** below the bilingual title to jump directly to another chapter, or use the arrows to move one chapter at a time.
 
-## Run it
+### Looking up words
 
-Local Node and pnpm come from [mise](https://mise.jdx.dev/). `mise.toml` requests Node 26 and pnpm 12, and `mise.lock` pins the resolved versions. Install them with `mise install`.
+Tap an underlined word or name to open an English gloss without moving the surrounding text. Text selection is disabled in the Japanese passage. The gloss shows the headword, reading, part of speech and a link to Jisho. If the passage uses a different reading, the card shows that reading too. Entries marked 文語の注 are study notes for literary Japanese.
+
+Use **KJV** to switch between parallel text and a single Japanese column. The display menu controls text size, [Furifont](https://furifont.antfu.me/) Serif or Sans, furigana and gloss underlines. Hiding the underlines leaves lookups available. Furigana uses modern kana while the base characters retain their original spelling. The browser remembers these display settings and KJV visibility. The theme follows the system until you choose light or dark.
+
+| Key | Action |
+| --- | --- |
+| `j` / `k` | Move to the next / previous verse in this chapter |
+| `e` | Switch Japanese editions |
+| `p` | Show or hide the KJV |
+| `f` | Show or hide furigana |
+
+### Sharing a verse
+
+Click a verse number or choose a verse in the passage menu, then copy the address. Scrolling and the `j` / `k` shortcuts update the header without changing the verse in the URL.
+
+Paths are relative to the site root. John 1 uses `/`, and later chapters of John use numeric paths such as [`/3/#v16`](https://spidercam.github.io/bungo-yomi/3/#v16). Other books use lowercase, hyphenated names, as in [`/1-corinthians/13/`](https://spidercam.github.io/bungo-yomi/1-corinthians/13/). For the Meiji edition, add `?ed=meiji` before the verse fragment, as in [Mark 16:20](https://spidercam.github.io/bungo-yomi/mark/16/?ed=meiji#v20).
+
+## Local development
+
+Install Python 3.9+ as `python3`. With [mise](https://mise.jdx.dev/) 2026.11.15 or later activated in your shell, run the following from the repository root. The project pins Node 26 and pnpm 12 in [mise.lock](mise.lock).
 
 ```bash
-pnpm install
+mise install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-The dev server listens on port 3847. The reader shares two regular-weight Furifont subsets across all books. With Python 3.9+ available, `pnpm dev` checks coverage at startup and `pnpm build` checks after chapter generation. To refresh a running checkout, use `pnpm fonts`.
+Open [localhost:3847](http://localhost:3847/). The development server checks font coverage at startup and reads the committed chapter data. After editing the sources in `data/`, run `pnpm chapter` and then `pnpm fonts` to refresh the generated files.
 
-Add each book as JSON anywhere under `src/data/` using the chapter, edition, paragraph, verse and token structure in `john.json`. The script includes book titles, token text (`s`) and readings (`r`) from every edition. If the character set changes, it downloads missing originals and installs missing Python tools in `.font-venv` (requires venv and pip). Include the updated `src/fonts/Scripture*.woff2` and `src/fonts/coverage.json` with the book so other builds can skip regeneration.
+### Checks and deployment
 
-The script selects plain Japanese glyphs with `ss01` and checks glyphs and advances against the originals. Characters missing from one face use the CSS fallback, including 唾 in Sans. The character 湱 in Meiji Luke 21:25 uses bundled Noto Serif TC and Noto Sans TC subsets. Generation stops if a character has no bundled font.
+Run the same checks as the pull request workflow after staging any intended chapter updates.
+
+```bash
+pnpm typecheck
+pnpm build
+git diff --exit-code -- src/data/
+```
+
+The build regenerates the chapters, checks font coverage and exports the static Next.js site to `out/`. The final check catches changes to tracked chapter files left by the build. Pushes to `master` run the [Pages workflow](.github/workflows/pages.yml), which sets `NEXT_PUBLIC_BASE_PATH` from GitHub Pages and publishes the export. Local development uses an empty base path.
+
+## Maintaining the texts
+
+Edit the source files in `data/` and commit the regenerated books in `src/data/`. The server reads the full corpus at build time. Each page receives both Japanese editions and the KJV for one chapter, the glosses used there and verse counts for the passage menu.
 
 `pnpm chapter` rebuilds `src/data/john.json` from `data/taisho-marked.txt`, `data/meiji-john.wiki`, `data/kjv-john.txt`, and `data/gloss-table.mjs`. Chapters are marked with `##` headings in the Taishō and KJV files and `== 第n章 ==` headings in the Meiji file. The 1917 verses are checked against `data/taisho-plain.json` before the file is written.
 
@@ -32,7 +64,11 @@ The same command builds `src/data/mark.json` from `data/taisho-mark.txt`, `data/
 
 The remaining books use the same file naming pattern as Mark. Matthew and Luke share additional entries in `data/matthew-luke-glosses.json`. Acts and Romans reuse the four Gospels’ glosses and share `data/acts-romans-glosses.json`. The books from 1 Corinthians through Revelation extend the shared vocabulary in `data/epistles-glosses.json`. The `dictionary` entries contain a JMdict headword, reading and short English sense. The `aliases` map other readings to existing entries, and `notes` supply contextual glosses.
 
-`pnpm build` writes a static site to `out/`. Pushes to `master` run that build and deploy it to GitHub Pages at <https://spidercam.github.io/bungo-yomi/>.
+### Font coverage
+
+The reader shares two regular-weight Furifont subsets across all books. `pnpm fonts` scans book titles, token text (`s`) and readings (`r`) in every edition under `src/data/`. If the character set changes, it downloads missing originals and installs missing Python tools in `.font-venv` (requires venv and pip). Commit updated `src/fonts/Scripture*.woff2` files and `src/fonts/coverage.json` with the chapter changes.
+
+The script selects plain Japanese glyphs with `ss01` and checks glyphs and advances against the originals. Characters missing from one face use the CSS fallback, including 唾 in Sans. The character 湱 in Meiji Luke 21:25 uses bundled Noto Serif TC and Noto Sans TC subsets. Generation stops if a character has no bundled font.
 
 ## Sources
 
@@ -80,9 +116,9 @@ Both Japanese editions combine 2 Corinthians 8:3–4 and Ephesians 2:14–15 and
 
 The final eleven books cover 1,209 verse numbers. Taishō combines Titus 3:5–6, Hebrews 7:15–16 and 1 Peter 3:1–2. Meiji combines Hebrews 7:20–22, Jude 24–25 and Revelation 18:17–18. To match the KJV and Meiji numbering, the reader joins Taishō 3 John 1:14–15 at verse 14 and places the sentence from Taishō Revelation 12:18 at the beginning of 13:1.
 
-English glosses are shortened from JMdict and JMnedict, Electronic Dictionary Research and Development Group, and are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Notes marked 文語の注 are study notes for literary Japanese, not dictionary entries.
+English glosses are shortened from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) and JMnedict, Electronic Dictionary Research and Development Group, and are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Notes marked 文語の注 are study notes for literary Japanese, not dictionary entries.
 
-The serif and sans faces are Furifont, by Anthony Fu, built from Source Han Serif and Source Han Sans. The font files are under the [SIL Open Font License 1.1](public/fonts/OFL.txt). Their reserved name “Source” is not used. The readings baked into those files come from the dictionary sources listed in [public/fonts/DATA-LICENSE.md](public/fonts/DATA-LICENSE.md); the page does not display them.
+The serif and sans faces are Furifont, by Anthony Fu, built from Source Han Serif and Source Han Sans. The font files are under the [SIL Open Font License 1.1](public/fonts/OFL.txt). Their reserved name “Source” is not used. The reader disables Furifont’s built-in readings so each edition supplies its own furigana. See the [dictionary data notices](public/fonts/DATA-LICENSE.md) and the licenses for the [Noto Serif TC](public/fonts/NotoSerifTC-OFL.txt) and [Noto Sans TC](public/fonts/NotoSansTC-OFL.txt) fallback fonts.
 
 ## License
 
