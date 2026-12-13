@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Columns2,
@@ -560,56 +561,46 @@ export function Reader({ data }: { data: ChapterPageData }) {
           data-animate={animationsReady ? "true" : "false"}
           className="reader-main mx-auto px-4 pt-8 pb-24 sm:px-6 sm:pt-10"
         >
-          {/* Editorial Chapter Masthead */}
-          <section className="mx-auto max-w-2xl text-center">
-            <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
-              <span>{bookTitle(book)}</span>
-              <span className="text-border" aria-hidden>
-                ·
-              </span>
+          <section className="chapter-heading text-center">
+            <h1 className="flex flex-col items-center gap-3">
               <span
                 lang="ja"
-                className="font-serif tracking-[0.12em] normal-case"
+                className="flex items-center gap-3 font-['Furifont_Serif',serif] text-base tracking-[0.16em] text-primary before:h-px before:w-8 before:bg-primary/40 after:h-px after:w-8 after:bg-primary/40 sm:text-lg"
               >
                 {edition.book}
               </span>
-            </p>
+              <span className="max-w-full min-[961px]:max-w-[43cqi] font-en-serif text-4xl leading-[1.06] tracking-tight text-balance sm:text-5xl">
+                {bookTitle(book)}
+              </span>
+              <span className="sr-only">Chapter {chapter.number}</span>
+            </h1>
 
-            <div className="mt-3 flex items-center justify-center gap-4 sm:gap-6">
+            <nav aria-label="Choose a chapter" className="mt-6 flex items-center justify-center gap-2 sm:gap-3">
               <ChapterArrow
                 book={book}
                 direction="previous"
                 targetChapter={previousChapter}
                 editionId={edition.id}
               />
-              <div className="min-w-24">
-                <h1 className="font-serif text-6xl leading-none font-normal tracking-tight sm:text-7xl">
-                  {chapter.number}
-                </h1>
-                <p className="mt-1.5 text-[0.7rem] tracking-[0.2em] text-muted-foreground uppercase">
-                  Chapter {chapter.number} of {chapterCount}
-                </p>
-              </div>
+              <ChapterPicker
+                book={book}
+                chapter={chapter.number}
+                count={chapterCount}
+                editionId={edition.id}
+              />
               <ChapterArrow
                 book={book}
                 direction="next"
                 targetChapter={nextChapter}
                 editionId={edition.id}
               />
-            </div>
-
-            <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground">
-              <EditionNote id={edition.id} />
-            </p>
-
-            <p className="mt-2.5 text-xs text-muted-foreground">
-              Tap any kanji or name for its English gloss · Scroll to track
-              verse-by-verse
+            </nav>
+            <p className="mt-5 text-xs leading-relaxed text-balance text-muted-foreground">
+              Tap a kanji or name for its English gloss
             </p>
           </section>
 
-          {/* Persistent Column Header Bar + Unified Scripture Layout */}
-          <div className="mt-9">
+          <div className="mt-8">
             <div className="parallel-grid parallel-header items-end border-b border-border pb-3">
               <div
                 className={cn(
@@ -932,6 +923,67 @@ export function Reader({ data }: { data: ChapterPageData }) {
   );
 }
 
+function ChapterPicker({
+  book,
+  chapter,
+  count,
+  editionId,
+}: {
+  book: ChapterPageData["book"];
+  chapter: number;
+  count: number;
+  editionId: Edition["id"];
+}) {
+  const current = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        aria-label={`Choose chapter, currently chapter ${chapter} of ${count}`}
+        className="flex h-11 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium shadow-xs transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring data-popup-open:border-primary"
+      >
+        <span>Chapter {chapter} <span className="font-normal text-muted-foreground">of {count}</span></span>
+        <ChevronDown className="size-4 text-primary transition-transform in-data-popup-open:rotate-180" />
+      </PopoverTrigger>
+      <PopoverContent
+        initialFocus={() => current.current}
+        className="max-h-[var(--available-height)] w-[min(20rem,100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl p-4 shadow-xl"
+      >
+        <PopoverTitle>{book} chapters</PopoverTitle>
+        <div className="grid grid-cols-5 gap-1.5">
+          {Array.from({ length: count }, (_, index) => {
+            const number = index + 1;
+            return number === chapter ? (
+              <button
+                key={number}
+                ref={current}
+                aria-current="page"
+                aria-label={`Chapter ${number}`}
+                className="h-11 rounded-lg bg-primary font-medium text-primary-foreground"
+                onClick={() => setOpen(false)}
+              >
+                {number}
+              </button>
+            ) : (
+              <Link
+                key={number}
+                href={chapterHref(book, number, editionId)}
+                prefetch={false}
+                aria-label={`Chapter ${number}`}
+                onNavigate={() => setOpen(false)}
+                className="grid h-11 place-items-center rounded-lg bg-muted/50 font-medium transition-colors hover:bg-primary/15 hover:text-primary"
+              >
+                {number}
+              </Link>
+            );
+          })}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function ChapterArrow({
   book,
   direction,
@@ -953,7 +1005,7 @@ function ChapterArrow({
       <Button
         variant="ghost"
         size="icon"
-        className="size-10 shrink-0 rounded-full border border-transparent"
+        className="size-11 shrink-0 rounded-full border bg-card/50"
         disabled
         aria-label={label}
       >
@@ -968,7 +1020,7 @@ function ChapterArrow({
       aria-label={label}
       className={cn(
         buttonVariants({ variant: "outline", size: "icon" }),
-        "size-10 shrink-0 rounded-full bg-card/60 hover:bg-muted",
+        "size-11 shrink-0 rounded-full bg-card text-primary hover:border-primary/60 hover:bg-primary hover:text-primary-foreground",
       )}
     >
       <Icon />
@@ -1014,24 +1066,6 @@ function TokenView({
         token.s
       )}
     </PopoverTrigger>
-  );
-}
-
-function EditionNote({ id }: { id: Edition["id"] }) {
-  if (id === "meiji") {
-    return (
-      <>
-        The 1880 Meiji New Testament (<span lang="ja">明治元訳</span>),
-        following the 1904 printing with modern kana furigana.
-      </>
-    );
-  }
-
-  return (
-    <>
-      The 1917 Taishō Revision (<span lang="ja">大正改訳</span>), the classic
-      literary Japanese New Testament (<span lang="ja">文語訳</span>).
-    </>
   );
 }
 
