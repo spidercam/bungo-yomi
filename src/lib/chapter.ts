@@ -47,6 +47,8 @@ export type Book = {
 const oldTestament = [
   "Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy",
   "Joshua", "Judges", "Ruth",
+  "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles",
+  "Ezra", "Nehemiah", "Esther", "Job",
 ] as const;
 const newTestament = [
   "Matthew", "Mark", "Luke", "John", "Acts", "Romans",
@@ -67,12 +69,12 @@ export function testamentFor(book: BookName) {
 }
 
 export function bookTitle(book: BookName): string {
-  if (testamentFor(book) === testaments[0]) return `Book of ${book}`;
+  const ordinal = ["", "First ", "Second ", "Third "][Number(book[0])] ?? "";
+  const name = book.replace(/^[123] /, "");
+  if (testamentFor(book) === testaments[0]) return `${ordinal}Book of ${name}`;
   if (book === "Acts") return "Acts of the Apostles";
   if (["Matthew", "Mark", "Luke", "John"].includes(book)) return `Gospel of ${book}`;
   if (book === "Revelation") return "Revelation of John";
-  const ordinal = ["", "First ", "Second ", "Third "][Number(book[0])] ?? "";
-  const name = book.replace(/^[123] /, "");
   if (["James", "Peter", "John", "Jude"].includes(name)) return `${ordinal}Epistle of ${name}`;
   const article = ["Timothy", "Titus", "Philemon"].includes(name) ? "" : "the ";
   return `${ordinal}Epistle to ${article}${name}`;

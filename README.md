@@ -1,10 +1,10 @@
 # 文語読み
 
-[Open the reader](https://spidercam.github.io/bungo-yomi/) to study classical Japanese alongside the King James Version (KJV) or the [Berean Standard Bible (BSB)](https://berean.bible/). The reader aligns Genesis through Ruth and all 27 books of the New Testament verse by verse, covering 496 chapters and 15,170 KJV verse numbers.
+[Open the reader](https://spidercam.github.io/bungo-yomi/) to study classical Japanese alongside the King James Version (KJV) or the [Berean Standard Bible (BSB)](https://berean.bible/). The reader aligns Genesis through Job and all 27 books of the New Testament verse by verse, covering 738 chapters and 21,897 KJV verse numbers.
 
 ## Reading a passage
 
-The reader opens at John 1. Open the passage reference to switch between **Old Testament** and **New Testament**. Search by English book name across both. Genesis through Ruth use the 1887 Meiji text. Tap kanji or selected katakana terms to see English glosses and headword readings. These books have no inline furigana.
+The reader opens at John 1. Open the passage reference to switch between **Old Testament** and **New Testament**. Search by English book name across both. Genesis through Job use the 1887 Meiji text. Tap kanji or selected katakana terms to see English glosses and headword readings. These books have no inline furigana.
 
 In the New Testament, use the edition switch in the header to compare two public-domain Japanese translations at the same passage.
 
@@ -78,9 +78,11 @@ The script selects plain Japanese glyphs with `ss01` and checks glyphs and advan
 
 ## Sources
 
-Genesis through Ruth use the public-domain 1887 Meiji text from [biblequote](https://github.com/Arbeit2025/biblequote/tree/ea0ce42f65ebf23cb9792b94c70af2285544a4fe) (Japanese Wikisource and CrossWire JapBungo) and the same KJV source as Mark. Exodus 7:24–25 is split before ヱホバ河を撃たまひて to match KJV numbering. Leviticus follows the source verse breaks throughout. Numeric character references are decoded to their original characters, including 鸅鸆 in Leviticus 11:18.
+Genesis through Job use the public-domain 1887 Meiji text from [biblequote](https://github.com/Arbeit2025/biblequote/tree/ea0ce42f65ebf23cb9792b94c70af2285544a4fe) (Japanese Wikisource and CrossWire JapBungo) and the same KJV source as Mark. Exodus 7:24–25 is split before ヱホバ河を撃たまひて to match KJV numbering. Leviticus follows the source verse breaks throughout. Numeric character references are decoded to their original characters, including 鸅鸆 in Leviticus 11:18.
 
 Numbers (1,288 verses), Deuteronomy (959), Joshua (658), Judges (618) and Ruth (85) follow the source verse breaks throughout. In Ruth 2:20, the damaged character in 縁ある者 is restored from [JapBungo](https://github.com/scrollmapper/bible_databases/blob/master/formats/json/JapBungo.json).
+
+The ten books from 1 Samuel through Job add 242 chapters and 6,727 verses. All three texts follow the same verse numbering. The [JapBungo transcription](https://github.com/scrollmapper/bible_databases/blob/master/formats/json/JapBungo.json) supplies one damaged character each in Ezra 5:5 and 7:10, Nehemiah 3:11, 5:7 and 11:12, and Esther 2:16, 8:3 and 9:27.
 
 Genesis, Exodus and Leviticus cover 1,533, 1,213 and 859 verses respectively. The glossary includes original study notes on the offering names in Leviticus 1–5. For example, 素祭 is a grain offering, called a “meat offering” in the KJV. References for the sacrificial vocabulary include [Strong’s Hebrew dictionary](https://github.com/openscriptures/strongs/blob/master/hebrew/strongs-hebrew-dictionary.js) (H5930, H4503, H8002, H2403 and H817) and [Brown–Driver–Briggs](https://github.com/openscriptures/HebrewLexicon/blob/master/BrownDriverBriggs.xml). These references help explain the English senses. The headword readings are editorial aids, especially for the rare animal names in Leviticus 11.
 

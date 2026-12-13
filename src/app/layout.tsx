@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "文語読み — Classical Japanese & KJV or BSB Bible",
   description:
-    "Read Genesis through Ruth and the complete New Testament in the classical Japanese Bible alongside the King James Version or Berean Standard Bible verse by verse.",
+    "Read Genesis through Job and the complete New Testament in the classical Japanese Bible alongside the King James Version or Berean Standard Bible verse by verse.",
 };
 
 export default function RootLayout({

@@ -78,7 +78,7 @@ MIT License above.
    King James Version (1611; 1769 Cambridge standard text) wording are in
    the public domain. In this repository that wording is in:
 
-   data/meiji-<book>.json and data/kjv-<book>.txt for Genesis through Ruth
+   data/meiji-<book>.json and data/kjv-<book>.txt for Genesis through Job
    data/taisho-marked.txt
    data/taisho-plain.json
    data/meiji-john.wiki
