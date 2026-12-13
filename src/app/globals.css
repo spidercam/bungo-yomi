@@ -348,10 +348,6 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.parallel-header {
-  display: none;
-}
-
 .english-cell {
   display: grid;
   grid-template-rows: 1fr;
@@ -394,10 +390,6 @@
 }
 
 @media (min-width: 48rem) {
-  .parallel-header {
-    display: grid;
-  }
-
   .parallel-grid {
     grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
   }

@@ -7,7 +7,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { translations, type Translation } from "@/lib/chapter";
 import { cn } from "@/lib/utils";
 
 export const SCRIPTURE_SIZES = [
@@ -29,8 +28,6 @@ export const DEFAULT_SCRIPTURE_STEP = 0;
 export type ScriptureFace = "serif" | "sans";
 
 export function FontSettings({
-  translation,
-  onTranslation,
   hasStudyAids,
   hasFurigana,
   hasEditions,
@@ -43,8 +40,6 @@ export function FontSettings({
   showGlossHints,
   onToggleGlossHints,
 }: {
-  translation: Translation;
-  onTranslation: (translation: Translation) => void;
   hasStudyAids: boolean;
   hasFurigana: boolean;
   hasEditions: boolean;
@@ -72,20 +67,6 @@ export function FontSettings({
         <ALargeSmall />
       </PopoverTrigger>
       <PopoverContent align="end" sideOffset={8} className="max-h-[var(--available-height)] w-76 gap-4 overflow-y-auto p-4">
-        <label>
-          <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            English translation
-          </span>
-          <select
-            className="mt-2 w-full rounded-md border bg-background p-2 text-sm"
-            value={translation}
-            onChange={(event) => onTranslation(event.target.value as Translation)}
-          >
-            {Object.entries(translations).map(([id, name]) => (
-              <option key={id} value={id}>{name} ({id})</option>
-            ))}
-          </select>
-        </label>
         <div>
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">

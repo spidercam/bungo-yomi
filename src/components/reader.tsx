@@ -15,7 +15,6 @@ import {
   ChevronRight,
   Columns2,
   ExternalLink,
-  Link2,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -59,16 +58,17 @@ const editionMeta = {
   taisho: {
     title: "Taishō Revision",
     shortTitle: "Taishō",
-    shortJa: "大正",
     year: "1917",
   },
   meiji: {
     title: "Meiji Translation",
     shortTitle: "Meiji",
-    shortJa: "明治",
     year: "1880",
   },
 } as const;
+
+const selectorClass = "inline-flex rounded-lg border border-border/70 bg-muted/80 p-0.5";
+const optionClass = "min-h-9 rounded-md px-3 text-sm font-medium transition-colors text-muted-foreground hover:text-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-xs";
 
 const FONT_STEP_KEY = "bungo-yomi-font-step-v2";
 const FONT_FACE_KEY = "bungo-yomi-font-face";
@@ -90,6 +90,7 @@ function nearestVerse(): number | undefined {
   ];
   if (!anchors.length) return undefined;
   const goal = 112;
+  if (anchors[0].getBoundingClientRect().top > goal) return undefined;
   const best = anchors.reduce((closest, el) => {
     const dist = Math.abs(el.getBoundingClientRect().top - goal);
     const closestDist = Math.abs(closest.getBoundingClientRect().top - goal);
@@ -235,7 +236,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
     if (!verse) return;
     pendingVerse.current = undefined;
     restoreVerseInstant(verse);
-  }, [fontStep, fontFace, editionId, translation, showFurigana]);
+  }, [fontStep, fontFace, editionId, showFurigana]);
 
   // Sync active verse and reading progress bar as the user scrolls
   useEffect(() => {
@@ -374,7 +375,10 @@ export function Reader({ data }: { data: ChapterPageData }) {
   }, [glossHandle]);
 
   function chooseTranslation(next: Translation) {
-    pendingVerse.current = nearestVerse();
+    if (next === translation) {
+      if (!showEnglish) toggleEnglish();
+      return;
+    }
     setTranslation(next);
     if (!showEnglish) toggleEnglish();
     try {
@@ -493,42 +497,8 @@ export function Reader({ data }: { data: ChapterPageData }) {
             />
           </div>
 
-          {/* Right: Edition switch + English parallel toggle + typography + theme */}
+          {/* Right: Parallel view + typography + theme */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            {hasEditions && <div
-              className="flex rounded-lg border border-border/70 bg-muted/80 p-0.5"
-              role="group"
-              aria-label="Japanese Bible edition"
-            >
-              {chapter.editions.map((item) => {
-                const meta = editionMeta[item.id];
-                const selected = item.id === edition.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={selected}
-                    aria-label={`${meta.title} (${item.label}), ${item.year}`}
-                    onClick={() => chooseEdition(item.id)}
-                    className={cn(
-                      "flex items-baseline gap-1 rounded-md px-2 py-1 text-xs font-medium transition-all sm:px-2.5",
-                      selected
-                        ? "bg-primary text-primary-foreground shadow-xs"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    <span className="hidden sm:inline">{meta.shortTitle}</span>
-                    <span className="sm:hidden" lang="ja">
-                      {meta.shortJa}
-                    </span>
-                    <span className="hidden text-[0.65rem] tabular-nums min-[470px]:inline">
-                      {item.year}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>}
-
             <Button
               variant={showEnglish ? "secondary" : "outline"}
               size="sm"
@@ -543,12 +513,10 @@ export function Reader({ data }: { data: ChapterPageData }) {
               onClick={toggleEnglish}
             >
               <Columns2 className="size-3.5" />
-              <span className="hidden sm:inline">{translation}</span>
+              <span className="hidden sm:inline">Parallel</span>
             </Button>
 
             <FontSettings
-              translation={translation}
-              onTranslation={chooseTranslation}
               hasStudyAids={hasStudyAids}
               hasFurigana={hasFurigana}
               hasEditions={hasEditions}
@@ -629,50 +597,56 @@ export function Reader({ data }: { data: ChapterPageData }) {
           </section>
 
           <div className="mt-8">
-            <div className="parallel-grid parallel-header items-end border-b border-border pb-3">
-              <div
-                className={cn(
-                  "flex items-baseline justify-between pl-9 transition-[padding] duration-300",
-                  showEnglish ? "pr-7" : "pr-4",
+            <div
+              className={cn(
+                "flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3",
+                showEnglish && "md:grid md:grid-cols-[1.28fr_1fr] md:gap-0",
+              )}
+            >
+              <div className="flex items-center gap-3 md:pl-9">
+                {hasEditions ? (
+                  <div className={selectorClass} role="group" aria-label="Japanese Bible edition">
+                    {chapter.editions.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={optionClass}
+                        aria-pressed={item.id === edition.id}
+                        aria-label={`${editionMeta[item.id].title} (${item.label}), ${item.year}`}
+                        onClick={() => chooseEdition(item.id)}
+                      >
+                        {editionMeta[item.id].shortTitle}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="text-sm font-medium">{currentEditionMeta.shortTitle} {edition.year}</span>
                 )}
-              >
-                <div className="flex items-baseline gap-2.5">
-                  <span
-                    className="font-serif text-base font-medium text-foreground"
-                    lang="ja"
-                  >
-                    {edition.label}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {currentEditionMeta.title} ({edition.year})
-                  </span>
-                </div>
-                <span className="text-[0.7rem] tracking-wide text-muted-foreground">
-                  Classical Japanese
+                <span className="hidden text-sm text-muted-foreground sm:inline" lang="ja">
+                  {edition.label}{hasEditions && ` (${edition.year})`}
                 </span>
               </div>
 
-              <div
-                className="english-cell"
-                aria-hidden={!showEnglish}
-                inert={!showEnglish}
-              >
-                <div className="english-cell-clip">
-                  <div className="english-cell-inner flex items-baseline justify-between pr-3 pl-7">
-                    <div className="flex items-baseline gap-2.5">
-                      <span className="font-serif text-base font-medium text-foreground">
-                        {translations[translation]}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        English
-                      </span>
-                    </div>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/60 px-2 py-0.5 text-[0.68rem] font-medium text-muted-foreground">
-                      <Link2 className="size-3 text-primary" />
-                      Synced
-                    </span>
-                  </div>
+              <div className={cn("flex items-center gap-3", showEnglish && "md:pl-7")}>
+                <div className={selectorClass} role="group" aria-label="English translation">
+                  {(Object.keys(translations) as Translation[]).map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={optionClass}
+                      aria-pressed={showEnglish && translation === id}
+                      title={translations[id]}
+                      onClick={() => chooseTranslation(id)}
+                    >
+                      {id}
+                    </button>
+                  ))}
                 </div>
+                {showEnglish && (
+                  <span className="hidden text-sm text-muted-foreground sm:inline">
+                    {translations[translation]}
+                  </span>
+                )}
               </div>
             </div>
 

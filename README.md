@@ -6,7 +6,7 @@
 
 The reader opens at John 1. Open the passage reference to switch between **Old Testament** and **New Testament**. Search by English book name across both. Genesis through Job use the 1887 Meiji text. Tap kanji or selected katakana terms to see English glosses and headword readings. These books have no inline furigana.
 
-In the New Testament, use the edition switch in the header to compare two public-domain Japanese translations at the same passage.
+In the New Testament, use the **Taishō / Meiji** switch above the verses to compare two public-domain Japanese translations at the same passage.
 
 - **大正改訳 (1917)** is the default edition, usually called 文語訳.
 - **明治元訳 (1880)** is the earlier New Testament. The Old Testament was completed in 1887, which is why the whole Bible is often dated 1887.
@@ -17,7 +17,7 @@ The passage reference in the header follows the verse as you scroll. Open it to 
 
 Tap an underlined word or name to open an English gloss without moving the surrounding text. Text selection is disabled in the Japanese passage. The gloss shows the headword, reading, part of speech and a link to Jisho. If the passage uses a different reading, the card shows that reading too. Entries marked 文語の注 are study notes for literary Japanese.
 
-Choose **English translation** in the display menu to switch between KJV (the default) and BSB. Use the parallel column button to show or hide English. The display menu controls text size, [Furifont](https://furifont.antfu.me/) Serif or Sans, furigana and gloss underlines. Hiding the underlines leaves lookups available. Furigana uses modern kana while the base characters retain their original spelling. The browser remembers these display settings and the English translation and visibility. The theme follows the system until you choose light or dark.
+Choose **KJV** (the default) or **BSB** above the verses. Use the **Parallel** button in the header to show or hide English. Choosing either translation also restores hidden English text. The display menu controls text size, [Furifont](https://furifont.antfu.me/) Serif or Sans, furigana and gloss underlines. Hiding the underlines leaves lookups available. Furigana uses modern kana while the base characters retain their original spelling. The browser remembers these display settings and the English translation and visibility. The theme follows the system until you choose light or dark.
 
 | Key | Action |
 | --- | --- |
