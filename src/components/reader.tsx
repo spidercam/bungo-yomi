@@ -561,7 +561,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
           data-animate={animationsReady ? "true" : "false"}
           className="reader-main mx-auto px-4 pt-8 pb-24 sm:px-6 sm:pt-10"
         >
-          <section className="chapter-heading text-center">
+          <section className="text-center">
             <h1 className="flex flex-col items-center gap-3">
               <span
                 lang="ja"
@@ -719,7 +719,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                             <p
                               lang="ja"
                               className={cn(
-                                "scripture min-w-0 flex-1",
+                                "scripture min-w-0 flex-1 select-none",
                                 fontFace === "sans" && "scripture-sans",
                                 !showFurigana && "scripture-no-furigana",
                               )}
@@ -857,22 +857,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
         </nav>
 
         {/* Shared Interactive Gloss Popover */}
-        <Popover
-          handle={glossHandle}
-          onOpenChange={(nextOpen, details) => {
-            if (nextOpen && details.reason === "trigger-press") {
-              const selection = window.getSelection();
-              if (
-                selection &&
-                !selection.isCollapsed &&
-                selection.toString().trim().length > 0
-              ) {
-                // Allow drag-selecting Japanese text without popping open a gloss.
-                details.cancel();
-              }
-            }
-          }}
-        >
+        <Popover handle={glossHandle}>
           {({ payload }) => (
             <PopoverContent
               className="w-[min(23rem,calc(100vw-1.5rem))] gap-3.5 p-4 shadow-lg"
@@ -1054,7 +1039,7 @@ function TokenView({
       payload={payload}
       nativeButton={false}
       render={<span />}
-      className="gloss-token inline cursor-pointer select-text underline decoration-gloss/35 decoration-1 underline-offset-[0.28em] hover:bg-secondary hover:decoration-gloss/70 data-[popup-open]:bg-accent data-[popup-open]:decoration-gloss focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="gloss-token inline cursor-pointer underline decoration-gloss/35 decoration-1 underline-offset-[0.28em] hover:bg-secondary hover:decoration-gloss/70 data-[popup-open]:bg-accent data-[popup-open]:decoration-gloss focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       aria-label={label}
     >
       {token.t === "word" ? (

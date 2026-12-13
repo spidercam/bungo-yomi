@@ -225,7 +225,15 @@
 .scripture ruby {
   ruby-position: over;
   ruby-align: center;
+  /* Keep long readings the same width when the popover adds focus guards. */
+  ruby-overhang: none;
   margin-inline: 0.06em;
+}
+
+@supports not (ruby-overhang: none) {
+  .gloss-token:has(ruby) {
+    display: inline-block;
+  }
 }
 
 .scripture rt {
@@ -233,7 +241,6 @@
   letter-spacing: 0.02em;
   line-height: 1;
   color: var(--muted-foreground);
-  user-select: none;
 }
 
 .scripture-no-furigana {
@@ -460,35 +467,5 @@
 
   .reader-main[data-kjv="false"] .kjv-cell-inner {
     transform: none;
-  }
-}
-
-.chapter-heading {
-  position: relative;
-  isolation: isolate;
-}
-
-.chapter-heading::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  left: 50%;
-  translate: -50% 0;
-  bottom: -2rem;
-  width: 100cqi;
-  height: 15rem;
-  background: url("./lake.webp") center bottom / 100% 100% no-repeat;
-}
-
-.dark .chapter-heading::before {
-  filter: brightness(1.8) saturate(.7);
-  opacity: .65;
-}
-
-@media (max-width: 60rem) {
-  .chapter-heading::before {
-    height: 9rem;
-    mask-image: linear-gradient(to right, black, transparent min(30%, 50% - 6.75rem) max(70%, 50% + 6.75rem), black);
   }
 }
