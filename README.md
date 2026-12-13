@@ -1,8 +1,8 @@
 # 文語読み
 
-A parallel reader for learning classical Japanese from the public-domain 文語訳 Bible alongside the English King James Version (1611). It covers all 200 chapters from Matthew through 2 Timothy, with verse-by-verse synchronized alignment, live chapter and verse navigation, and a toggleable single-column Japanese view.
+A parallel reader for learning classical Japanese from the public-domain 文語訳 Bible alongside the English King James Version (1611). It covers all 260 New Testament chapters from Matthew through Revelation, with verse-by-verse synchronized alignment, live chapter and verse navigation, and a toggleable single-column Japanese view.
 
-Open the chapter and verse menu to switch books. John remains at the home page. The other Gospels start at `/matthew/1/`, `/mark/1/` and `/luke/1/`. Acts starts at `/acts/1/` and Romans at `/romans/1/`. The letters after Romans use lowercase, hyphenated URLs such as `/1-corinthians/13/` and `/2-timothy/4/`. All 16 books support links to an edition and verse, such as `/mark/16/?ed=meiji#v20`.
+Open the chapter and verse menu to switch books. John remains at the home page. The other Gospels start at `/matthew/1/`, `/mark/1/` and `/luke/1/`. Acts starts at `/acts/1/` and Romans at `/romans/1/`. The letters after Romans use lowercase, hyphenated URLs such as `/1-corinthians/13/` and `/3-john/1/`. Revelation ends at `/revelation/22/`. All 27 books support links to an edition and verse, such as `/mark/16/?ed=meiji#v20`.
 
 Two Japanese texts sit behind the switch at the top:
 
@@ -30,7 +30,7 @@ The script selects plain Japanese glyphs with `ss01` and checks glyphs and advan
 
 The same command builds `src/data/mark.json` from `data/taisho-mark.txt`, `data/taisho-mark-plain.json`, `data/meiji-mark.wiki` and `data/kjv-mark.txt`. Mark’s Meiji readings are already in modern kana. Entries in `data/mark-glosses.json` link additional readings to shared glosses and supply short English study notes for new vocabulary.
 
-The remaining books use the same file naming pattern as Mark. Matthew and Luke share additional entries in `data/matthew-luke-glosses.json`. Acts and Romans reuse the four Gospels’ glosses and share `data/acts-romans-glosses.json`. The ten letters from 1 Corinthians through 2 Timothy extend the shared vocabulary in `data/epistles-glosses.json`. The `dictionary` entries contain a JMdict headword, reading and short English sense. The `aliases` map other readings to existing entries, and `notes` supply contextual glosses.
+The remaining books use the same file naming pattern as Mark. Matthew and Luke share additional entries in `data/matthew-luke-glosses.json`. Acts and Romans reuse the four Gospels’ glosses and share `data/acts-romans-glosses.json`. The books from 1 Corinthians through Revelation extend the shared vocabulary in `data/epistles-glosses.json`. The `dictionary` entries contain a JMdict headword, reading and short English sense. The `aliases` map other readings to existing entries, and `notes` supply contextual glosses.
 
 `pnpm build` writes a static site to `out/`. Pushes to `master` run that build and deploy it to GitHub Pages at <https://spidercam.github.io/bungo-yomi/>.
 
@@ -58,6 +58,17 @@ The remaining books use the same KJV source and the following Japanese texts.
 | 2 Thessalonians | [テサロニケ人への後の書](https://ja.wikisource.org/wiki/テサロニケ人への後の書_(文語訳)) | [帖撒羅尼迦後書](https://ja.wikisource.org/wiki/帖撒羅尼迦後書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b53.html) |
 | 1 Timothy | [テモテへの前の書](https://ja.wikisource.org/wiki/テモテへの前の書_(文語訳)) | [提摩太前書](https://ja.wikisource.org/wiki/提摩太前書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b54.html) |
 | 2 Timothy | [テモテへの後の書](https://ja.wikisource.org/wiki/テモテへの後の書_(文語訳)) | [提摩太後書](https://ja.wikisource.org/wiki/提摩太後書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b55.html) |
+| Titus | [テトスへの書](https://ja.wikisource.org/wiki/テトスへの書_(文語訳)) | [提多書](https://ja.wikisource.org/wiki/提多書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b56.html) |
+| Philemon | [ピレモンへの書](https://ja.wikisource.org/wiki/ピレモンへの書_(文語訳)) | [腓利門書](https://ja.wikisource.org/wiki/腓利門書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b57.html) |
+| Hebrews | [ヘブル人への書](https://ja.wikisource.org/wiki/ヘブル人への書_(文語訳)) | [希伯來書](https://ja.wikisource.org/wiki/希伯來書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b58.html) |
+| James | [ヤコブの書](https://ja.wikisource.org/wiki/ヤコブの書(文語訳)) | [雅各書](https://ja.wikisource.org/wiki/雅各書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b59.html) |
+| 1 Peter | [ペテロの前の書](https://ja.wikisource.org/wiki/ペテロの前の書_(文語訳)) | [彼得前書](https://ja.wikisource.org/wiki/彼得前書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b60.html) |
+| 2 Peter | [ペテロの後の書](https://ja.wikisource.org/wiki/ペテロの後の書_(文語訳)) | [彼得後書](https://ja.wikisource.org/wiki/彼得後書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b61.html) |
+| 1 John | [ヨハネの第一の書](https://ja.wikisource.org/wiki/ヨハネの第一の書(文語訳)) | [約翰第一書](https://ja.wikisource.org/wiki/約翰第一書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b62.html) |
+| 2 John | [ヨハネの第二の書](https://ja.wikisource.org/wiki/ヨハネの第二の書(文語訳)) | [約翰第二書](https://ja.wikisource.org/wiki/約翰第二書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b63.html) |
+| 3 John | [ヨハネの第三の書](https://ja.wikisource.org/wiki/ヨハネの第三の書(文語訳)) | [約翰第三書](https://ja.wikisource.org/wiki/約翰第三書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b64.html) |
+| Jude | [ユダの書](https://ja.wikisource.org/wiki/ユダの書_(文語訳)) | [猶太書](https://ja.wikisource.org/wiki/猶太書(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b65.html) |
+| Revelation | [ヨハネの默示録](https://ja.wikisource.org/wiki/ヨハネの默示録(文語訳)) | [約翰默示録](https://ja.wikisource.org/wiki/約翰默示録(明治元訳)) | [文語訳聖書【ルビ付】](https://bungo.iinaa.net/b66.html) |
 
 The reader aligns 1,071 verse numbers in Matthew and 1,151 in Luke. Taishō marks Matthew 17:21, 18:11, 23:14 and Luke 17:36, 23:17 as `[なし]`. Luke 2:4–5 follows the verse break in the ruby edition. Meiji combines Luke 8:41–42, 11:5–6, 20:42–43 and 24:6–7. Its final verse of Luke 17 is numbered 36 in the transcription. The reader places that sentence at 37 with the corresponding KJV and Taishō text and inserts `[なし]` at 36.
 
@@ -67,6 +78,8 @@ Meiji combines Acts 2:34–35, 4:29–30, 15:25–26, 20:37–38, 21:35–36, 24
 
 Both Japanese editions combine 2 Corinthians 8:3–4 and Ephesians 2:14–15 and 3:14–15. Meiji also combines 1 Corinthians 5:4–5 and 15:51–52, Ephesians 1:20–21, Philippians 1:10–11, Colossians 1:3–4, 1:19–20 and 2:20–22, and 1 Thessalonians 2:11–12. The reader keeps these ranges together alongside the corresponding KJV verses.
 
+The final eleven books cover 1,209 verse numbers. Taishō combines Titus 3:5–6, Hebrews 7:15–16 and 1 Peter 3:1–2. Meiji combines Hebrews 7:20–22, Jude 24–25 and Revelation 18:17–18. To match the KJV and Meiji numbering, the reader joins Taishō 3 John 1:14–15 at verse 14 and places the sentence from Taishō Revelation 12:18 at the beginning of 13:1.
+
 English glosses are shortened from JMdict and JMnedict, Electronic Dictionary Research and Development Group, and are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Notes marked 文語の注 are study notes for literary Japanese, not dictionary entries.
 
 The serif and sans faces are Furifont, by Anthony Fu, built from Source Han Serif and Source Han Sans. The font files are under the [SIL Open Font License 1.1](public/fonts/OFL.txt). Their reserved name “Source” is not used. The readings baked into those files come from the dictionary sources listed in [public/fonts/DATA-LICENSE.md](public/fonts/DATA-LICENSE.md); the page does not display them.
@@ -75,4 +88,4 @@ The serif and sans faces are Furifont, by Anthony Fu, built from Source Han Seri
 
 Cameron Morgan’s application source, scripts, and study notes marked 文語の注 are under the [MIT License](LICENSE), copyright 2026.
 
-Borrowed material keeps its own terms, recorded in [LICENSE](LICENSE). English glosses shortened from JMdict and JMnedict, in `data/gloss-table.mjs`, `data/matthew-luke-glosses.json`, `data/acts-romans-glosses.json`, `data/epistles-glosses.json` and the generated books in `src/data/`, are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The 1880 and 1917 New Testament wording in all 16 books is public domain. The Furifont subsets remain under the [SIL Open Font License 1.1](public/fonts/OFL.txt); the notices in `public/fonts` stay as they are, including [public/fonts/DATA-LICENSE.md](public/fonts/DATA-LICENSE.md).
+Borrowed material keeps its own terms, recorded in [LICENSE](LICENSE). English glosses shortened from JMdict and JMnedict, in `data/gloss-table.mjs`, `data/matthew-luke-glosses.json`, `data/acts-romans-glosses.json`, `data/epistles-glosses.json` and the generated books in `src/data/`, are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The 1880 and 1917 New Testament wording in all 27 books is public domain. The Furifont subsets remain under the [SIL Open Font License 1.1](public/fonts/OFL.txt); the notices in `public/fonts` stay as they are, including [public/fonts/DATA-LICENSE.md](public/fonts/DATA-LICENSE.md).

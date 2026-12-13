@@ -35,6 +35,11 @@ const shortNames: Partial<Record<BookName, string>> = {
   "2 Thessalonians": "2 Thes.",
   "1 Timothy": "1 Tim.",
   "2 Timothy": "2 Tim.",
+  Philemon: "Philem.",
+  Hebrews: "Heb.",
+  "1 Peter": "1 Pet.",
+  "2 Peter": "2 Pet.",
+  Revelation: "Rev.",
 };
 
 export function BookLabel({ book }: { book: BookName }) {

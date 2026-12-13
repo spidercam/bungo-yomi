@@ -90,8 +90,8 @@ MIT License above.
    data/meiji-acts.wiki and data/meiji-romans.wiki
    data/kjv-acts.txt and data/kjv-romans.txt
    data/taisho-<book>.txt, data/taisho-<book>-plain.json,
-   data/meiji-<book>.wiki and data/kjv-<book>.txt for the ten letters
-   from 1 Corinthians through 2 Timothy
+   data/meiji-<book>.wiki and data/kjv-<book>.txt for the books
+   from 1 Corinthians through Revelation
    and the scripture text copied into the generated books in src/data/
 
 3. Fonts

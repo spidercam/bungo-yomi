@@ -42,15 +42,20 @@ export const bookNames = [
   "Matthew", "Mark", "Luke", "John", "Acts", "Romans",
   "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians",
   "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy",
+  "Titus", "Philemon", "Hebrews", "James", "1 Peter", "2 Peter",
+  "1 John", "2 John", "3 John", "Jude", "Revelation",
 ] as const;
 export type BookName = (typeof bookNames)[number];
 
 export function bookTitle(book: BookName): string {
   if (book === "Acts") return "Acts of the Apostles";
   if (["Matthew", "Mark", "Luke", "John"].includes(book)) return `Gospel of ${book}`;
-  const ordinal = book.startsWith("1 ") ? "First " : book.startsWith("2 ") ? "Second " : "";
-  const recipient = book.replace(/^[12] /, "");
-  return `${ordinal}Epistle to ${recipient === "Timothy" ? "" : "the "}${recipient}`;
+  if (book === "Revelation") return "Revelation of John";
+  const ordinal = ["", "First ", "Second ", "Third "][Number(book[0])] ?? "";
+  const name = book.replace(/^[123] /, "");
+  if (["James", "Peter", "John", "Jude"].includes(name)) return `${ordinal}Epistle of ${name}`;
+  const article = ["Timothy", "Titus", "Philemon"].includes(name) ? "" : "the ";
+  return `${ordinal}Epistle to ${article}${name}`;
 }
 
 export function bookSlug(book: BookName): string {
