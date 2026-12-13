@@ -34,7 +34,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { chapterHref, VerseNavigator } from "@/components/verse-navigator";
+import { BookLabel, chapterHref, VerseNavigator } from "@/components/verse-navigator";
 import {
   bookTitle,
   isClickable,
@@ -439,7 +439,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
     <div className="min-h-screen">
       {/* Sticky editorial header */}
       <header className="sticky top-0 z-30 border-b border-border/75 bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-2 min-[400px]:px-4 sm:px-6">
           {/* Left: Title + live synced chapter/verse navigator */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
@@ -830,7 +830,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                   Previous
                 </span>
                 <span className="font-serif text-sm font-medium">
-                  {book} {previousChapter}
+                  <BookLabel book={book} /> {previousChapter}
                 </span>
               </span>
             </Link>
@@ -838,7 +838,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
             <div />
           )}
 
-          <span className="text-xs tracking-[0.18em] text-muted-foreground uppercase">
+          <span className="hidden text-xs tracking-[0.18em] text-muted-foreground uppercase sm:inline">
             Chapter {chapter.number} / {chapterCount}
           </span>
 
@@ -855,7 +855,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                   Next
                 </span>
                 <span className="font-serif text-sm font-medium">
-                  {book} {nextChapter}
+                  <BookLabel book={book} /> {nextChapter}
                 </span>
               </span>
               <ChevronRight className="size-4 text-muted-foreground" />

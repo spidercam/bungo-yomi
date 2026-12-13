@@ -1,0 +1,33 @@
+import { notFound } from "next/navigation";
+import { chapterMetadata, renderChapter } from "@/components/chapter-page";
+import { getChapterNumbers } from "@/lib/book";
+import { bookNames, bookSlug } from "@/lib/chapter";
+
+export const dynamicParams = false;
+
+const books = bookNames.filter((book) => book !== "John");
+
+export function generateStaticParams() {
+  return books.flatMap((book) =>
+    getChapterNumbers(book).map((number) => ({
+      book: bookSlug(book),
+      chapter: String(number),
+    })),
+  );
+}
+
+type Props = { params: Promise<{ book: string; chapter: string }> };
+
+function resolveBook(slug: string) {
+  return books.find((book) => bookSlug(book) === slug) ?? notFound();
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { book, chapter } = await params;
+  return chapterMetadata(resolveBook(book), chapter);
+}
+
+export default async function ChapterPage({ params }: Props) {
+  const { book, chapter } = await params;
+  return renderChapter(resolveBook(book), chapter);
+}

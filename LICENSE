@@ -23,8 +23,8 @@ SOFTWARE.
 The grant above covers the application source, the scripts, and the original
 study notes marked 文語の注. Those notes are the gloss rows whose source is
 "note", and the original note text on other rows. They are written in
-data/gloss-table.mjs, data/mark-glosses.json, data/matthew-luke-glosses.json
-and data/acts-romans-glosses.json
+data/gloss-table.mjs, data/mark-glosses.json, data/matthew-luke-glosses.json,
+data/acts-romans-glosses.json and data/epistles-glosses.json,
 and copied into the generated books in src/data/.
 The short edition notes are original work and are covered here as well.
 
@@ -44,10 +44,11 @@ MIT License above.
 
    In this repository those senses are the sense lists on rows in
    data/gloss-table.mjs whose source is "jmdict" or "jmnedict", the dictionary
-   entries in data/matthew-luke-glosses.json and data/acts-romans-glosses.json,
+   entries in data/matthew-luke-glosses.json, data/acts-romans-glosses.json
+   and data/epistles-glosses.json,
    and the same gloss text copied
    into the generated books in src/data/.
-   `pnpm chapter` rebuilds all six JSON files. Senses on rows marked
+   `pnpm chapter` rebuilds all 16 JSON files. Senses on rows marked
    文語の注 are original study notes and stay under the MIT License above.
 
    Attribution: This project uses shortened English glosses from the JMdict
@@ -88,6 +89,9 @@ MIT License above.
    data/taisho-acts-plain.json and data/taisho-romans-plain.json
    data/meiji-acts.wiki and data/meiji-romans.wiki
    data/kjv-acts.txt and data/kjv-romans.txt
+   data/taisho-<book>.txt, data/taisho-<book>-plain.json,
+   data/meiji-<book>.wiki and data/kjv-<book>.txt for the ten letters
+   from 1 Corinthians through 2 Timothy
    and the scripture text copied into the generated books in src/data/
 
 3. Fonts

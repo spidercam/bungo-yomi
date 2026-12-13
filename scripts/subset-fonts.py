@@ -15,6 +15,7 @@ for path in sorted((root / "src/data").rglob("*.json")):
         continue
     for chapter in book["chapters"]:
         for edition in chapter["editions"]:
+            runs.add(edition["book"])
             for paragraph in edition["paragraphs"]:
                 for verse in paragraph:
                     for token in verse["tokens"]:

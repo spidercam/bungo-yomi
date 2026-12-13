@@ -308,6 +308,8 @@ const MODERN = {
 
 // Readings that legitimately contain non-initial は/ひ/ふ/へ/ほ or づ/ぢ in modern kana.
 const MODERN_H_ALLOWLIST = new Set([
+  "あしきひと", "あたらしきひと", "いえのひと", "おしはかり", "ていはつ",
+  "なやめるひと", "にょうはち", "ふるきひと", "もろもろのひと", "よのひと",
   "はは",
   "こひつじ",
   "あくるひ",
@@ -555,7 +557,7 @@ function parseTaisho(source, plain) {
     if (chapterNumber === null) {
       throw new Error(`Taisho verse before a chapter heading: ${line}`);
     }
-    const match = line.match(/^(\d+)\s+([\s\S]+)$/);
+    const match = line.match(/^(\d+)(?:-(\d+))?\s+([\s\S]+)$/);
     if (!match) throw new Error(`Bad Taisho line: ${line}`);
     const n = Number(match[1]);
     if (n !== expectedVerse) {
@@ -563,19 +565,22 @@ function parseTaisho(source, plain) {
         `Expected Taisho ${chapterNumber}:${expectedVerse}, got ${n}`,
       );
     }
-    expectedVerse += 1;
-    const marked = match[2];
+    const end = match[2] ? Number(match[2]) : undefined;
+    if (end !== undefined && end <= n) throw new Error(`Bad Taisho verse range ${n}-${end}`);
+    expectedVerse = (end ?? n) + 1;
+    const key = end ? `${n}-${end}` : String(n);
+    const marked = match[3];
     const stripped = stripMarked(marked);
     const sourceVerses = plain.chapters[String(chapterNumber)]?.verses;
     if (!sourceVerses) {
       throw new Error(`No plain text for Taisho chapter ${chapterNumber}`);
     }
-    if (stripped !== sourceVerses[String(n)]) {
+    if (stripped !== sourceVerses[key]) {
       throw new Error(
-        `Taisho ${chapterNumber}:${n} does not match the source.\n marked: ${stripped}\n source: ${sourceVerses[String(n)]}`,
+        `Taisho ${chapterNumber}:${n} does not match the source.\n marked: ${stripped}\n source: ${sourceVerses[key]}`,
       );
     }
-    verses.push({ n, tokens: parseMarked(marked, `Taisho ${chapterNumber}:${n}`) });
+    verses.push({ n, end, tokens: parseMarked(marked, `Taisho ${chapterNumber}:${n}`) });
   }
   finishChapter();
   return chapters;
@@ -586,7 +591,7 @@ function groupTaisho(verses, breaks) {
   let current = [];
   for (const verse of verses) {
     current.push(verse);
-    if (breaks.has(verse.n)) {
+    if (breaks.has(verse.end ?? verse.n)) {
       paragraphs.push(current);
       current = [];
     }
@@ -651,9 +656,13 @@ const actsRomans = JSON.parse(
   fs.readFileSync(path.join(root, "data/acts-romans-glosses.json"), "utf8"),
 );
 
+const epistles = JSON.parse(
+  fs.readFileSync(path.join(root, "data/epistles-glosses.json"), "utf8"),
+);
+
 // Validate shared supplements after all books using them have been built.
 const usedEntries = new Map(
-  [mark, additions, actsRomans].map((table) => [table, new Set()]),
+  [mark, additions, actsRomans, epistles].map((table) => [table, new Set()]),
 );
 
 function buildBook({
@@ -700,14 +709,16 @@ function buildBook({
       (sum, verse) => sum + ((verse.end ?? verse.n) - verse.n + 1),
       0,
     );
-    if (meijiCovered !== taisho.length) {
+    const last = taisho.at(-1);
+    const taishoCovered = last.end ?? last.n;
+    if (meijiCovered !== taishoCovered) {
       throw new Error(
-        `Chapter ${number}: ${taisho.length} Taisho verses and ${meijiCovered} Meiji verses`,
+        `Chapter ${number}: ${taishoCovered} Taisho verses and ${meijiCovered} Meiji verses`,
       );
     }
-    if (!kjv || kjv.length !== taisho.length) {
+    if (!kjv || kjv.length !== taishoCovered) {
       throw new Error(
-        `Chapter ${number}: ${taisho.length} Taisho verses and ${kjv?.length ?? 0} KJV verses`,
+        `Chapter ${number}: ${taishoCovered} Taisho verses and ${kjv?.length ?? 0} KJV verses`,
       );
     }
     const breaks = new Set(
@@ -793,7 +804,7 @@ function buildBook({
   );
   console.log(
     `Wrote ${id}.json with ${used.size} glosses and ${chapters.length} chapters (${chapters
-      .map((chapter) => chapter.editions[0].paragraphs.flat().length)
+      .map((chapter) => chapter.kjv.length)
       .join(" + ")} verses).`,
   );
   return book.glosses;
@@ -819,14 +830,30 @@ const lukeGlosses = buildBook({
 });
 
 const gospelGlosses = { ...sharedGlosses, ...matthewGlosses, ...lukeGlosses };
-buildBook({
+const actsGlosses = buildBook({
   id: "acts", title: "使徒行傳", meijiTitle: "使徒行傳",
   supplement: actsRomans, sharedGlosses: gospelGlosses,
 });
-buildBook({
+const romansGlosses = buildBook({
   id: "romans", title: "ロマ人への書", meijiTitle: "羅馬書",
   supplement: actsRomans, sharedGlosses: gospelGlosses,
 });
+
+const earlierGlosses = { ...gospelGlosses, ...actsGlosses, ...romansGlosses };
+for (const [id, title, meijiTitle] of [
+  ["1-corinthians", "コリント人への前の書", "哥林多前書"],
+  ["2-corinthians", "コリント人への後の書", "哥林多後書"],
+  ["galatians", "ガラテヤ人への書", "加拉太書"],
+  ["ephesians", "エペソ人への書", "以弗所書"],
+  ["philippians", "ピリピ人への書", "腓立比書"],
+  ["colossians", "コロサイ人への書", "哥羅西書"],
+  ["1-thessalonians", "テサロニケ人への前の書", "帖撒羅尼迦前書"],
+  ["2-thessalonians", "テサロニケ人への後の書", "帖撒羅尼迦後書"],
+  ["1-timothy", "テモテへの前の書", "提摩太前書"],
+  ["2-timothy", "テモテへの後の書", "提摩太後書"],
+]) {
+  buildBook({ id, title, meijiTitle, supplement: epistles, sharedGlosses: earlierGlosses });
+}
 
 for (const [supplement, used] of usedEntries) {
   for (const table of Object.values(supplement)) {

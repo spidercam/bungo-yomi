@@ -1,20 +1,21 @@
 import { chapterMetadata, renderChapter } from "@/components/chapter-page";
 import { getChapterNumbers } from "@/lib/book";
 
+// John retains its original numeric URLs alongside the named book routes.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getChapterNumbers("Matthew").map((number) => ({
-    chapter: String(number),
+  return getChapterNumbers("John").map((number) => ({
+    book: String(number),
   }));
 }
 
-type Props = { params: Promise<{ chapter: string }> };
+type Props = { params: Promise<{ book: string }> };
 
 export async function generateMetadata({ params }: Props) {
-  return chapterMetadata("Matthew", (await params).chapter);
+  return chapterMetadata("John", (await params).book);
 }
 
 export default async function ChapterPage({ params }: Props) {
-  return renderChapter("Matthew", (await params).chapter);
+  return renderChapter("John", (await params).book);
 }

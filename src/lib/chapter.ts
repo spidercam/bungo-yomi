@@ -38,13 +38,23 @@ export type Book = {
   glosses: Record<string, Gloss>;
 };
 
-export const bookNames = ["Matthew", "Mark", "Luke", "John", "Acts", "Romans"] as const;
+export const bookNames = [
+  "Matthew", "Mark", "Luke", "John", "Acts", "Romans",
+  "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians",
+  "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy",
+] as const;
 export type BookName = (typeof bookNames)[number];
 
 export function bookTitle(book: BookName): string {
   if (book === "Acts") return "Acts of the Apostles";
-  if (book === "Romans") return "Epistle to the Romans";
-  return `Gospel of ${book}`;
+  if (["Matthew", "Mark", "Luke", "John"].includes(book)) return `Gospel of ${book}`;
+  const ordinal = book.startsWith("1 ") ? "First " : book.startsWith("2 ") ? "Second " : "";
+  const recipient = book.replace(/^[12] /, "");
+  return `${ordinal}Epistle to ${recipient === "Timothy" ? "" : "the "}${recipient}`;
+}
+
+export function bookSlug(book: BookName): string {
+  return book.toLowerCase().replace(" ", "-");
 }
 
 export type ChapterPageData = {
