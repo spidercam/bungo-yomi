@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#3e60bc" />
+  <text
+    x="32"
+    y="44"
+    text-anchor="middle"
+    font-family="'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', Georgia, serif"
+    font-size="38"
+    font-weight="500"
+    fill="#f5f7f6"
+  >文</text>
+</svg>

@@ -1,0 +1,37 @@
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export default function NotFound() {
+  return (
+    <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-6 py-20 text-center">
+      <p
+        lang="ja"
+        className="font-serif text-sm tracking-[0.2em] text-muted-foreground"
+      >
+        文語読み
+      </p>
+      <h1 className="mt-3 font-serif text-5xl font-normal tracking-tight">
+        404
+      </h1>
+      <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+        That passage or page could not be found. Browse any chapter of the Old
+        or New Testament from the reader.
+      </p>
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <Link
+          href="/"
+          className={cn(buttonVariants({ variant: "default", size: "lg" }))}
+        >
+          Read John 1
+        </Link>
+        <Link
+          href="/genesis/1/"
+          className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+        >
+          Read Genesis 1
+        </Link>
+      </div>
+    </main>
+  );
+}

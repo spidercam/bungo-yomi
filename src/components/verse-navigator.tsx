@@ -87,11 +87,17 @@ export function VerseNavigator({
   const [query, setQuery] = useState("");
   const selectedBookRef = useRef<HTMLButtonElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const filter = query.toLowerCase().replaceAll(" ", "");
+  const filter = query.toLowerCase().replace(/[\s.]/g, "");
   const testament = testamentFor(selectedBook);
-  const matches = filter ? bookNames.filter((name) =>
-    name.toLowerCase().replaceAll(" ", "").includes(filter),
-  ) : testament.books;
+  const matches = filter
+    ? bookNames.filter((name) => {
+        if (name.toLowerCase().replaceAll(" ", "").includes(filter)) return true;
+        const short = shortNames[name];
+        return short
+          ? short.toLowerCase().replace(/[\s.]/g, "").includes(filter)
+          : false;
+      })
+    : testament.books;
 
   const pendingFocus = useRef<number | "current" | null>(null);
 
@@ -189,6 +195,7 @@ export function VerseNavigator({
             />
           </label>
           <button
+            type="button"
             className="flex min-h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-xs font-medium text-primary hover:bg-primary/15"
             aria-label={`Show verses for current passage, ${book} ${chapterNumber}:${activeVerse}`}
             onClick={() => showPassage(book, chapterNumber)}
@@ -201,6 +208,7 @@ export function VerseNavigator({
           {testaments.map((group) => (
             <button
               key={group.name}
+              type="button"
               aria-pressed={!filter && group === testament}
               className="min-h-10 flex-1 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-popover aria-pressed:text-primary aria-pressed:shadow-sm sm:text-sm"
               onClick={() => {
@@ -223,6 +231,7 @@ export function VerseNavigator({
               {matches.map((name) => (
                 <button
                   key={name}
+                  type="button"
                   ref={name === selectedBook ? selectedBookRef : undefined}
                   aria-label={name}
                   aria-current={name === book ? "true" : undefined}
@@ -250,6 +259,7 @@ export function VerseNavigator({
               <div className="shrink-0 pt-1">
                 <div className="flex items-center justify-between gap-1 px-1 sm:px-2">
                   <button
+                    type="button"
                     aria-label="Back to chapters"
                     className="flex min-h-10 items-center gap-0.5 rounded-lg px-1 text-xs font-medium hover:bg-muted sm:text-sm"
                     onClick={() => showPassage(selectedBook, null, selectedChapter)}
@@ -269,7 +279,10 @@ export function VerseNavigator({
                       }
                     }}
                   >
-                    Read<span className="hidden sm:inline">chapter</span> <ChevronRight className="size-3.5" />
+                    <span>
+                      Read<span className="hidden sm:inline"> chapter</span>
+                    </span>{" "}
+                    <ChevronRight className="size-3.5" />
                   </Link>
                 </div>
                 <h3 aria-live="polite" className="px-3 pt-1 text-[11px] font-semibold tracking-widest text-muted-foreground uppercase sm:px-4">
@@ -299,6 +312,7 @@ export function VerseNavigator({
               {selectedChapter === null ? verseCounts[selectedBook].map((_, index) => (
                 <button
                   key={index}
+                  type="button"
                   className={cell}
                   aria-label={`Chapter ${index + 1}`}
                   aria-current={selectedBook === book && index + 1 === chapterNumber ? "page" : undefined}

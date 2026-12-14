@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -45,6 +46,7 @@ import {
   type Edition,
   type Gloss,
   type Token,
+  type Verse,
 } from "@/lib/chapter";
 import { cn } from "@/lib/utils";
 
@@ -70,13 +72,29 @@ const editionMeta = {
 const selectorClass = "inline-flex rounded-lg border border-border/70 bg-muted/80 p-0.5";
 const optionClass = "min-h-9 rounded-md px-3 text-sm font-medium transition-colors text-muted-foreground hover:text-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-xs";
 
-const FONT_STEP_KEY = "bungo-yomi-font-step-v2";
-const FONT_FACE_KEY = "bungo-yomi-font-face";
-const TRANSLATION_KEY = "bungo-yomi-translation";
-// Keep the original visibility key for existing readers.
-const SHOW_ENGLISH_KEY = "bungo-yomi-show-kjv";
-const SHOW_FURIGANA_KEY = "bungo-yomi-show-furigana";
-const SHOW_GLOSS_HINTS_KEY = "bungo-yomi-show-gloss-hints";
+const FONT_STEP_KEY = "seisho-study-font-step-v2";
+const FONT_FACE_KEY = "seisho-study-font-face";
+const TRANSLATION_KEY = "seisho-study-translation";
+const SHOW_ENGLISH_KEY = "seisho-study-show-english";
+const SHOW_FURIGANA_KEY = "seisho-study-show-furigana";
+const SHOW_GLOSS_HINTS_KEY = "seisho-study-show-gloss-hints";
+
+// Preserve preferences saved under the previous repository name.
+const LEGACY_KEYS: Record<string, string> = {
+  [FONT_STEP_KEY]: "bungo-yomi-font-step-v2",
+  [FONT_FACE_KEY]: "bungo-yomi-font-face",
+  [TRANSLATION_KEY]: "bungo-yomi-translation",
+  [SHOW_ENGLISH_KEY]: "bungo-yomi-show-kjv",
+  [SHOW_FURIGANA_KEY]: "bungo-yomi-show-furigana",
+  [SHOW_GLOSS_HINTS_KEY]: "bungo-yomi-show-gloss-hints",
+};
+
+function readPreference(key: string): string | null {
+  const value = localStorage.getItem(key);
+  if (value !== null) return value;
+  const legacyKey = LEGACY_KEYS[key];
+  return legacyKey ? localStorage.getItem(legacyKey) : null;
+}
 
 type GlossPayload = {
   gloss: Gloss;
@@ -130,10 +148,11 @@ export function Reader({ data }: { data: ChapterPageData }) {
   const [furiganaEnabled, setShowFurigana] = useState(true);
   const [showGlossHints, setShowGlossHints] = useState(true);
   const [activeVerse, setActiveVerse] = useState(1);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   const pendingVerse = useRef<number | undefined>(undefined);
   const jumpLockUntil = useRef<number>(0);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const anchorElementsRef = useRef<HTMLElement[]>([]);
   const glossHandle = useMemo(() => createPopoverHandle<GlossPayload>(), []);
 
   const hasEditions = chapter.editions.length > 1;
@@ -152,7 +171,24 @@ export function Reader({ data }: { data: ChapterPageData }) {
   );
   const showFurigana = hasFurigana && furiganaEnabled;
 
-  const english = translation === "BSB" ? data.bsb : chapter.kjv.map((verse) => verse.text);
+  const verseRanges = useMemo(
+    () =>
+      edition.paragraphs.flatMap((paragraph) =>
+        paragraph.map((verse) => ({
+          start: verse.n,
+          end: verse.end ?? verse.n,
+        })),
+      ),
+    [edition.paragraphs],
+  );
+
+  const english = useMemo(
+    () =>
+      translation === "BSB"
+        ? data.bsb
+        : chapter.kjv.map((verse) => verse.text),
+    [chapter.kjv, data.bsb, translation],
+  );
   const totalVerses = chapter.kjv.length;
 
   const jumpToVerse = useCallback(
@@ -180,67 +216,106 @@ export function Reader({ data }: { data: ChapterPageData }) {
     [totalVerses],
   );
 
-  // Restore saved preferences and initial hash/edition on mount
+  // Restore saved browser preferences once on mount
   useEffect(() => {
-    const requestedEdition = new URLSearchParams(window.location.search).get(
-      "ed",
-    );
-    if (requestedEdition === "meiji" || requestedEdition === "taisho") {
-      setEditionId(requestedEdition);
-    }
     try {
-      const savedStep = Number(localStorage.getItem(FONT_STEP_KEY));
-      if (
-        Number.isInteger(savedStep) &&
-        savedStep >= 0 &&
-        savedStep < SCRIPTURE_SIZES.length
-      ) {
-        setFontStep(savedStep);
+      const rawStep = readPreference(FONT_STEP_KEY);
+      if (rawStep !== null) {
+        const savedStep = Number(rawStep);
+        if (
+          Number.isInteger(savedStep) &&
+          savedStep >= 0 &&
+          savedStep < SCRIPTURE_SIZES.length
+        ) {
+          setFontStep(savedStep);
+        }
       }
-      const face = localStorage.getItem(FONT_FACE_KEY);
+      const face = readPreference(FONT_FACE_KEY);
       if (face === "serif" || face === "sans") setFontFace(face);
 
-      const savedTranslation = localStorage.getItem(TRANSLATION_KEY);
+      const savedTranslation = readPreference(TRANSLATION_KEY);
       if (savedTranslation === "BSB") setTranslation(savedTranslation);
 
-      const savedEnglish = localStorage.getItem(SHOW_ENGLISH_KEY);
+      const savedEnglish = readPreference(SHOW_ENGLISH_KEY);
       if (savedEnglish === "false") setShowEnglish(false);
 
-      const savedFurigana = localStorage.getItem(SHOW_FURIGANA_KEY);
+      const savedFurigana = readPreference(SHOW_FURIGANA_KEY);
       if (savedFurigana === "false") setShowFurigana(false);
 
-      const savedHints = localStorage.getItem(SHOW_GLOSS_HINTS_KEY);
+      const savedHints = readPreference(SHOW_GLOSS_HINTS_KEY);
       if (savedHints === "false") setShowGlossHints(false);
     } catch {
       // Private browsing can block storage; defaults remain active.
     }
 
-    const hashMatch = window.location.hash.match(/^#v(\d+)$/);
-    if (hashMatch) {
-      const requestedVerse = Number(hashMatch[1]);
-      if (requestedVerse >= 1 && requestedVerse <= totalVerses) {
-        requestAnimationFrame(() => {
-          setActiveVerse(requestedVerse);
-          restoreVerseInstant(requestedVerse);
-        });
-      }
-    }
-
     // Enable layout transitions only after initial preferences hydrate so
     // saved single-column state does not animate on page load.
-    const raf = requestAnimationFrame(() => {
-      requestAnimationFrame(() => setAnimationsReady(true));
+    let innerRaf = 0;
+    const outerRaf = requestAnimationFrame(() => {
+      innerRaf = requestAnimationFrame(() => setAnimationsReady(true));
     });
-    return () => cancelAnimationFrame(raf);
-  }, [totalVerses]);
+    return () => {
+      cancelAnimationFrame(outerRaf);
+      if (innerRaf) cancelAnimationFrame(innerRaf);
+    };
+  }, []);
 
-  // Preserve reading position across typography/edition changes
+  // Sync edition query param, verse hash, and popover state across chapters & history
+  useEffect(() => {
+    let hashRaf = 0;
+
+    const syncFromLocation = () => {
+      const requestedEdition = new URLSearchParams(window.location.search).get(
+        "ed",
+      );
+      setEditionId(requestedEdition === "meiji" ? "meiji" : "taisho");
+
+      const hashMatch = window.location.hash.match(/^#v(\d+)$/);
+      if (hashMatch) {
+        const requestedVerse = Number(hashMatch[1]);
+        if (requestedVerse >= 1 && requestedVerse <= totalVerses) {
+          pendingVerse.current = requestedVerse;
+          setActiveVerse(requestedVerse);
+          if (hashRaf) cancelAnimationFrame(hashRaf);
+          hashRaf = requestAnimationFrame(() => {
+            hashRaf = 0;
+            if (pendingVerse.current === requestedVerse) {
+              pendingVerse.current = undefined;
+              restoreVerseInstant(requestedVerse);
+            }
+          });
+          return;
+        }
+      }
+
+      setActiveVerse(1);
+    };
+
+    glossHandle.close();
+    syncFromLocation();
+    window.addEventListener("popstate", syncFromLocation);
+    window.addEventListener("hashchange", syncFromLocation);
+    return () => {
+      if (hashRaf) cancelAnimationFrame(hashRaf);
+      window.removeEventListener("popstate", syncFromLocation);
+      window.removeEventListener("hashchange", syncFromLocation);
+    };
+  }, [book, chapter.number, glossHandle, totalVerses]);
+
+  // Preserve reading position across typography/edition/layout changes
   useLayoutEffect(() => {
     const verse = pendingVerse.current;
     if (!verse) return;
     pendingVerse.current = undefined;
     restoreVerseInstant(verse);
-  }, [fontStep, fontFace, editionId, showFurigana]);
+  }, [fontStep, fontFace, editionId, showFurigana, showEnglish]);
+
+  // Cache verse anchor nodes per chapter/edition to avoid DOM queries per scroll frame
+  useLayoutEffect(() => {
+    anchorElementsRef.current = [
+      ...document.querySelectorAll<HTMLElement>("[data-verse-anchor]"),
+    ];
+  }, [book, chapter.number, edition.id]);
 
   // Sync active verse and reading progress bar as the user scrolls
   useEffect(() => {
@@ -250,27 +325,24 @@ export function Reader({ data }: { data: ChapterPageData }) {
       rafId = 0;
       const doc = document.documentElement;
       const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const progress = Math.min(
-        100,
-        Math.max(0, (window.scrollY / maxScroll) * 100),
-      );
-      setScrollProgress(progress);
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
 
       if (performance.now() < jumpLockUntil.current) return;
 
       if (window.scrollY <= 48) {
-        setActiveVerse(1);
+        setActiveVerse((prev) => (prev === 1 ? prev : 1));
         return;
       }
 
       if (window.innerHeight + window.scrollY >= doc.scrollHeight - 28) {
-        setActiveVerse(totalVerses);
+        setActiveVerse((prev) => (prev === totalVerses ? prev : totalVerses));
         return;
       }
 
-      const anchors = [
-        ...document.querySelectorAll<HTMLElement>("[data-verse-anchor]"),
-      ];
+      const anchors = anchorElementsRef.current;
       if (!anchors.length) return;
 
       const focusLine = Math.min(window.innerHeight * 0.28, 220);
@@ -309,7 +381,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
     };
-  }, [editionId, translation, showEnglish, totalVerses]);
+  }, [book, chapter.number, edition.id, translation, showEnglish, totalVerses]);
 
   const chooseEdition = useCallback(
     (next: Edition["id"]) => {
@@ -427,19 +499,25 @@ export function Reader({ data }: { data: ChapterPageData }) {
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
           target.tagName === "SELECT" ||
-          target.isContentEditable)
+          target.isContentEditable ||
+          target.closest('[data-slot="popover-content"]'))
       ) {
         return;
       }
 
-      if (event.key === "j") {
+      if (event.key === "j" || event.key === "k") {
         event.preventDefault();
         glossHandle.close();
-        jumpToVerse(activeVerse + 1);
-      } else if (event.key === "k") {
-        event.preventDefault();
-        glossHandle.close();
-        jumpToVerse(activeVerse - 1);
+        const currentIndex = verseRanges.findIndex(
+          (range) => activeVerse >= range.start && activeVerse <= range.end,
+        );
+        const delta = event.key === "j" ? 1 : -1;
+        const targetIndex =
+          currentIndex === -1
+            ? 0
+            : Math.max(0, Math.min(verseRanges.length - 1, currentIndex + delta));
+        const targetRange = verseRanges[targetIndex];
+        if (targetRange) jumpToVerse(targetRange.start);
       } else if (event.key === "p") {
         event.preventDefault();
         toggleEnglish();
@@ -464,6 +542,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
     jumpToVerse,
     toggleFurigana,
     toggleEnglish,
+    verseRanges,
   ]);
 
   const currentEditionMeta = editionMeta[edition.id];
@@ -544,8 +623,9 @@ export function Reader({ data }: { data: ChapterPageData }) {
           aria-hidden
         >
           <div
-            className="h-full bg-primary/70 transition-[width] duration-100 ease-out"
-            style={{ width: `${scrollProgress}%` }}
+            ref={progressBarRef}
+            className="h-full w-full origin-left bg-primary/70 will-change-transform"
+            style={{ transform: "scaleX(0)" }}
           />
         </div>
       </header>
@@ -674,132 +754,22 @@ export function Reader({ data }: { data: ChapterPageData }) {
                       const verseEnd = verse.end ?? verse.n;
                       const isActive =
                         activeVerse >= verse.n && activeVerse <= verseEnd;
-                      const verseLabel = verse.end
-                        ? `${verse.n}–${verse.end}`
-                        : String(verse.n);
-                      const englishNumbers = Array.from(
-                        { length: verseEnd - verse.n + 1 },
-                        (_, idx) => verse.n + idx,
-                      );
                       return (
-                        <div
+                        <VerseRow
                           key={verse.n}
-                          id={`v${verse.n}`}
-                          data-verse-anchor={verse.n}
-                          data-verse-end={verse.end}
-                          data-active={isActive ? "true" : undefined}
-                          className="verse-row parallel-grid group relative rounded-lg"
-                        >
-                          {/* Active / hover vertical accent indicator */}
-                          <span
-                            aria-hidden
-                            className={cn(
-                              "pointer-events-none absolute top-2 bottom-2 left-0 w-[2.5px] rounded-full transition-colors duration-200",
-                              isActive
-                                ? "bg-primary"
-                                : "bg-transparent group-hover:bg-primary/35",
-                            )}
-                          />
-
-                          {/* Left column: Japanese Bungo verse */}
-                          <div
-                            className={cn(
-                              "flex items-start gap-2.5 py-2.5 pr-3 pl-3.5 transition-[padding] duration-300 md:gap-3 md:py-3 md:pl-4",
-                              showEnglish ? "md:pr-7" : "md:pr-5",
-                            )}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => jumpToVerse(verse.n, true)}
-                              aria-label={`Verse ${verseLabel}`}
-                              className={cn(
-                                "verse-mark min-w-6 shrink-0 cursor-pointer text-right text-xs font-medium whitespace-nowrap transition-colors sm:min-w-7",
-                                showFurigana ? "pt-[0.88em]" : "pt-[0.45em]",
-                                isActive
-                                  ? "font-semibold text-primary"
-                                  : "text-muted-foreground hover:text-foreground",
-                              )}
-                            >
-                              {verseLabel}
-                            </button>
-                            <p
-                              lang="ja"
-                              className={cn(
-                                "scripture min-w-0 flex-1 select-none",
-                                fontFace === "sans" && "scripture-sans",
-                                !showFurigana && "scripture-no-furigana",
-                              )}
-                              style={{ fontSize: SCRIPTURE_SIZES[fontStep] }}
-                            >
-                              {verse.tokens.map((token, tokenIndex) => (
-                                <TokenView
-                                  key={`${verse.n}-${tokenIndex}`}
-                                  id={`${edition.id}-${verse.n}-${tokenIndex}`}
-                                  token={token}
-                                  gloss={
-                                    isClickable(token)
-                                      ? glosses[token.g]
-                                      : undefined
-                                  }
-                                  handle={glossHandle}
-                                />
-                              ))}
-                            </p>
-                          </div>
-
-                          {/* Right column: English verse (collapses smoothly on toggle) */}
-                          <div
-                            lang="en"
-                            className="english-cell"
-                            aria-hidden={!showEnglish}
-                            inert={!showEnglish}
-                          >
-                            <div className="english-cell-clip">
-                              <div className="english-cell-inner pb-3 pr-3 pl-11 md:py-3 md:pr-4 md:pl-7">
-                                <div
-                                  className={cn(
-                                    "border-l-2 border-border/65 pl-3.5 md:border-l-0 md:pl-0",
-                                    showFurigana
-                                      ? "md:pt-[0.55em]"
-                                      : "md:pt-[0.15em]",
-                                  )}
-                                >
-                                  <p
-                                    className={cn(
-                                      "scripture-en text-foreground/88",
-                                      fontFace === "sans" && "scripture-en-sans",
-                                    )}
-                                    style={{
-                                      fontSize: ENGLISH_SIZES[fontStep],
-                                    }}
-                                  >
-                                    {englishNumbers.map((num, idx) => (
-                                      <span key={num}>
-                                        {idx > 0 ? " " : null}
-                                        <button
-                                          type="button"
-                                          tabIndex={showEnglish ? 0 : -1}
-                                          onClick={() => jumpToVerse(num, true)}
-                                          aria-label={`${translation} verse ${num}`}
-                                          className={cn(
-                                            "verse-mark mr-1.5 cursor-pointer align-super text-[0.68em] font-medium transition-colors",
-                                            idx === 0 && "hidden md:inline",
-                                            isActive
-                                              ? "font-semibold text-primary"
-                                              : "text-muted-foreground hover:text-foreground",
-                                          )}
-                                        >
-                                          {num}
-                                        </button>
-                                        <span>{english[num - 1] || "[Omitted in BSB]"}</span>
-                                      </span>
-                                    ))}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                          verse={verse}
+                          editionId={edition.id}
+                          isActive={isActive}
+                          showEnglish={showEnglish}
+                          showFurigana={showFurigana}
+                          fontFace={fontFace}
+                          fontStep={fontStep}
+                          translation={translation}
+                          english={english}
+                          glosses={glosses}
+                          glossHandle={glossHandle}
+                          onJumpToVerse={jumpToVerse}
+                        />
                       );
                     })}
                   </div>
@@ -951,6 +921,7 @@ function ChapterPicker({
             return number === chapter ? (
               <button
                 key={number}
+                type="button"
                 ref={current}
                 aria-current="page"
                 aria-label={`Chapter ${number}`}
@@ -1022,7 +993,156 @@ function ChapterArrow({
   );
 }
 
-function TokenView({
+const VerseRow = memo(function VerseRow({
+  verse,
+  editionId,
+  isActive,
+  showEnglish,
+  showFurigana,
+  fontFace,
+  fontStep,
+  translation,
+  english,
+  glosses,
+  glossHandle,
+  onJumpToVerse,
+}: {
+  verse: Verse;
+  editionId: Edition["id"];
+  isActive: boolean;
+  showEnglish: boolean;
+  showFurigana: boolean;
+  fontFace: ScriptureFace;
+  fontStep: number;
+  translation: Translation;
+  english: string[];
+  glosses: Record<string, Gloss>;
+  glossHandle: ReturnType<typeof createPopoverHandle<GlossPayload>>;
+  onJumpToVerse: (verseNumber: number, updateHash?: boolean) => void;
+}) {
+  const verseEnd = verse.end ?? verse.n;
+  const verseLabel = verse.end ? `${verse.n}–${verse.end}` : String(verse.n);
+  const englishNumbers = Array.from(
+    { length: verseEnd - verse.n + 1 },
+    (_, idx) => verse.n + idx,
+  );
+
+  return (
+    <div
+      id={`v${verse.n}`}
+      data-verse-anchor={verse.n}
+      data-verse-end={verse.end}
+      data-active={isActive ? "true" : undefined}
+      className="verse-row parallel-grid group relative rounded-lg"
+    >
+      {/* Active / hover vertical accent indicator */}
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute top-2 bottom-2 left-0 w-[2.5px] rounded-full transition-colors duration-200",
+          isActive
+            ? "bg-primary"
+            : "bg-transparent group-hover:bg-primary/35",
+        )}
+      />
+
+      {/* Left column: Japanese Bungo verse */}
+      <div
+        className={cn(
+          "flex items-start gap-2.5 py-2.5 pr-3 pl-3.5 transition-[padding] duration-300 md:gap-3 md:py-3 md:pl-4",
+          showEnglish ? "md:pr-7" : "md:pr-5",
+        )}
+      >
+        <button
+          type="button"
+          onClick={() => onJumpToVerse(verse.n, true)}
+          aria-label={`Verse ${verseLabel}`}
+          className={cn(
+            "verse-mark min-w-6 shrink-0 cursor-pointer text-right text-xs font-medium whitespace-nowrap transition-colors sm:min-w-7",
+            showFurigana ? "pt-[0.88em]" : "pt-[0.45em]",
+            isActive
+              ? "font-semibold text-primary"
+              : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {verseLabel}
+        </button>
+        <p
+          lang="ja"
+          className={cn(
+            "scripture min-w-0 flex-1 select-none",
+            fontFace === "sans" && "scripture-sans",
+            !showFurigana && "scripture-no-furigana",
+          )}
+          style={{ fontSize: SCRIPTURE_SIZES[fontStep] }}
+        >
+          {verse.tokens.map((token, tokenIndex) => (
+            <TokenView
+              key={`${verse.n}-${tokenIndex}`}
+              id={`${editionId}-${verse.n}-${tokenIndex}`}
+              token={token}
+              gloss={isClickable(token) ? glosses[token.g] : undefined}
+              handle={glossHandle}
+            />
+          ))}
+        </p>
+      </div>
+
+      {/* Right column: English verse (collapses smoothly on toggle) */}
+      <div
+        lang="en"
+        className="english-cell"
+        aria-hidden={!showEnglish}
+        inert={!showEnglish}
+      >
+        <div className="english-cell-clip">
+          <div className="english-cell-inner pb-3 pr-3 pl-11 md:py-3 md:pr-4 md:pl-7">
+            <div
+              className={cn(
+                "border-l-2 border-border/65 pl-3.5 md:border-l-0 md:pl-0",
+                showFurigana ? "md:pt-[0.55em]" : "md:pt-[0.15em]",
+              )}
+            >
+              <p
+                className={cn(
+                  "scripture-en text-foreground/88",
+                  fontFace === "sans" && "scripture-en-sans",
+                )}
+                style={{
+                  fontSize: ENGLISH_SIZES[fontStep],
+                }}
+              >
+                {englishNumbers.map((num, idx) => (
+                  <span key={num}>
+                    {idx > 0 ? " " : null}
+                    <button
+                      type="button"
+                      tabIndex={showEnglish ? 0 : -1}
+                      onClick={() => onJumpToVerse(num, true)}
+                      aria-label={`${translation} verse ${num}`}
+                      className={cn(
+                        "verse-mark mr-1.5 cursor-pointer align-super text-[0.68em] font-medium transition-colors",
+                        idx === 0 && "hidden md:inline",
+                        isActive
+                          ? "font-semibold text-primary"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {num}
+                    </button>
+                    <span>{english[num - 1] || "[Omitted in BSB]"}</span>
+                  </span>
+                ))}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+const TokenView = memo(function TokenView({
   id,
   token,
   gloss,
@@ -1033,14 +1153,15 @@ function TokenView({
   gloss?: Gloss;
   handle: ReturnType<typeof createPopoverHandle<GlossPayload>>;
 }) {
-  if (!isClickable(token) || !gloss) return token.s;
-
   const ruby = token.t === "word" ? token.r : undefined;
+  const payload = useMemo<GlossPayload | undefined>(
+    () => (gloss ? { gloss, ruby } : undefined),
+    [gloss, ruby],
+  );
+
+  if (!isClickable(token) || !gloss || !payload) return token.s;
+
   const label = ruby ? `${token.s}、${ruby}` : token.s;
-  const payload: GlossPayload = {
-    gloss,
-    ruby,
-  };
 
   return (
     <PopoverTrigger
@@ -1049,7 +1170,7 @@ function TokenView({
       payload={payload}
       nativeButton={false}
       render={<span />}
-      className="gloss-token inline cursor-pointer underline decoration-gloss/35 decoration-1 underline-offset-[0.28em] hover:bg-secondary hover:decoration-gloss/70 data-[popup-open]:bg-accent data-[popup-open]:decoration-gloss focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="gloss-token"
       aria-label={label}
     >
       {ruby ? (
@@ -1062,7 +1183,7 @@ function TokenView({
       )}
     </PopoverTrigger>
   );
-}
+});
 
 function GlossCard({ gloss, ruby, fontFace }: GlossPayload & { fontFace: ScriptureFace }) {
   const japaneseFont = fontFace === "sans" ? "scripture-sans" : "font-serif";
@@ -1096,12 +1217,14 @@ function GlossCard({ gloss, ruby, fontFace }: GlossPayload & { fontFace: Scriptu
           >
             {gloss.lemma}
           </PopoverTitle>
-          <PopoverDescription
-            className={cn(japaneseFont, "text-base text-foreground/75")}
-            lang="ja"
-          >
-            {gloss.reading}
-          </PopoverDescription>
+          {gloss.reading && gloss.reading !== gloss.lemma ? (
+            <PopoverDescription
+              className={cn(japaneseFont, "text-base text-foreground/75")}
+              lang="ja"
+            >
+              {gloss.reading}
+            </PopoverDescription>
+          ) : null}
         </div>
 
         {ruby && ruby !== gloss.reading ? (

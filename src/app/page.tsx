@@ -1,9 +1,7 @@
-import { notFound } from "next/navigation";
-import { Reader } from "@/components/reader";
-import { getChapterPageData } from "@/lib/book";
+import { chapterMetadata, renderChapter } from "@/components/chapter-page";
+
+export const metadata = chapterMetadata("John", "1");
 
 export default function Home() {
-  const data = getChapterPageData("John", 1);
-  if (!data) notFound();
-  return <Reader data={data} />;
+  return renderChapter("John", "1");
 }

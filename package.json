@@ -1,5 +1,5 @@
 {
-  "name": "bungo-yomi",
+  "name": "seisho-study",
   "version": "0.1.0",
   "license": "MIT AND CC-BY-SA-4.0",
   "private": true,
@@ -12,6 +12,7 @@
     "dev": "python3 scripts/subset-fonts.py && next dev --hostname 0.0.0.0 --port 3847",
     "chapter": "node scripts/build-chapter.mjs",
     "build": "node scripts/build-chapter.mjs && python3 scripts/subset-fonts.py && next build",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
