@@ -771,14 +771,11 @@ export function Reader({ data }: { data: ChapterPageData }) {
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
               href={chapterHref(book, 1, editionId)}
-              className="hidden items-baseline gap-2 transition-opacity hover:opacity-80 sm:flex"
+              className="hidden shrink-0 items-baseline gap-2 whitespace-nowrap transition-opacity hover:opacity-80 sm:flex"
               title={`${edition.book} — ${bookTitle(book)}`}
             >
-              <span
-                className="font-serif text-base font-medium tracking-wide text-foreground"
-                lang="ja"
-              >
-                文語読み
+              <span className="font-en-serif text-base font-medium text-foreground">
+                Seisho Study
               </span>
               <span className="text-border" aria-hidden>
                 /

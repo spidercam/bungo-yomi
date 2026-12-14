@@ -7,12 +7,12 @@ const SITE_URL = "https://www.seishostudy.org";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "文語読み — Classical Japanese & KJV or BSB Bible",
+  title: "Seisho Study — Classical Japanese & KJV or BSB Bible",
   description:
     "Read the complete classical Japanese Bible alongside the King James Version or Berean Standard Bible verse by verse.",
   openGraph: {
     type: "website",
-    siteName: "文語読み — Seisho Study",
+    siteName: "Seisho Study",
     locale: "en_US",
   },
   twitter: {

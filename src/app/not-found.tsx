@@ -5,11 +5,8 @@ import { cn } from "@/lib/utils";
 export default function NotFound() {
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-6 py-20 text-center">
-      <p
-        lang="ja"
-        className="font-serif text-sm tracking-[0.2em] text-muted-foreground"
-      >
-        文語読み
+      <p className="font-en-serif text-sm tracking-wide text-muted-foreground">
+        Seisho Study
       </p>
       <h1 className="mt-3 font-serif text-5xl font-normal tracking-tight">
         404

@@ -1,4 +1,4 @@
-# 文語読み
+# Seisho Study
 
 [Open the reader](https://www.seishostudy.org/) to study classical Japanese alongside the King James Version (KJV) or the [Berean Standard Bible (BSB)](https://berean.bible/). The reader aligns all 39 Old Testament books and 27 New Testament books verse by verse, covering 1,189 chapters and 31,102 KJV verse numbers.
 

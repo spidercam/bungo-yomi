@@ -5,7 +5,7 @@ import { getChapterPageData } from "@/lib/book";
 import { bookTitle, chapterPath, type BookName } from "@/lib/chapter";
 
 export function chapterMetadata(book: BookName, chapter: string): Metadata {
-  const title = `文語読み — ${bookTitle(book)} ${chapter} (Bungo & KJV or BSB)`;
+  const title = `Seisho Study — ${bookTitle(book)} ${chapter} (Bungo & KJV or BSB)`;
   const description = `Read ${book} ${chapter} in the classical Japanese Bible verse by verse alongside the King James Version or Berean Standard Bible.`;
   const canonical = chapterPath(book, Number(chapter));
 
