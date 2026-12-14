@@ -15,13 +15,15 @@ The passage reference in the header follows the verse as you scroll. Open it to 
 
 ### Looking up words
 
-Tap an underlined word or name to open an English gloss without moving the surrounding text. Text selection is disabled in the Japanese passage. The gloss shows the headword, reading, part of speech and a link to Jisho. If the passage uses a different reading, the card shows that reading too. Entries marked 文語の注 are study notes for literary Japanese.
+Tap an underlined word or name to open an English gloss without moving the surrounding text. Selecting Japanese text still works for copying passages without opening a gloss. The gloss shows the headword, reading, part of speech and a link to Jisho. If the passage uses a different reading, the card shows that reading too. Entries marked 文語の注 are study notes for literary Japanese.
 
-Choose **KJV** (the default) or **BSB** above the verses. Use the **Parallel** button in the header to show or hide English. Choosing either translation also restores hidden English text. The display menu controls text size, [Furifont](https://furifont.antfu.me/) Serif or Sans, furigana and gloss underlines. Hiding the underlines leaves lookups available. Furigana uses modern kana while the base characters retain their original spelling. The browser remembers these display settings and the English translation and visibility. The theme follows the system until you choose light or dark.
+Choose **KJV** (the default) or **BSB** above the verses. Use the **Parallel** button in the header to show or hide English. Choosing either translation also restores hidden English text. The display menu controls text size, [Furifont](https://furifont.antfu.me/) Serif or Sans, furigana and gloss underlines. Hiding the underlines leaves lookups available. Furigana uses modern kana while the base characters retain their original spelling. The browser remembers these display settings and the English translation and visibility. The theme follows the system until you choose light or dark. Use the search button or `/` to search Japanese and KJV English text across all 31,102 verses.
 
 | Key | Action |
 | --- | --- |
 | `j` / `k` | Move to the next / previous verse in this chapter |
+| `[` / `]` | Move to the previous / next chapter (across books) |
+| `/` | Open full-text Japanese and English search |
 | `e` | Switch Japanese editions |
 | `p` | Show or hide English |
 | `f` | Show or hide furigana |
@@ -72,7 +74,7 @@ Old Testament lookups use `data/old-testament-glosses.json`. The `shared` list s
 
 ### Font coverage
 
-The reader shares two regular-weight Furifont subsets across all books. `pnpm fonts` scans book titles, token text (`s`) and readings (`r`) in every edition under `src/data/`. If the character set changes, it downloads missing originals and installs missing Python tools in `.font-venv` (requires venv and pip). Commit updated `src/fonts/Scripture*.woff2` files and `src/fonts/coverage.json` with the chapter changes.
+The reader splits the regular-weight Furifont serif and sans subsets into `unicode-range` frequency/co-occurrence WOFF2 slices (`src/fonts/serif-*.woff2`, `src/fonts/sans-*.woff2`, and `src/fonts/fonts.css`) so each chapter downloads only the glyph slices it uses. `pnpm fonts` scans book titles, token text (`s`) and readings (`r`) in every edition under `src/data/`. If the character set changes, it downloads missing originals and installs missing Python tools in `.font-venv` (requires venv and pip). Commit updated `src/fonts/` files and `src/fonts/coverage.json` with the chapter changes.
 
 The script selects plain Japanese glyphs with `ss01` and checks glyphs and advances against the originals. Characters missing from one face use the CSS fallback, including 唾 in Sans. The characters 帓, 湱, 獾, 靀, 鸅, 鸆, 麆, 麣, 齑, 齼 and 𤧚 use bundled Noto Serif TC and Noto Sans TC subsets. Generation stops if a character has no bundled font.
 

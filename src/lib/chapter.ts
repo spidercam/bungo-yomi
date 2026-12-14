@@ -10,12 +10,44 @@ export type Gloss = {
   note: string;
 };
 
+export type CompactGloss = {
+  l: string;
+  r?: string;
+  p: string;
+  s: string[];
+  src: GlossSource;
+  j?: string;
+  n?: string;
+};
+
+export function expandGloss(entry: CompactGloss): Gloss {
+  return {
+    lemma: entry.l,
+    reading: entry.r ?? entry.l,
+    pos: entry.p,
+    senses: entry.s,
+    source: entry.src,
+    jisho: entry.j ?? entry.l,
+    note: entry.n ?? "",
+  };
+}
+
 export type TextToken = { t: "text"; s: string };
 export type WordToken = { t: "word"; s: string; r?: string; g: string };
 export type NameToken = { t: "name"; s: string; g: string };
 export type Token = TextToken | WordToken | NameToken;
 
+// Compact wire representation serialized into static pages and lazy assets:
+// - plain text: string
+// - clickable word/name without ruby: [surface, glossKey]
+// - clickable word with ruby: [surface, glossKey, ruby]
+export type CompactToken =
+  | string
+  | [surface: string, glossKey: string]
+  | [surface: string, glossKey: string, ruby: string];
+
 export type Verse = { n: number; end?: number; tokens: Token[] };
+export type CompactVerse = { n: number; end?: number; t: CompactToken[] };
 export const translations = {
   KJV: "King James Version",
   BSB: "Berean Standard Bible",
@@ -31,6 +63,33 @@ export type Edition = {
   book: string;
   paragraphs: Verse[][];
 };
+
+export type CompactEdition = {
+  id: "taisho" | "meiji";
+  label: string;
+  year: string;
+  book: string;
+  paragraphs: CompactVerse[][];
+};
+
+export function toCompactEdition(edition: Edition): CompactEdition {
+  return {
+    id: edition.id,
+    label: edition.label,
+    year: edition.year,
+    book: edition.book,
+    paragraphs: edition.paragraphs.map((paragraph) =>
+      paragraph.map((verse) => {
+        const t: CompactToken[] = verse.tokens.map((token) => {
+          if (token.t === "text") return token.s;
+          if (token.t === "word" && token.r) return [token.s, token.g, token.r];
+          return [token.s, token.g];
+        });
+        return verse.end !== undefined ? { n: verse.n, end: verse.end, t } : { n: verse.n, t };
+      }),
+    ),
+  };
+}
 
 export type Chapter = {
   number: number;
@@ -88,13 +147,51 @@ export function bookSlug(book: BookName): string {
   return book.toLowerCase().replaceAll(" ", "-");
 }
 
+export type ChapterTarget = {
+  book: BookName;
+  chapter: number;
+};
+
+export function adjacentChapter(
+  book: BookName,
+  chapterNumber: number,
+  verseCounts: Record<BookName, number[]>,
+  direction: "previous" | "next",
+): ChapterTarget | undefined {
+  const chapters = verseCounts[book];
+  if (direction === "previous") {
+    if (chapterNumber > 1) return { book, chapter: chapterNumber - 1 };
+    const prevIndex = bookNames.indexOf(book) - 1;
+    if (prevIndex < 0) return undefined;
+    const prevBook = bookNames[prevIndex];
+    return { book: prevBook, chapter: verseCounts[prevBook].length };
+  }
+  if (chapterNumber < chapters.length) {
+    return { book, chapter: chapterNumber + 1 };
+  }
+  const nextIndex = bookNames.indexOf(book) + 1;
+  if (nextIndex >= bookNames.length) return undefined;
+  return { book: bookNames[nextIndex], chapter: 1 };
+}
+
+export function chapterPath(book: BookName, chapterNumber: number): string {
+  return book !== "John"
+    ? `/${bookSlug(book)}/${chapterNumber}/`
+    : chapterNumber === 1
+      ? "/"
+      : `/${chapterNumber}/`;
+}
+
 export type ChapterPageData = {
   book: BookName;
+  chapterNumber: number;
   chapterCount: number;
-  verseCounts: Record<BookName, number[]>;
-  chapter: Chapter;
-  bsb: string[];
-  glosses: Record<string, Gloss>;
+  edition: CompactEdition;
+  hasEditions: boolean;
+  hasStudyAids: boolean;
+  kjv: string[];
+  previous?: ChapterTarget;
+  next?: ChapterTarget;
 };
 
 export function isClickable(token: Token): token is WordToken | NameToken {

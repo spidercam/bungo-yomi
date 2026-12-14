@@ -2,12 +2,27 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Reader } from "@/components/reader";
 import { getChapterPageData } from "@/lib/book";
-import { bookTitle, type BookName } from "@/lib/chapter";
+import { bookTitle, chapterPath, type BookName } from "@/lib/chapter";
 
 export function chapterMetadata(book: BookName, chapter: string): Metadata {
+  const title = `文語読み — ${bookTitle(book)} ${chapter} (Bungo & KJV or BSB)`;
+  const description = `Read ${book} ${chapter} in the classical Japanese Bible verse by verse alongside the King James Version or Berean Standard Bible.`;
+  const canonical = chapterPath(book, Number(chapter));
+
   return {
-    title: `文語読み — ${bookTitle(book)} ${chapter} (Bungo & KJV or BSB)`,
-    description: `Read ${book} ${chapter} in the classical Japanese Bible verse by verse alongside the King James Version or Berean Standard Bible.`,
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      type: "article",
+    },
+    twitter: {
+      title,
+      description,
+    },
   };
 }
 

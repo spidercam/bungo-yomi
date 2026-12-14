@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
+  lazy,
   memo,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -15,62 +18,81 @@ import {
   ChevronLeft,
   ChevronRight,
   Columns2,
-  ExternalLink,
+  Search,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DEFAULT_SCRIPTURE_STEP,
-  ENGLISH_SIZES,
   FontSettings,
   SCRIPTURE_SIZES,
   type ScriptureFace,
 } from "@/components/font-size";
-import {
-  createPopoverHandle,
-  Popover,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import type { ActiveGloss } from "@/components/gloss-popover";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { BookLabel, chapterHref, verseHash, VerseNavigator } from "@/components/verse-navigator";
+import {
+  BookLabel,
+  chapterHref,
+  verseHash,
+  VerseNavigator,
+  type ActiveVerseStore,
+} from "@/components/verse-navigator";
+import {
+  loadBookBsb,
+  loadChapterGlosses,
+  loadMeijiEdition,
+} from "@/lib/assets";
 import {
   bookTitle,
   testamentFor,
   translations,
-  type Translation,
-  isClickable,
   type ChapterPageData,
+  type ChapterTarget,
+  type CompactEdition,
+  type CompactToken,
+  type CompactVerse,
   type Edition,
   type Gloss,
-  type Token,
-  type Verse,
+  type Translation,
 } from "@/lib/chapter";
 import { cn } from "@/lib/utils";
 
-const sourceLabel = {
-  jmdict: "JMdict",
-  jmnedict: "JMnedict",
-  note: "Study note",
-} as const;
+const GlossPopover = lazy(() =>
+  import("@/components/gloss-popover").then((mod) => ({
+    default: mod.GlossPopover,
+  })),
+);
+
+const ChapterPickerPanel = lazy(() =>
+  import("@/components/chapter-picker-panel").then((mod) => ({
+    default: mod.ChapterPickerPanel,
+  })),
+);
+
+const SearchDialog = lazy(() =>
+  import("@/components/search-dialog").then((mod) => ({
+    default: mod.SearchDialog,
+  })),
+);
 
 const editionMeta = {
   taisho: {
     title: "Taishō Revision",
     shortTitle: "Taishō",
     year: "1917",
+    label: "大正改訳",
   },
   meiji: {
     title: "Meiji Translation",
     shortTitle: "Meiji",
     year: "1880",
+    label: "明治元訳",
   },
 } as const;
 
-const selectorClass = "inline-flex rounded-lg border border-border/70 bg-muted/80 p-0.5";
-const optionClass = "min-h-9 rounded-md px-3 text-sm font-medium transition-colors text-muted-foreground hover:text-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-xs";
+const selectorClass =
+  "inline-flex rounded-lg border border-border/70 bg-muted/80 p-0.5";
+const optionClass =
+  "min-h-9 rounded-md px-3 text-sm font-medium transition-colors text-muted-foreground hover:text-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-xs";
 
 const FONT_STEP_KEY = "seisho-study-font-step-v2";
 const FONT_FACE_KEY = "seisho-study-font-face";
@@ -78,28 +100,6 @@ const TRANSLATION_KEY = "seisho-study-translation";
 const SHOW_ENGLISH_KEY = "seisho-study-show-english";
 const SHOW_FURIGANA_KEY = "seisho-study-show-furigana";
 const SHOW_GLOSS_HINTS_KEY = "seisho-study-show-gloss-hints";
-
-// Preserve preferences saved under the previous repository name.
-const LEGACY_KEYS: Record<string, string> = {
-  [FONT_STEP_KEY]: "bungo-yomi-font-step-v2",
-  [FONT_FACE_KEY]: "bungo-yomi-font-face",
-  [TRANSLATION_KEY]: "bungo-yomi-translation",
-  [SHOW_ENGLISH_KEY]: "bungo-yomi-show-kjv",
-  [SHOW_FURIGANA_KEY]: "bungo-yomi-show-furigana",
-  [SHOW_GLOSS_HINTS_KEY]: "bungo-yomi-show-gloss-hints",
-};
-
-function readPreference(key: string): string | null {
-  const value = localStorage.getItem(key);
-  if (value !== null) return value;
-  const legacyKey = LEGACY_KEYS[key];
-  return legacyKey ? localStorage.getItem(legacyKey) : null;
-}
-
-type GlossPayload = {
-  gloss: Gloss;
-  ruby?: string;
-};
 
 function nearestVerse(): number | undefined {
   if (window.scrollY <= 100) return undefined;
@@ -137,36 +137,61 @@ function restoreVerseInstant(verse: number | undefined) {
   findVerseAnchor(verse)?.scrollIntoView({ block: "start", behavior: "instant" });
 }
 
+function setRootDataset(key: string, value: string) {
+  document.documentElement.dataset[key] = value;
+}
+
 export function Reader({ data }: { data: ChapterPageData }) {
-  const { book, chapter, chapterCount, glosses } = data;
-  const [editionId, setEditionId] = useState<Edition["id"]>("taisho");
+  const {
+    book,
+    chapterNumber,
+    chapterCount,
+    hasEditions,
+    hasStudyAids,
+    previous,
+    next,
+  } = data;
+  const router = useRouter();
+
+  const [editionId, setEditionId] = useState<Edition["id"]>(data.edition.id);
+  const [meijiEdition, setMeijiEdition] = useState<CompactEdition | null>(null);
+  const [editionLoading, setEditionLoading] = useState(false);
+
   const [fontStep, setFontStep] = useState(DEFAULT_SCRIPTURE_STEP);
   const [fontFace, setFontFace] = useState<ScriptureFace>("serif");
   const [translation, setTranslation] = useState<Translation>("KJV");
+  const [bsbChapter, setBsbChapter] = useState<string[] | null>(null);
   const [showEnglish, setShowEnglish] = useState(true);
   const [animationsReady, setAnimationsReady] = useState(false);
   const [furiganaEnabled, setShowFurigana] = useState(true);
   const [showGlossHints, setShowGlossHints] = useState(true);
-  const [activeVerse, setActiveVerse] = useState(1);
+
+  const [glosses, setGlosses] = useState<Record<string, Gloss> | null>(null);
+  const [glossLoading, setGlossLoading] = useState(false);
+  const [glossError, setGlossError] = useState(false);
+  const [activeGloss, setActiveGloss] = useState<ActiveGloss | null>(null);
+  const [glossPopoverMounted, setGlossPopoverMounted] = useState(false);
+
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchMounted, setSearchMounted] = useState(false);
 
   const pendingVerse = useRef<number | undefined>(undefined);
   const jumpLockUntil = useRef<number>(0);
   const progressBarRef = useRef<HTMLDivElement>(null);
-  const anchorElementsRef = useRef<HTMLElement[]>([]);
-  const glossHandle = useMemo(() => createPopoverHandle<GlossPayload>(), []);
+  const activeVerseRef = useRef(1);
+  const activeRowRef = useRef<HTMLElement | null>(null);
+  const verseListenersRef = useRef(new Set<() => void>());
 
-  const hasEditions = chapter.editions.length > 1;
-  const hasStudyAids = Object.keys(glosses).length > 0;
-  const previousChapter = chapter.number > 1 ? chapter.number - 1 : undefined;
-  const nextChapter =
-    chapter.number < chapterCount ? chapter.number + 1 : undefined;
   const edition =
-    chapter.editions.find((item) => item.id === editionId) ??
-    chapter.editions[0];
+    editionId === "meiji" && meijiEdition ? meijiEdition : data.edition;
+
   const hasFurigana = useMemo(
-    () => edition.paragraphs.some((paragraph) =>
-      paragraph.some((verse) => verse.tokens.some((token) => token.t === "word" && token.r)),
-    ),
+    () =>
+      edition.paragraphs.some((paragraph) =>
+        paragraph.some((verse) =>
+          verse.t.some((token) => Array.isArray(token) && token.length === 3),
+        ),
+      ),
     [edition],
   );
   const showFurigana = hasFurigana && furiganaEnabled;
@@ -182,14 +207,111 @@ export function Reader({ data }: { data: ChapterPageData }) {
     [edition.paragraphs],
   );
 
-  const english = useMemo(
-    () =>
-      translation === "BSB"
-        ? data.bsb
-        : chapter.kjv.map((verse) => verse.text),
-    [chapter.kjv, data.bsb, translation],
+  const english =
+    translation === "BSB" && bsbChapter ? bsbChapter : data.kjv;
+  const totalVerses = data.kjv.length;
+
+  // Imperative active-verse store: updates DOM [data-active] + VerseNavigator
+  // badge directly so scrolling causes ZERO re-renders of Reader or VerseRow.
+  const setActiveVerseImperative = useCallback((nextVerse: number) => {
+    if (activeVerseRef.current !== nextVerse) {
+      activeVerseRef.current = nextVerse;
+      for (const listener of verseListenersRef.current) listener();
+    }
+    const nextRow = findVerseAnchor(nextVerse);
+    if (activeRowRef.current !== nextRow) {
+      activeRowRef.current?.removeAttribute("data-active");
+      nextRow?.setAttribute("data-active", "true");
+      activeRowRef.current = nextRow;
+    }
+  }, []);
+
+  const activeVerseStore = useMemo<ActiveVerseStore>(
+    () => ({
+      get: () => activeVerseRef.current,
+      subscribe: (listener) => {
+        verseListenersRef.current.add(listener);
+        return () => {
+          verseListenersRef.current.delete(listener);
+        };
+      },
+    }),
+    [],
   );
-  const totalVerses = chapter.kjv.length;
+
+  const ensureGlosses = useCallback(() => {
+    if (!hasStudyAids) return;
+    setGlossLoading(true);
+    setGlossError(false);
+    loadChapterGlosses(book, chapterNumber)
+      .then((loaded) => {
+        setGlosses(loaded);
+        setGlossLoading(false);
+      })
+      .catch(() => {
+        setGlossError(true);
+        setGlossLoading(false);
+      });
+  }, [book, chapterNumber, hasStudyAids]);
+
+  const ensureMeiji = useCallback(() => {
+    if (!hasEditions) return;
+    setEditionLoading(true);
+    loadMeijiEdition(book, chapterNumber)
+      .then((loaded) => {
+        setMeijiEdition(loaded);
+        setEditionLoading(false);
+      })
+      .catch(() => {
+        setEditionLoading(false);
+      });
+  }, [book, chapterNumber, hasEditions]);
+
+  const ensureBsb = useCallback(() => {
+    loadBookBsb(book)
+      .then((chapters) => {
+        setBsbChapter(chapters[chapterNumber - 1] ?? null);
+      })
+      .catch(() => {
+        // Fallback to KJV if offline and BSB is not cached yet
+      });
+  }, [book, chapterNumber]);
+
+  // Reset chapter-scoped lazy state when navigating between chapters
+  useEffect(() => {
+    setMeijiEdition(null);
+    setGlosses(null);
+    setGlossError(false);
+    setActiveGloss(null);
+    setBsbChapter(null);
+    activeRowRef.current = null;
+  }, [book, chapterNumber]);
+
+  // Warm chapter glosses during idle time so first word tap is instant
+  useEffect(() => {
+    if (!hasStudyAids) return;
+    let cancelled = false;
+    const warm = () => {
+      if (cancelled) return;
+      loadChapterGlosses(book, chapterNumber)
+        .then((loaded) => {
+          if (!cancelled) setGlosses(loaded);
+        })
+        .catch(() => {});
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warm, { timeout: 2000 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(id);
+      };
+    }
+    const timer = window.setTimeout(warm, 800);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [book, chapterNumber, hasStudyAids]);
 
   const jumpToVerse = useCallback(
     (verseNumber: number, updateHash = false) => {
@@ -201,7 +323,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
         if (!target) return;
         target.scrollIntoView({ block: "start", behavior: "smooth" });
       }
-      setActiveVerse(clamped);
+      setActiveVerseImperative(clamped);
       jumpLockUntil.current = performance.now() + 550;
       if (updateHash) {
         const url = new URL(window.location.href);
@@ -213,43 +335,37 @@ export function Reader({ data }: { data: ChapterPageData }) {
         );
       }
     },
-    [totalVerses],
+    [setActiveVerseImperative, totalVerses],
   );
 
-  // Restore saved browser preferences once on mount
+  // Sync React controls with preferences already applied pre-paint on <html>
   useEffect(() => {
-    try {
-      const rawStep = readPreference(FONT_STEP_KEY);
-      if (rawStep !== null) {
-        const savedStep = Number(rawStep);
-        if (
-          Number.isInteger(savedStep) &&
-          savedStep >= 0 &&
-          savedStep < SCRIPTURE_SIZES.length
-        ) {
-          setFontStep(savedStep);
-        }
+    const ds = document.documentElement.dataset;
+    if (ds.fontStep !== undefined) {
+      const parsed = Number(ds.fontStep);
+      if (
+        Number.isInteger(parsed) &&
+        parsed >= 0 &&
+        parsed < SCRIPTURE_SIZES.length
+      ) {
+        setFontStep(parsed);
       }
-      const face = readPreference(FONT_FACE_KEY);
-      if (face === "serif" || face === "sans") setFontFace(face);
+    }
+    if (ds.fontFace === "sans" || ds.fontFace === "serif") {
+      setFontFace(ds.fontFace);
+    }
+    if (ds.english === "false") setShowEnglish(false);
+    if (ds.furigana === "false") setShowFurigana(false);
+    if (ds.glossHints === "false") setShowGlossHints(false);
 
-      const savedTranslation = readPreference(TRANSLATION_KEY);
-      if (savedTranslation === "BSB") setTranslation(savedTranslation);
-
-      const savedEnglish = readPreference(SHOW_ENGLISH_KEY);
-      if (savedEnglish === "false") setShowEnglish(false);
-
-      const savedFurigana = readPreference(SHOW_FURIGANA_KEY);
-      if (savedFurigana === "false") setShowFurigana(false);
-
-      const savedHints = readPreference(SHOW_GLOSS_HINTS_KEY);
-      if (savedHints === "false") setShowGlossHints(false);
+    try {
+      if (localStorage.getItem(TRANSLATION_KEY) === "BSB") {
+        setTranslation("BSB");
+      }
     } catch {
-      // Private browsing can block storage; defaults remain active.
+      // Storage unavailable
     }
 
-    // Enable layout transitions only after initial preferences hydrate so
-    // saved single-column state does not animate on page load.
     let innerRaf = 0;
     const outerRaf = requestAnimationFrame(() => {
       innerRaf = requestAnimationFrame(() => setAnimationsReady(true));
@@ -260,6 +376,11 @@ export function Reader({ data }: { data: ChapterPageData }) {
     };
   }, []);
 
+  // Load BSB whenever translation is BSB (including across chapter navigations)
+  useEffect(() => {
+    if (translation === "BSB") ensureBsb();
+  }, [translation, ensureBsb]);
+
   // Sync edition query param, verse hash, and popover state across chapters & history
   useEffect(() => {
     let hashRaf = 0;
@@ -268,14 +389,19 @@ export function Reader({ data }: { data: ChapterPageData }) {
       const requestedEdition = new URLSearchParams(window.location.search).get(
         "ed",
       );
-      setEditionId(requestedEdition === "meiji" ? "meiji" : "taisho");
+      if (hasEditions && requestedEdition === "meiji") {
+        setEditionId("meiji");
+        ensureMeiji();
+      } else {
+        setEditionId(data.edition.id);
+      }
 
       const hashMatch = window.location.hash.match(/^#v(\d+)$/);
       if (hashMatch) {
         const requestedVerse = Number(hashMatch[1]);
         if (requestedVerse >= 1 && requestedVerse <= totalVerses) {
           pendingVerse.current = requestedVerse;
-          setActiveVerse(requestedVerse);
+          setActiveVerseImperative(requestedVerse);
           if (hashRaf) cancelAnimationFrame(hashRaf);
           hashRaf = requestAnimationFrame(() => {
             hashRaf = 0;
@@ -288,10 +414,10 @@ export function Reader({ data }: { data: ChapterPageData }) {
         }
       }
 
-      setActiveVerse(1);
+      setActiveVerseImperative(1);
     };
 
-    glossHandle.close();
+    setActiveGloss(null);
     syncFromLocation();
     window.addEventListener("popstate", syncFromLocation);
     window.addEventListener("hashchange", syncFromLocation);
@@ -300,7 +426,15 @@ export function Reader({ data }: { data: ChapterPageData }) {
       window.removeEventListener("popstate", syncFromLocation);
       window.removeEventListener("hashchange", syncFromLocation);
     };
-  }, [book, chapter.number, glossHandle, totalVerses]);
+  }, [
+    book,
+    chapterNumber,
+    data.edition.id,
+    ensureMeiji,
+    hasEditions,
+    setActiveVerseImperative,
+    totalVerses,
+  ]);
 
   // Preserve reading position across typography/edition/layout changes
   useLayoutEffect(() => {
@@ -308,92 +442,116 @@ export function Reader({ data }: { data: ChapterPageData }) {
     if (!verse) return;
     pendingVerse.current = undefined;
     restoreVerseInstant(verse);
-  }, [fontStep, fontFace, editionId, showFurigana, showEnglish]);
+  }, [fontStep, fontFace, edition.id, showFurigana, showEnglish]);
 
-  // Cache verse anchor nodes per chapter/edition to avoid DOM queries per scroll frame
+  // Keep active row highlighted when edition DOM changes
   useLayoutEffect(() => {
-    anchorElementsRef.current = [
+    setActiveVerseImperative(activeVerseRef.current);
+  }, [book, chapterNumber, edition.id, setActiveVerseImperative]);
+
+  // Track active verse with IntersectionObserver + rAF progress bar (zero layout thrashing)
+  useEffect(() => {
+    const anchors = [
       ...document.querySelectorAll<HTMLElement>("[data-verse-anchor]"),
     ];
-  }, [book, chapter.number, edition.id]);
+    if (!anchors.length) return;
 
-  // Sync active verse and reading progress bar as the user scrolls
-  useEffect(() => {
+    const visibleVerses = new Map<HTMLElement, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const el = entry.target as HTMLElement;
+          if (entry.isIntersecting) {
+            visibleVerses.set(el, Number(el.dataset.verseAnchor));
+          } else {
+            visibleVerses.delete(el);
+          }
+        }
+        if (performance.now() < jumpLockUntil.current) return;
+        if (window.scrollY <= 48) {
+          setActiveVerseImperative(1);
+          return;
+        }
+        if (visibleVerses.size > 0) {
+          let best = Infinity;
+          for (const verseNum of visibleVerses.values()) {
+            if (verseNum < best) best = verseNum;
+          }
+          if (Number.isInteger(best)) setActiveVerseImperative(best);
+        }
+      },
+      { rootMargin: "-14% 0px -72% 0px", threshold: 0 },
+    );
+
+    for (const el of anchors) observer.observe(el);
+
+    let maxScroll = Math.max(
+      1,
+      document.documentElement.scrollHeight - window.innerHeight,
+    );
+    const updateMaxScroll = () => {
+      maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+    };
+
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(updateMaxScroll)
+        : null;
+    resizeObserver?.observe(document.documentElement);
+
     let rafId = 0;
-
-    const updateFromScroll = () => {
+    const updateProgress = () => {
       rafId = 0;
-      const doc = document.documentElement;
-      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const y = window.scrollY;
+      const progress = Math.min(1, Math.max(0, y / maxScroll));
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${progress})`;
       }
-
       if (performance.now() < jumpLockUntil.current) return;
-
-      if (window.scrollY <= 48) {
-        setActiveVerse((prev) => (prev === 1 ? prev : 1));
-        return;
-      }
-
-      if (window.innerHeight + window.scrollY >= doc.scrollHeight - 28) {
-        setActiveVerse((prev) => (prev === totalVerses ? prev : totalVerses));
-        return;
-      }
-
-      const anchors = anchorElementsRef.current;
-      if (!anchors.length) return;
-
-      const focusLine = Math.min(window.innerHeight * 0.28, 220);
-      let candidate = anchors[0];
-
-      for (const el of anchors) {
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= focusLine && rect.bottom >= focusLine) {
-          candidate = el;
-          break;
-        }
-        if (rect.top <= focusLine) {
-          candidate = el;
-        } else {
-          break;
-        }
-      }
-
-      const nextVerse = Number(candidate.dataset.verseAnchor);
-      if (Number.isInteger(nextVerse)) {
-        setActiveVerse((prev) => (prev === nextVerse ? prev : nextVerse));
+      if (y <= 48) {
+        setActiveVerseImperative(1);
+      } else if (y >= maxScroll - 28) {
+        setActiveVerseImperative(totalVerses);
       }
     };
 
-    const scheduleUpdate = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updateFromScroll);
-      }
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
     };
 
-    updateFromScroll();
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    updateProgress();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", updateMaxScroll, { passive: true });
     return () => {
+      observer.disconnect();
+      resizeObserver?.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", updateMaxScroll);
     };
-  }, [book, chapter.number, edition.id, translation, showEnglish, totalVerses]);
+  }, [
+    book,
+    chapterNumber,
+    edition.id,
+    setActiveVerseImperative,
+    totalVerses,
+  ]);
 
   const chooseEdition = useCallback(
-    (next: Edition["id"]) => {
-      if (next === edition.id) return;
+    (nextId: Edition["id"]) => {
+      if (nextId === editionId) return;
       pendingVerse.current = nearestVerse();
-      glossHandle.close();
-      setEditionId(next);
+      setActiveGloss(null);
+      setEditionId(nextId);
+      if (nextId === "meiji" && !meijiEdition) ensureMeiji();
       const url = new URL(window.location.href);
-      if (next === "taisho") {
+      if (nextId === "taisho") {
         url.searchParams.delete("ed");
       } else {
-        url.searchParams.set("ed", next);
+        url.searchParams.set("ed", nextId);
       }
       window.history.replaceState(
         null,
@@ -401,95 +559,135 @@ export function Reader({ data }: { data: ChapterPageData }) {
         url.pathname + url.search + url.hash,
       );
     },
-    [edition.id, glossHandle],
+    [editionId, ensureMeiji, meijiEdition],
   );
 
   const changeFontStep = useCallback(
-    (next: number) => {
-      if (next === fontStep || next < 0 || next >= SCRIPTURE_SIZES.length) {
+    (nextStep: number) => {
+      if (
+        nextStep === fontStep ||
+        nextStep < 0 ||
+        nextStep >= SCRIPTURE_SIZES.length
+      ) {
         return;
       }
       pendingVerse.current = nearestVerse();
-      glossHandle.close();
-      setFontStep(next);
+      setActiveGloss(null);
+      setFontStep(nextStep);
+      setRootDataset("fontStep", String(nextStep));
       try {
-        localStorage.setItem(FONT_STEP_KEY, String(next));
+        localStorage.setItem(FONT_STEP_KEY, String(nextStep));
       } catch {
         // Storage unavailable
       }
     },
-    [fontStep, glossHandle],
+    [fontStep],
   );
 
   const changeFontFace = useCallback(
-    (next: ScriptureFace) => {
-      if (next === fontFace) return;
+    (nextFace: ScriptureFace) => {
+      if (nextFace === fontFace) return;
       pendingVerse.current = nearestVerse();
-      glossHandle.close();
-      setFontFace(next);
+      setActiveGloss(null);
+      setFontFace(nextFace);
+      setRootDataset("fontFace", nextFace);
       try {
-        localStorage.setItem(FONT_FACE_KEY, next);
+        localStorage.setItem(FONT_FACE_KEY, nextFace);
       } catch {
         // Storage unavailable
       }
     },
-    [fontFace, glossHandle],
+    [fontFace],
   );
 
   const toggleEnglish = useCallback(() => {
-    glossHandle.close();
+    setActiveGloss(null);
     setAnimationsReady(true);
     setShowEnglish((prev) => {
-      const next = !prev;
+      const nextVal = !prev;
+      setRootDataset("english", String(nextVal));
       try {
-        localStorage.setItem(SHOW_ENGLISH_KEY, String(next));
+        localStorage.setItem(SHOW_ENGLISH_KEY, String(nextVal));
       } catch {
         // Storage unavailable
       }
-      return next;
+      return nextVal;
     });
-  }, [glossHandle]);
+  }, []);
 
-  function chooseTranslation(next: Translation) {
-    if (next === translation) {
+  const chooseTranslation = useCallback(
+    (nextTr: Translation) => {
+      if (nextTr === "BSB") ensureBsb();
+      if (nextTr === translation) {
+        if (!showEnglish) toggleEnglish();
+        return;
+      }
+      setTranslation(nextTr);
       if (!showEnglish) toggleEnglish();
-      return;
-    }
-    setTranslation(next);
-    if (!showEnglish) toggleEnglish();
-    try {
-      localStorage.setItem(TRANSLATION_KEY, next);
-    } catch {
-      // Storage unavailable
-    }
-  }
+      try {
+        localStorage.setItem(TRANSLATION_KEY, nextTr);
+      } catch {
+        // Storage unavailable
+      }
+    },
+    [ensureBsb, showEnglish, toggleEnglish, translation],
+  );
 
   const toggleFurigana = useCallback(() => {
     pendingVerse.current = nearestVerse();
     setShowFurigana((prev) => {
-      const next = !prev;
+      const nextVal = !prev;
+      setRootDataset("furigana", String(nextVal));
       try {
-        localStorage.setItem(SHOW_FURIGANA_KEY, String(next));
+        localStorage.setItem(SHOW_FURIGANA_KEY, String(nextVal));
       } catch {
         // Storage unavailable
       }
-      return next;
+      return nextVal;
     });
   }, []);
 
   const toggleGlossHints = useCallback(() => {
     setShowGlossHints((prev) => {
-      const next = !prev;
+      const nextVal = !prev;
+      setRootDataset("glossHints", String(nextVal));
       try {
-        localStorage.setItem(SHOW_GLOSS_HINTS_KEY, String(next));
+        localStorage.setItem(SHOW_GLOSS_HINTS_KEY, String(nextVal));
       } catch {
         // Storage unavailable
       }
-      return next;
+      return nextVal;
     });
   }, []);
 
-  // Keyboard shortcuts for verse-by-verse reading
+  // Single delegated click handler for all clickable kanji tokens in the chapter
+  const handleArticleClick = useCallback(
+    (event: React.MouseEvent<HTMLElement>) => {
+      // Allow text selection/copying without opening a gloss popover
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed && selection.toString().trim()) {
+        return;
+      }
+      const target = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+        ".gloss-token[data-g]",
+      );
+      if (!target) return;
+      const glossKey = target.dataset.g;
+      if (!glossKey) return;
+
+      setGlossPopoverMounted(true);
+      if (!glosses && !glossLoading) ensureGlosses();
+
+      setActiveGloss((prev) =>
+        prev?.anchor === target
+          ? null
+          : { anchor: target, glossKey, ruby: target.dataset.r || undefined },
+      );
+    },
+    [ensureGlosses, glossLoading, glosses],
+  );
+
+  // Keyboard shortcuts for verse-by-verse and chapter-by-chapter reading
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -500,16 +698,18 @@ export function Reader({ data }: { data: ChapterPageData }) {
           target.tagName === "TEXTAREA" ||
           target.tagName === "SELECT" ||
           target.isContentEditable ||
-          target.closest('[data-slot="popover-content"]'))
+          target.closest('[data-slot="popover-content"]') ||
+          target.closest('[role="dialog"]'))
       ) {
         return;
       }
 
       if (event.key === "j" || event.key === "k") {
         event.preventDefault();
-        glossHandle.close();
+        setActiveGloss(null);
+        const current = activeVerseRef.current;
         const currentIndex = verseRanges.findIndex(
-          (range) => activeVerse >= range.start && activeVerse <= range.end,
+          (range) => current >= range.start && current <= range.end,
         );
         const delta = event.key === "j" ? 1 : -1;
         const targetIndex =
@@ -518,6 +718,16 @@ export function Reader({ data }: { data: ChapterPageData }) {
             : Math.max(0, Math.min(verseRanges.length - 1, currentIndex + delta));
         const targetRange = verseRanges[targetIndex];
         if (targetRange) jumpToVerse(targetRange.start);
+      } else if (event.key === "[" && previous) {
+        event.preventDefault();
+        router.push(chapterHref(previous.book, previous.chapter, editionId));
+      } else if (event.key === "]" && next) {
+        event.preventDefault();
+        router.push(chapterHref(next.book, next.chapter, editionId));
+      } else if (event.key === "/") {
+        event.preventDefault();
+        setSearchMounted(true);
+        setSearchOpen(true);
       } else if (event.key === "p") {
         event.preventDefault();
         toggleEnglish();
@@ -526,26 +736,31 @@ export function Reader({ data }: { data: ChapterPageData }) {
         toggleFurigana();
       } else if (hasEditions && event.key === "e") {
         event.preventDefault();
-        chooseEdition(edition.id === "taisho" ? "meiji" : "taisho");
+        chooseEdition(editionId === "taisho" ? "meiji" : "taisho");
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
-    activeVerse,
     chooseEdition,
+    editionId,
     hasEditions,
     hasFurigana,
-    edition.id,
-    glossHandle,
     jumpToVerse,
-    toggleFurigana,
+    next,
+    previous,
+    router,
     toggleEnglish,
+    toggleFurigana,
     verseRanges,
   ]);
 
   const currentEditionMeta = editionMeta[edition.id];
+  const handleSelectVerse = useCallback(
+    (v: number) => jumpToVerse(v, true),
+    [jumpToVerse],
+  );
 
   return (
     <div className="min-h-screen">
@@ -572,16 +787,30 @@ export function Reader({ data }: { data: ChapterPageData }) {
 
             <VerseNavigator
               book={book}
-              chapterNumber={chapter.number}
-              verseCounts={data.verseCounts}
-              activeVerse={activeVerse}
+              chapterNumber={chapterNumber}
+              activeVerseStore={activeVerseStore}
               editionId={editionId}
-              onSelectVerse={(v) => jumpToVerse(v, true)}
+              onSelectVerse={handleSelectVerse}
             />
           </div>
 
-          {/* Right: Parallel view + typography + theme */}
+          {/* Right: Search + Parallel view + typography + theme */}
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              className="size-8.5"
+              aria-label="Search Japanese or English scripture"
+              title="Search scripture (/)"
+              onPointerEnter={() => setSearchMounted(true)}
+              onClick={() => {
+                setSearchMounted(true);
+                setSearchOpen(true);
+              }}
+            >
+              <Search className="size-3.5" />
+            </Button>
+
             <Button
               variant={showEnglish ? "secondary" : "outline"}
               size="sm"
@@ -618,10 +847,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
         </div>
 
         {/* Reading progress hairline */}
-        <div
-          className="h-[2px] w-full bg-transparent"
-          aria-hidden
-        >
+        <div className="h-[2px] w-full bg-transparent" aria-hidden>
           <div
             ref={progressBarRef}
             className="h-full w-full origin-left bg-primary/70 will-change-transform"
@@ -632,7 +858,6 @@ export function Reader({ data }: { data: ChapterPageData }) {
 
       <div className="reader-stage">
         <main
-          data-english={showEnglish ? "true" : "false"}
           data-animate={animationsReady ? "true" : "false"}
           className="reader-main mx-auto px-4 pt-8 pb-24 sm:px-6 sm:pt-10"
         >
@@ -643,33 +868,34 @@ export function Reader({ data }: { data: ChapterPageData }) {
             <h1 className="flex flex-col items-center gap-3">
               <span
                 lang="ja"
-                className="flex items-center gap-3 font-['Furifont_Serif',serif] text-base tracking-[0.16em] text-primary before:h-px before:w-8 before:bg-primary/40 after:h-px after:w-8 after:bg-primary/40 sm:text-lg"
+                className="scripture-heading flex items-center gap-3 text-base tracking-[0.16em] text-primary before:h-px before:w-8 before:bg-primary/40 after:h-px after:w-8 after:bg-primary/40 sm:text-lg"
               >
                 {edition.book}
               </span>
               <span className="max-w-full min-[961px]:max-w-[43cqi] font-en-serif text-4xl leading-[1.06] tracking-tight text-balance sm:text-5xl">
                 {bookTitle(book)}
               </span>
-              <span className="sr-only">Chapter {chapter.number}</span>
+              <span className="sr-only">Chapter {chapterNumber}</span>
             </h1>
 
-            <nav aria-label="Choose a chapter" className="mt-6 flex items-center justify-center gap-2 sm:gap-3">
+            <nav
+              aria-label="Choose a chapter"
+              className="mt-6 flex items-center justify-center gap-2 sm:gap-3"
+            >
               <ChapterArrow
-                book={book}
                 direction="previous"
-                targetChapter={previousChapter}
+                target={previous}
                 editionId={editionId}
               />
               <ChapterPicker
                 book={book}
-                chapter={chapter.number}
+                chapter={chapterNumber}
                 count={chapterCount}
                 editionId={editionId}
               />
               <ChapterArrow
-                book={book}
                 direction="next"
-                targetChapter={nextChapter}
+                target={next}
                 editionId={editionId}
               />
             </nav>
@@ -681,38 +907,48 @@ export function Reader({ data }: { data: ChapterPageData }) {
           </section>
 
           <div className="mt-8">
-            <div
-              className={cn(
-                "flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3",
-                showEnglish && "md:grid md:grid-cols-[1.28fr_1fr] md:gap-0",
-              )}
-            >
+            <div className="reader-controls-bar flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-3 md:pl-9">
                 {hasEditions ? (
-                  <div className={selectorClass} role="group" aria-label="Japanese Bible edition">
-                    {chapter.editions.map((item) => (
+                  <div
+                    className={selectorClass}
+                    role="group"
+                    aria-label="Japanese Bible edition"
+                  >
+                    {(["taisho", "meiji"] as const).map((id) => (
                       <button
-                        key={item.id}
+                        key={id}
                         type="button"
                         className={optionClass}
-                        aria-pressed={item.id === edition.id}
-                        aria-label={`${editionMeta[item.id].title} (${item.label}), ${item.year}`}
-                        onClick={() => chooseEdition(item.id)}
+                        aria-pressed={id === editionId}
+                        aria-label={`${editionMeta[id].title} (${editionMeta[id].label}), ${editionMeta[id].year}`}
+                        onPointerEnter={id === "meiji" ? ensureMeiji : undefined}
+                        onClick={() => chooseEdition(id)}
                       >
-                        {editionMeta[item.id].shortTitle}
+                        {editionMeta[id].shortTitle}
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <span className="text-sm font-medium">{currentEditionMeta.shortTitle} {edition.year}</span>
+                  <span className="text-sm font-medium">
+                    {currentEditionMeta.shortTitle} {edition.year}
+                  </span>
                 )}
-                <span className="hidden text-sm text-muted-foreground sm:inline" lang="ja">
-                  {edition.label}{hasEditions && ` (${edition.year})`}
+                <span
+                  className="hidden text-sm text-muted-foreground sm:inline"
+                  lang="ja"
+                >
+                  {editionLoading ? "読み込み中…" : edition.label}
+                  {hasEditions && !editionLoading && ` (${edition.year})`}
                 </span>
               </div>
 
-              <div className={cn("flex items-center gap-3", showEnglish && "md:pl-7")}>
-                <div className={selectorClass} role="group" aria-label="English translation">
+              <div className="reader-en-controls flex items-center gap-3">
+                <div
+                  className={selectorClass}
+                  role="group"
+                  aria-label="English translation"
+                >
                   {(Object.keys(translations) as Translation[]).map((id) => (
                     <button
                       key={id}
@@ -720,6 +956,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                       className={optionClass}
                       aria-pressed={showEnglish && translation === id}
                       title={translations[id]}
+                      onPointerEnter={id === "BSB" ? ensureBsb : undefined}
                       onClick={() => chooseTranslation(id)}
                     >
                       {id}
@@ -734,152 +971,168 @@ export function Reader({ data }: { data: ChapterPageData }) {
               </div>
             </div>
 
-            {/* Verse-by-Verse Reader (continuous DOM across Parallel & Single Column) */}
+            {/* Verse-by-Verse Reader (delegated gloss clicks, continuous DOM) */}
             <article
               className={cn(
                 "mt-2 sm:mt-3",
-                !showGlossHints && "gloss-hints-off",
+                !hasFurigana && "edition-no-furigana",
               )}
+              onPointerDown={() => {
+                if (!glosses && !glossLoading) ensureGlosses();
+              }}
+              onClick={handleArticleClick}
             >
               {edition.paragraphs.map((paragraph, paragraphIndex) => (
                 <section
                   key={`${edition.id}-p-${paragraphIndex}`}
                   className={cn(
-                    paragraphIndex > 0 &&
-                      "mt-6 border-t border-border/45 pt-5",
+                    paragraphIndex > 0 && "mt-6 border-t border-border/45 pt-5",
                   )}
                 >
                   <div className="space-y-1">
-                    {paragraph.map((verse) => {
-                      const verseEnd = verse.end ?? verse.n;
-                      const isActive =
-                        activeVerse >= verse.n && activeVerse <= verseEnd;
-                      return (
-                        <VerseRow
-                          key={verse.n}
-                          verse={verse}
-                          editionId={edition.id}
-                          isActive={isActive}
-                          showEnglish={showEnglish}
-                          showFurigana={showFurigana}
-                          fontFace={fontFace}
-                          fontStep={fontStep}
-                          translation={translation}
-                          english={english}
-                          glosses={glosses}
-                          glossHandle={glossHandle}
-                          onJumpToVerse={jumpToVerse}
-                        />
-                      );
-                    })}
+                    {paragraph.map((verse) => (
+                      <VerseRow
+                        key={verse.n}
+                        verse={verse}
+                        showEnglish={showEnglish}
+                        translation={translation}
+                        english={english}
+                        onJumpToVerse={jumpToVerse}
+                      />
+                    ))}
                   </div>
                 </section>
               ))}
             </article>
           </div>
 
-        {/* Bottom Chapter Navigation */}
-        <nav
-          aria-label="Chapter navigation"
-          className="mt-14 flex items-center justify-between gap-3 border-t border-border/80 pt-8"
-        >
-          {previousChapter ? (
-            <Link
-              href={chapterHref(book, previousChapter, editionId)}
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "h-auto gap-2 px-4 py-2.5",
+          {/* Bottom Chapter Navigation (spans across book boundaries) */}
+          <nav
+            aria-label="Chapter navigation"
+            className="mt-14 flex items-center justify-between gap-3 border-t border-border/80 pt-8"
+          >
+            {previous ? (
+              <Link
+                href={chapterHref(previous.book, previous.chapter, editionId)}
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "lg" }),
+                  "h-auto gap-2 px-4 py-2.5",
+                )}
+              >
+                <ChevronLeft className="size-4 text-muted-foreground" />
+                <span className="text-left">
+                  <span className="block text-[0.65rem] tracking-wider text-muted-foreground uppercase">
+                    Previous
+                  </span>
+                  <span className="font-serif text-sm font-medium">
+                    <BookLabel book={previous.book} /> {previous.chapter}
+                  </span>
+                </span>
+              </Link>
+            ) : (
+              <div />
+            )}
+
+            <span className="hidden text-xs tracking-[0.18em] text-muted-foreground uppercase sm:inline">
+              Chapter {chapterNumber} / {chapterCount}
+            </span>
+
+            {next ? (
+              <Link
+                href={chapterHref(next.book, next.chapter, editionId)}
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "lg" }),
+                  "h-auto gap-2 px-4 py-2.5",
+                )}
+              >
+                <span className="text-right">
+                  <span className="block text-[0.65rem] tracking-wider text-muted-foreground uppercase">
+                    Next
+                  </span>
+                  <span className="font-serif text-sm font-medium">
+                    <BookLabel book={next.book} /> {next.chapter}
+                  </span>
+                </span>
+                <ChevronRight className="size-4 text-muted-foreground" />
+              </Link>
+            ) : (
+              <div />
+            )}
+          </nav>
+
+          {/* Lazy-Loaded Delegated Gloss Popover */}
+          {glossPopoverMounted && (
+            <Suspense fallback={null}>
+              <GlossPopover
+                active={activeGloss}
+                gloss={
+                  activeGloss && glosses
+                    ? glosses[activeGloss.glossKey]
+                    : undefined
+                }
+                loading={glossLoading || !glosses}
+                error={glossError}
+                fontFace={fontFace}
+                onClose={() => setActiveGloss(null)}
+              />
+            </Suspense>
+          )}
+
+          {/* Lazy-Loaded Full-Text Search Dialog */}
+          {searchMounted && (
+            <Suspense fallback={null}>
+              <SearchDialog
+                open={searchOpen}
+                onClose={() => setSearchOpen(false)}
+                editionId={editionId}
+              />
+            </Suspense>
+          )}
+
+          {/* Scholarly Colophon Footer */}
+          <footer className="mt-14 space-y-3 border-t border-border/70 pt-6 text-xs leading-relaxed text-muted-foreground sm:text-[0.8125rem]">
+            <p>
+              {hasEditions ? (
+                <>
+                  The Meiji New Testament (<span lang="ja">明治元訳</span>) is
+                  from 1880 (the Old Testament was completed in 1887). The Taishō
+                  Revision (<span lang="ja">大正改訳</span>) is from 1917. Both
+                  Japanese texts and the {translations[translation]} are in the
+                  public domain. The Meiji wording follows the public
+                  transcription of the 1904 New Testament (
+                  <span lang="ja">新約全書</span>). Furigana is rendered in
+                  modern kana while the base characters remain unchanged.
+                </>
+              ) : (
+                <>
+                  The Meiji Old Testament (<span lang="ja">明治元訳</span>, 1887)
+                  and the {translations[translation]} are in the public domain.
+                  Glosses show dictionary readings. The source text has no
+                  inline furigana.
+                </>
               )}
-            >
-              <ChevronLeft className="size-4 text-muted-foreground" />
-              <span className="text-left">
-                <span className="block text-[0.65rem] tracking-wider text-muted-foreground uppercase">
-                  Previous
-                </span>
-                <span className="font-serif text-sm font-medium">
-                  <BookLabel book={book} /> {previousChapter}
-                </span>
-              </span>
-            </Link>
-          ) : (
-            <div />
-          )}
-
-          <span className="hidden text-xs tracking-[0.18em] text-muted-foreground uppercase sm:inline">
-            Chapter {chapter.number} / {chapterCount}
-          </span>
-
-          {nextChapter ? (
-            <Link
-              href={chapterHref(book, nextChapter, editionId)}
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "h-auto gap-2 px-4 py-2.5",
-              )}
-            >
-              <span className="text-right">
-                <span className="block text-[0.65rem] tracking-wider text-muted-foreground uppercase">
-                  Next
-                </span>
-                <span className="font-serif text-sm font-medium">
-                  <BookLabel book={book} /> {nextChapter}
-                </span>
-              </span>
-              <ChevronRight className="size-4 text-muted-foreground" />
-            </Link>
-          ) : (
-            <div />
-          )}
-        </nav>
-
-        {/* Shared Interactive Gloss Popover */}
-        <Popover handle={glossHandle}>
-          {({ payload }) => (
-            <PopoverContent
-              className="w-[min(23rem,calc(100vw-1.5rem))] gap-3.5 p-4 shadow-lg"
-              align="start"
-              sideOffset={8}
-            >
-              {payload ? <GlossCard {...payload} fontFace={fontFace} /> : null}
-            </PopoverContent>
-          )}
-        </Popover>
-
-        {/* Scholarly Colophon Footer */}
-        <footer className="mt-14 space-y-3 border-t border-border/70 pt-6 text-xs leading-relaxed text-muted-foreground sm:text-[0.8125rem]">
-          <p>
-            {hasEditions ? <>The Meiji New Testament (<span lang="ja">明治元訳</span>) is from
-            1880 (the Old Testament was completed in 1887). The Taishō Revision
-            (<span lang="ja">大正改訳</span>) is from 1917. Both Japanese texts
-            and the {translations[translation]} are in the public domain.
-            The Meiji wording follows the public transcription of the 1904 New
-            Testament (<span lang="ja">新約全書</span>). Furigana is rendered in
-            modern kana while the base characters remain unchanged.</> : <>
-              The Meiji Old Testament (<span lang="ja">明治元訳</span>, 1887)
-              and the {translations[translation]} are in the public domain. Glosses show dictionary readings. The source text has no inline furigana.
-            </>}
-          </p>
-          <p>
-            Typefaces:{" "}
-            <a
-              className="underline decoration-border underline-offset-4 hover:text-foreground"
-              href="https://furifont.antfu.me/"
-            >
-              Furifont
-            </a>{" "}
-            serif and sans (SIL Open Font License, built from Source Han;
-            built-in furigana disabled so readings match this edition). English
-            dictionary glosses are shortened from{" "}
-            <a
-              className="underline decoration-border underline-offset-4 hover:text-foreground"
-              href="https://www.edrdg.org/jmdict/j_jmdict.html"
-            >
-              JMdict
-            </a>{" "}
-            and JMnedict (EDRDG) under CC BY-SA 4.0. Notes marked{" "}
-            <span lang="ja">文語の注</span> are study notes for literary
-            Japanese.
-          </p>
+            </p>
+            <p>
+              Typefaces:{" "}
+              <a
+                className="underline decoration-border underline-offset-4 hover:text-foreground"
+                href="https://furifont.antfu.me/"
+              >
+                Furifont
+              </a>{" "}
+              serif and sans (SIL Open Font License, built from Source Han;
+              built-in furigana disabled so readings match this edition).
+              English dictionary glosses are shortened from{" "}
+              <a
+                className="underline decoration-border underline-offset-4 hover:text-foreground"
+                href="https://www.edrdg.org/jmdict/j_jmdict.html"
+              >
+                JMdict
+              </a>{" "}
+              and JMnedict (EDRDG) under CC BY-SA 4.0. Notes marked{" "}
+              <span lang="ja">文語の注</span> are study notes for literary
+              Japanese.
+            </p>
           </footer>
         </main>
       </div>
@@ -898,74 +1151,70 @@ function ChapterPicker({
   count: number;
   editionId: Edition["id"];
 }) {
-  const current = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        data-popup-open={open ? "" : undefined}
         aria-label={`Choose chapter, currently chapter ${chapter} of ${count}`}
         className="flex h-11 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium shadow-xs transition-colors hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring data-popup-open:border-primary"
+        onPointerEnter={() => setMounted(true)}
+        onFocus={() => setMounted(true)}
+        onClick={() => {
+          setMounted(true);
+          setOpen((prev) => !prev);
+        }}
       >
-        <span>Chapter {chapter} <span className="font-normal text-muted-foreground">of {count}</span></span>
-        <ChevronDown className="size-4 text-primary transition-transform in-data-popup-open:rotate-180" />
-      </PopoverTrigger>
-      <PopoverContent
-        initialFocus={() => current.current}
-        className="max-h-[var(--available-height)] w-[min(20rem,100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl p-4 shadow-xl"
-      >
-        <PopoverTitle>{book} chapters</PopoverTitle>
-        <div className="grid grid-cols-5 gap-1.5">
-          {Array.from({ length: count }, (_, index) => {
-            const number = index + 1;
-            return number === chapter ? (
-              <button
-                key={number}
-                type="button"
-                ref={current}
-                aria-current="page"
-                aria-label={`Chapter ${number}`}
-                className="h-11 rounded-lg bg-primary font-medium text-primary-foreground"
-                onClick={() => setOpen(false)}
-              >
-                {number}
-              </button>
-            ) : (
-              <Link
-                key={number}
-                href={chapterHref(book, number, editionId)}
-                prefetch={false}
-                aria-label={`Chapter ${number}`}
-                onNavigate={() => setOpen(false)}
-                className="grid h-11 place-items-center rounded-lg bg-muted/50 font-medium transition-colors hover:bg-primary/15 hover:text-primary"
-              >
-                {number}
-              </Link>
-            );
-          })}
-        </div>
-      </PopoverContent>
-    </Popover>
+        <span>
+          Chapter {chapter}{" "}
+          <span className="font-normal text-muted-foreground">of {count}</span>
+        </span>
+        <ChevronDown
+          className={cn(
+            "size-4 text-primary transition-transform",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+      {mounted && (
+        <Suspense fallback={null}>
+          <ChapterPickerPanel
+            open={open}
+            onOpenChange={setOpen}
+            anchor={triggerRef.current}
+            book={book}
+            chapter={chapter}
+            count={count}
+            editionId={editionId}
+          />
+        </Suspense>
+      )}
+    </>
   );
 }
 
 function ChapterArrow({
-  book,
   direction,
-  targetChapter,
+  target,
   editionId,
 }: {
-  book: ChapterPageData["book"];
   direction: "previous" | "next";
-  targetChapter?: number;
+  target?: ChapterTarget;
   editionId: Edition["id"];
 }) {
   const Icon = direction === "previous" ? ChevronLeft : ChevronRight;
-  const label = targetChapter
-    ? `${direction === "previous" ? "Previous" : "Next"} chapter (${targetChapter})`
+  const label = target
+    ? `${direction === "previous" ? "Previous" : "Next"} chapter (${target.book} ${target.chapter})`
     : `No ${direction} chapter`;
 
-  if (!targetChapter) {
+  if (!target) {
     return (
       <Button
         variant="ghost"
@@ -981,8 +1230,9 @@ function ChapterArrow({
 
   return (
     <Link
-      href={chapterHref(book, targetChapter, editionId)}
+      href={chapterHref(target.book, target.chapter, editionId)}
       aria-label={label}
+      title={`${target.book} ${target.chapter} (${direction === "previous" ? "[" : "]"})`}
       className={cn(
         buttonVariants({ variant: "outline", size: "icon" }),
         "size-11 shrink-0 rounded-full bg-card text-primary hover:border-primary/60 hover:bg-primary hover:text-primary-foreground",
@@ -995,29 +1245,15 @@ function ChapterArrow({
 
 const VerseRow = memo(function VerseRow({
   verse,
-  editionId,
-  isActive,
   showEnglish,
-  showFurigana,
-  fontFace,
-  fontStep,
   translation,
   english,
-  glosses,
-  glossHandle,
   onJumpToVerse,
 }: {
-  verse: Verse;
-  editionId: Edition["id"];
-  isActive: boolean;
+  verse: CompactVerse;
   showEnglish: boolean;
-  showFurigana: boolean;
-  fontFace: ScriptureFace;
-  fontStep: number;
   translation: Translation;
   english: string[];
-  glosses: Record<string, Gloss>;
-  glossHandle: ReturnType<typeof createPopoverHandle<GlossPayload>>;
   onJumpToVerse: (verseNumber: number, updateHash?: boolean) => void;
 }) {
   const verseEnd = verse.end ?? verse.n;
@@ -1032,58 +1268,28 @@ const VerseRow = memo(function VerseRow({
       id={`v${verse.n}`}
       data-verse-anchor={verse.n}
       data-verse-end={verse.end}
-      data-active={isActive ? "true" : undefined}
+      data-active={verse.n === 1 ? "true" : undefined}
       className="verse-row parallel-grid group relative rounded-lg"
     >
       {/* Active / hover vertical accent indicator */}
       <span
         aria-hidden
-        className={cn(
-          "pointer-events-none absolute top-2 bottom-2 left-0 w-[2.5px] rounded-full transition-colors duration-200",
-          isActive
-            ? "bg-primary"
-            : "bg-transparent group-hover:bg-primary/35",
-        )}
+        className="pointer-events-none absolute top-2 bottom-2 left-0 w-[2.5px] rounded-full bg-transparent transition-colors duration-200 group-hover:bg-primary/35 group-data-[active=true]:bg-primary"
       />
 
       {/* Left column: Japanese Bungo verse */}
-      <div
-        className={cn(
-          "flex items-start gap-2.5 py-2.5 pr-3 pl-3.5 transition-[padding] duration-300 md:gap-3 md:py-3 md:pl-4",
-          showEnglish ? "md:pr-7" : "md:pr-5",
-        )}
-      >
+      <div className="ja-cell flex items-start gap-2.5 py-2.5 pr-3 pl-3.5 transition-[padding] duration-300 md:gap-3 md:py-3 md:pl-4">
         <button
           type="button"
           onClick={() => onJumpToVerse(verse.n, true)}
           aria-label={`Verse ${verseLabel}`}
-          className={cn(
-            "verse-mark min-w-6 shrink-0 cursor-pointer text-right text-xs font-medium whitespace-nowrap transition-colors sm:min-w-7",
-            showFurigana ? "pt-[0.88em]" : "pt-[0.45em]",
-            isActive
-              ? "font-semibold text-primary"
-              : "text-muted-foreground hover:text-foreground",
-          )}
+          className="verse-mark ja-verse-mark min-w-6 shrink-0 cursor-pointer text-right text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground group-data-[active=true]:font-semibold group-data-[active=true]:text-primary sm:min-w-7"
         >
           {verseLabel}
         </button>
-        <p
-          lang="ja"
-          className={cn(
-            "scripture min-w-0 flex-1 select-none",
-            fontFace === "sans" && "scripture-sans",
-            !showFurigana && "scripture-no-furigana",
-          )}
-          style={{ fontSize: SCRIPTURE_SIZES[fontStep] }}
-        >
-          {verse.tokens.map((token, tokenIndex) => (
-            <TokenView
-              key={`${verse.n}-${tokenIndex}`}
-              id={`${editionId}-${verse.n}-${tokenIndex}`}
-              token={token}
-              gloss={isClickable(token) ? glosses[token.g] : undefined}
-              handle={glossHandle}
-            />
+        <p lang="ja" className="scripture min-w-0 flex-1">
+          {verse.t.map((token, tokenIndex) => (
+            <CompactTokenView key={tokenIndex} token={token} />
           ))}
         </p>
       </div>
@@ -1097,21 +1303,8 @@ const VerseRow = memo(function VerseRow({
       >
         <div className="english-cell-clip">
           <div className="english-cell-inner pb-3 pr-3 pl-11 md:py-3 md:pr-4 md:pl-7">
-            <div
-              className={cn(
-                "border-l-2 border-border/65 pl-3.5 md:border-l-0 md:pl-0",
-                showFurigana ? "md:pt-[0.55em]" : "md:pt-[0.15em]",
-              )}
-            >
-              <p
-                className={cn(
-                  "scripture-en text-foreground/88",
-                  fontFace === "sans" && "scripture-en-sans",
-                )}
-                style={{
-                  fontSize: ENGLISH_SIZES[fontStep],
-                }}
-              >
+            <div className="en-verse-offset border-l-2 border-border/65 pl-3.5 md:border-l-0 md:pl-0">
+              <p className="scripture-en text-foreground/88">
                 {englishNumbers.map((num, idx) => (
                   <span key={num}>
                     {idx > 0 ? " " : null}
@@ -1121,11 +1314,8 @@ const VerseRow = memo(function VerseRow({
                       onClick={() => onJumpToVerse(num, true)}
                       aria-label={`${translation} verse ${num}`}
                       className={cn(
-                        "verse-mark mr-1.5 cursor-pointer align-super text-[0.68em] font-medium transition-colors",
+                        "verse-mark mr-1.5 cursor-pointer align-super text-[0.68em] font-medium text-muted-foreground transition-colors hover:text-foreground group-data-[active=true]:font-semibold group-data-[active=true]:text-primary",
                         idx === 0 && "hidden md:inline",
-                        isActive
-                          ? "font-semibold text-primary"
-                          : "text-muted-foreground hover:text-foreground",
                       )}
                     >
                       {num}
@@ -1142,130 +1332,26 @@ const VerseRow = memo(function VerseRow({
   );
 });
 
-const TokenView = memo(function TokenView({
-  id,
-  token,
-  gloss,
-  handle,
-}: {
-  id: string;
-  token: Token;
-  gloss?: Gloss;
-  handle: ReturnType<typeof createPopoverHandle<GlossPayload>>;
-}) {
-  const ruby = token.t === "word" ? token.r : undefined;
-  const payload = useMemo<GlossPayload | undefined>(
-    () => (gloss ? { gloss, ruby } : undefined),
-    [gloss, ruby],
-  );
-
-  if (!isClickable(token) || !gloss || !payload) return token.s;
-
-  const label = ruby ? `${token.s}、${ruby}` : token.s;
+function CompactTokenView({ token }: { token: CompactToken }) {
+  if (typeof token === "string") return token;
+  const [surface, glossKey, ruby] = token;
 
   return (
-    <PopoverTrigger
-      id={id}
-      handle={handle}
-      payload={payload}
-      nativeButton={false}
-      render={<span />}
+    <button
+      type="button"
       className="gloss-token"
-      aria-label={label}
+      data-g={glossKey}
+      data-r={ruby}
+      aria-haspopup="dialog"
     >
       {ruby ? (
         <ruby>
-          {token.s}
+          {surface}
           <rt>{ruby}</rt>
         </ruby>
       ) : (
-        token.s
+        surface
       )}
-    </PopoverTrigger>
-  );
-});
-
-function GlossCard({ gloss, ruby, fontFace }: GlossPayload & { fontFace: ScriptureFace }) {
-  const japaneseFont = fontFace === "sans" ? "scripture-sans" : "font-serif";
-  const query = encodeURIComponent(gloss.jisho);
-  const isNote = gloss.source === "note";
-
-  return (
-    <>
-      <PopoverHeader className="gap-1.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="rounded-md bg-muted px-1.5 py-0.5 text-[0.7rem] font-medium text-muted-foreground">
-            {gloss.pos}
-          </span>
-          <span
-            className={cn(
-              "rounded-md px-1.5 py-0.5 text-[0.7rem] font-medium",
-              isNote
-                ? "bg-note-surface text-note"
-                : "bg-secondary text-secondary-foreground",
-            )}
-          >
-            {sourceLabel[gloss.source]}
-            {isNote ? <span lang="ja"> · 文語の注</span> : null}
-          </span>
-        </div>
-
-        <div className="flex items-baseline gap-2.5 pt-0.5">
-          <PopoverTitle
-            className={cn(japaneseFont, "text-2xl leading-tight font-medium")}
-            lang="ja"
-          >
-            {gloss.lemma}
-          </PopoverTitle>
-          {gloss.reading && gloss.reading !== gloss.lemma ? (
-            <PopoverDescription
-              className={cn(japaneseFont, "text-base text-foreground/75")}
-              lang="ja"
-            >
-              {gloss.reading}
-            </PopoverDescription>
-          ) : null}
-        </div>
-
-        {ruby && ruby !== gloss.reading ? (
-          <p className="text-xs text-muted-foreground">
-            Reading here:{" "}
-            <span className={cn(japaneseFont, "text-foreground/85")} lang="ja">
-              {ruby}
-            </span>
-          </p>
-        ) : null}
-      </PopoverHeader>
-
-      {gloss.senses.length > 1 ? (
-        <ol className="list-decimal space-y-1 pl-4 text-sm leading-relaxed text-foreground/95 marker:text-muted-foreground">
-          {gloss.senses.map((sense) => (
-            <li key={sense}>{sense}</li>
-          ))}
-        </ol>
-      ) : (
-        <p className="text-sm leading-relaxed text-foreground/95">
-          {gloss.senses[0]}
-        </p>
-      )}
-
-      {gloss.note ? (
-        <p className="rounded-md border border-border/70 bg-muted/55 px-2.5 py-2 text-xs leading-relaxed text-muted-foreground">
-          {gloss.note}
-        </p>
-      ) : null}
-
-      <div className="border-t border-border/70 pt-2.5">
-        <a
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-primary underline-offset-4 hover:underline"
-          href={`https://jisho.org/search/${query}`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <span>Open &ldquo;{gloss.jisho}&rdquo; on Jisho</span>
-          <ExternalLink className="size-3" />
-        </a>
-      </div>
-    </>
+    </button>
   );
 }

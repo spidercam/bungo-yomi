@@ -1,12 +1,35 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { SwRegister } from "@/components/sw-register";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
+const SITE_URL = "https://www.seishostudy.org";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "文語読み — Classical Japanese & KJV or BSB Bible",
   description:
     "Read the complete classical Japanese Bible alongside the King James Version or Berean Standard Bible verse by verse.",
+  openGraph: {
+    type: "website",
+    siteName: "文語読み — Seisho Study",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+  },
 };
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f7f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#12192f" },
+  ],
+};
+
+// Synchronously apply saved reading preferences on <html> before first paint
+// to prevent layout shift and avoid downloading the wrong serif/sans font.
+const PREFERENCE_INIT_SCRIPT = `(function(){try{var d=document.documentElement.dataset,m=[["seisho-study-font-step-v2","bungo-yomi-font-step-v2","fontStep"],["seisho-study-font-face","bungo-yomi-font-face","fontFace"],["seisho-study-show-english","bungo-yomi-show-kjv","english"],["seisho-study-show-furigana","bungo-yomi-show-furigana","furigana"],["seisho-study-show-gloss-hints","bungo-yomi-show-gloss-hints","glossHints"],["seisho-study-translation","bungo-yomi-translation",""]];for(var i=0;i<m.length;i++){var k=m[i][0],l=m[i][1],a=m[i][2],v=localStorage.getItem(k);if(v===null){var lv=localStorage.getItem(l);if(lv!==null){v=lv;localStorage.setItem(k,lv);localStorage.removeItem(l);}}if(a&&v!==null){if(a==="fontStep"){var n=Number(v);if(n>=0&&n<=3&&Math.floor(n)===n)d[a]=String(n);}else if(a==="fontFace"){if(v==="serif"||v==="sans")d[a]=v;}else if(v==="false"){d[a]="false";}}}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -15,8 +38,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PREFERENCE_INIT_SCRIPT }} />
+      </head>
       <body className="antialiased">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <SwRegister />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -9,12 +9,16 @@ import {
   selectPnpm12,
 } from "../scripts/resolve-pnpm-pin.mjs";
 import {
+  adjacentChapter,
   bookNames,
   bookSlug,
   bookTitle,
+  chapterPath,
+  expandGloss,
   isClickable,
   testamentFor,
   testaments,
+  toCompactEdition,
 } from "../src/lib/chapter.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -90,6 +94,69 @@ describe("chapter helpers", () => {
       true,
     );
   });
+
+  it("navigates across book boundaries and formats chapter paths", () => {
+    const verseCounts = JSON.parse(
+      fs.readFileSync(path.join(root, "src/data/verse-counts.json"), "utf8"),
+    );
+    assert.equal(chapterPath("John", 1), "/");
+    assert.equal(chapterPath("John", 3), "/3/");
+    assert.equal(chapterPath("1 Corinthians", 13), "/1-corinthians/13/");
+
+    assert.equal(adjacentChapter("Genesis", 1, verseCounts, "previous"), undefined);
+    assert.deepEqual(adjacentChapter("Genesis", 50, verseCounts, "next"), {
+      book: "Exodus",
+      chapter: 1,
+    });
+    assert.deepEqual(adjacentChapter("John", 1, verseCounts, "previous"), {
+      book: "Luke",
+      chapter: 24,
+    });
+    assert.deepEqual(adjacentChapter("John", 21, verseCounts, "next"), {
+      book: "Acts",
+      chapter: 1,
+    });
+    assert.equal(adjacentChapter("Revelation", 22, verseCounts, "next"), undefined);
+  });
+
+  it("compacts editions and expands compact glosses cleanly", () => {
+    const compact = toCompactEdition({
+      id: "taisho",
+      label: "大正改訳",
+      year: "1917",
+      book: "ヨハネ傳福音書",
+      paragraphs: [
+        [
+          {
+            n: 1,
+            tokens: [
+              { t: "word", s: "太初", r: "はじめ", g: "太初|はじめ" },
+              { t: "text", s: "に" },
+              { t: "name", s: "イエス", g: "name|イエス" },
+            ],
+          },
+        ],
+      ],
+    });
+    assert.deepEqual(compact.paragraphs[0][0].t, [
+      ["太初", "太初|はじめ", "はじめ"],
+      "に",
+      ["イエス", "name|イエス"],
+    ]);
+
+    assert.deepEqual(
+      expandGloss({ l: "イエス", p: "name", s: ["Jesus"], src: "jmnedict" }),
+      {
+        lemma: "イエス",
+        reading: "イエス",
+        pos: "name",
+        senses: ["Jesus"],
+        source: "jmnedict",
+        jisho: "イエス",
+        note: "",
+      },
+    );
+  });
 });
 
 describe("generated scripture data integrity", () => {
@@ -145,5 +212,14 @@ describe("generated scripture data integrity", () => {
       });
     }
     assert.equal(totalChapters, 1189);
+
+    const verseCountsPath = path.join(root, "src/data/verse-counts.json");
+    assert.ok(fs.existsSync(verseCountsPath), "Missing src/data/verse-counts.json");
+    const verseCounts = JSON.parse(fs.readFileSync(verseCountsPath, "utf8"));
+    assert.equal(Object.keys(verseCounts).length, 66);
+    assert.equal(
+      Object.values(verseCounts).reduce((sum, chapters) => sum + chapters.length, 0),
+      1189,
+    );
   });
 });
