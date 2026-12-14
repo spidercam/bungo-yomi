@@ -1,6 +1,6 @@
 # 文語読み
 
-[Open the reader](https://spidercam.github.io/seisho-study/) to study classical Japanese alongside the King James Version (KJV) or the [Berean Standard Bible (BSB)](https://berean.bible/). The reader aligns all 39 Old Testament books and 27 New Testament books verse by verse, covering 1,189 chapters and 31,102 KJV verse numbers.
+[Open the reader](https://www.seishostudy.org/) to study classical Japanese alongside the King James Version (KJV) or the [Berean Standard Bible (BSB)](https://berean.bible/). The reader aligns all 39 Old Testament books and 27 New Testament books verse by verse, covering 1,189 chapters and 31,102 KJV verse numbers.
 
 ## Reading a passage
 
@@ -30,7 +30,7 @@ Choose **KJV** (the default) or **BSB** above the verses. Use the **Parallel** b
 
 Click a verse number or choose a verse in the passage menu, then copy the address. Scrolling and the `j` / `k` shortcuts update the header without changing the verse in the URL.
 
-Paths are relative to the site root. John 1 uses `/`, and later chapters of John use numeric paths such as [`/3/#v16`](https://spidercam.github.io/seisho-study/3/#v16). Other books use lowercase, hyphenated names, as in [`/1-corinthians/13/`](https://spidercam.github.io/seisho-study/1-corinthians/13/). For the Meiji edition, add `?ed=meiji` before the verse fragment, as in [Mark 16:20](https://spidercam.github.io/seisho-study/mark/16/?ed=meiji#v20).
+Paths are relative to the site root. John 1 uses `/`, and later chapters of John use numeric paths such as [`/3/#v16`](https://www.seishostudy.org/3/#v16). Other books use lowercase, hyphenated names, as in [`/1-corinthians/13/`](https://www.seishostudy.org/1-corinthians/13/). For the Meiji edition, add `?ed=meiji` before the verse fragment, as in [Mark 16:20](https://www.seishostudy.org/mark/16/?ed=meiji#v20).
 
 ## Local development
 
