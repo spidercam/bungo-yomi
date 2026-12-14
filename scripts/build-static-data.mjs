@@ -59,6 +59,7 @@ function main() {
   fs.mkdirSync(publicDataDir, { recursive: true });
 
   const verseCounts = {};
+  const japaneseBookNames = {};
   // Group search corpus into 5 manageable chunks (~300-650 KB gzipped each)
   // so full-text search streams results progressively without one huge file.
   const searchBuckets = {
@@ -76,6 +77,7 @@ function main() {
       fs.readFileSync(path.join(srcDataDir, `${slug}.json`), "utf8"),
     );
 
+    japaneseBookNames[name] = book.book;
     verseCounts[name] = book.chapters.map((chapter) => chapter.kjv.length);
 
     // 1. Per-book BSB asset (cached once per book across all its chapters)
@@ -151,6 +153,11 @@ function main() {
   for (const [key, data] of Object.entries(searchBuckets)) {
     writeJson(path.join(publicDataDir, "search", `${key}.json`), data);
   }
+
+  fs.writeFileSync(
+    path.join(srcDataDir, "japanese-book-names.json"),
+    JSON.stringify(japaneseBookNames, null, 2) + "\n",
+  );
 
   // Write shared verseCounts once (committed in src/data/) so it's never
   // duplicated in 1,189 HTML pages and book.ts doesn't need to parse 46 MB.

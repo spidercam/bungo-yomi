@@ -27,6 +27,9 @@ export function verseHash(verse: number): string {
 }
 
 export const shortNames: Partial<Record<BookName, string>> = {
+  Deuteronomy: "Deut.",
+  "1 Chronicles": "1 Chron.",
+  "2 Chronicles": "2 Chron.",
   Psalms: "Ps.",
   Proverbs: "Prov.",
   Ecclesiastes: "Eccl.",

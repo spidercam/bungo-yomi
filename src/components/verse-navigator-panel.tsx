@@ -16,6 +16,7 @@ import {
   shortNames,
   verseHash,
 } from "@/components/verse-navigator";
+import japaneseNames from "@/data/japanese-book-names.json";
 import { loadVerseCounts } from "@/lib/assets";
 import {
   bookNames,
@@ -24,6 +25,8 @@ import {
   type BookName,
   type Edition,
 } from "@/lib/chapter";
+
+const LANGUAGE_KEY = "seisho-study-book-language";
 
 export function VerseNavigatorPanel({
   open,
@@ -49,6 +52,23 @@ export function VerseNavigatorPanel({
   );
   const [selectedBook, setSelectedBook] = useState(book);
   const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
+  const [language, setLanguage] = useState<"en" | "ja">(() => {
+    try {
+      return localStorage.getItem(LANGUAGE_KEY) === "ja" ? "ja" : "en";
+    } catch {
+      return "en";
+    }
+  });
+  const japanese = language === "ja";
+
+  function bookLabel(name: BookName) {
+    return japanese ? (
+      <span lang="ja">{japaneseNames[name]}</span>
+    ) : (
+      <BookLabel book={name} />
+    );
+  }
+
   const [query, setQuery] = useState("");
   const selectedBookRef = useRef<HTMLButtonElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -77,6 +97,7 @@ export function VerseNavigatorPanel({
   const matches = filter
     ? bookNames.filter((name) => {
         if (name.toLowerCase().replaceAll(" ", "").includes(filter)) return true;
+        if (japaneseNames[name].includes(filter)) return true;
         const short = shortNames[name];
         return short
           ? short.toLowerCase().replace(/[\s.]/g, "").includes(filter)
@@ -122,11 +143,11 @@ export function VerseNavigatorPanel({
     if (open && !query) {
       selectedBookRef.current?.scrollIntoView({ block: "nearest" });
     }
-  }, [open, selectedBook, query]);
+  }, [open, selectedBook, query, language]);
 
   const current = selectedBook === book && selectedChapter === chapterNumber;
   const label =
-    "flex h-10 shrink-0 items-center px-3 pt-1 text-[11px] font-semibold tracking-widest text-muted-foreground uppercase sm:px-4";
+    "flex min-h-11 shrink-0 flex-wrap items-center px-3 pt-1 text-[11px] font-semibold tracking-widest text-muted-foreground uppercase sm:px-4";
   const cell =
     "flex h-10 items-center justify-center rounded-lg bg-muted/45 font-medium tabular-nums transition-colors hover:bg-primary/15 hover:text-primary focus-visible:outline-2 focus-visible:outline-ring [&[aria-current]]:bg-primary [&[aria-current]]:text-primary-foreground";
 
@@ -158,7 +179,7 @@ export function VerseNavigatorPanel({
             <input
               type="search"
               aria-label="Filter books"
-              placeholder="Search all books"
+              placeholder="Search books"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
@@ -176,13 +197,13 @@ export function VerseNavigatorPanel({
           </label>
           <button
             type="button"
-            className="flex min-h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-xs font-medium text-primary hover:bg-primary/15"
-            aria-label={`Show verses for current passage, ${book} ${chapterNumber}:${activeVerse}`}
+            className="flex min-h-9 max-w-1/2 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-xs font-medium text-primary hover:bg-primary/15"
+            aria-label={`Show verses for current passage, ${japanese ? japaneseNames[book] : book} ${chapterNumber}:${activeVerse}`}
             onClick={() => showPassage(book, chapterNumber)}
           >
             <LocateFixed className="size-4 shrink-0" />
             <span>
-              <BookLabel book={book} /> {chapterNumber}:{activeVerse}
+              {bookLabel(book)} {chapterNumber}:{activeVerse}
             </span>
           </button>
         </div>
@@ -217,9 +238,39 @@ export function VerseNavigatorPanel({
             </button>
           ))}
         </div>
-        <div className="grid h-[24.5rem] min-h-0 grid-cols-[36%_1fr]">
+        <div className="grid h-[24.5rem] min-h-0 grid-cols-[42%_1fr] sm:grid-cols-[36%_1fr]">
           <div className="flex min-h-0 flex-col border-r bg-muted/25">
-            <h3 className={label}>{filter ? "Results" : "Books"}</h3>
+            <div
+              role="group"
+              aria-label="Book name language"
+              className="mx-1.5 mt-2 flex shrink-0 rounded-lg bg-muted p-0.5"
+            >
+              {(["en", "ja"] as const).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  lang={lang}
+                  aria-label={lang === "en" ? "English" : "日本語"}
+                  aria-pressed={language === lang}
+                  className="h-8 flex-1 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-popover aria-pressed:text-primary aria-pressed:shadow-sm"
+                  onClick={() => {
+                    setLanguage(lang);
+                    try {
+                      localStorage.setItem(LANGUAGE_KEY, lang);
+                    } catch {
+                      // The picker still works when storage is unavailable.
+                    }
+                  }}
+                >
+                  {lang === "ja" ? "日本語" : (
+                    <>
+                      <span className="sm:hidden">EN</span>
+                      <span className="hidden sm:inline">English</span>
+                    </>
+                  )}
+                </button>
+              ))}
+            </div>
             <div
               className="overflow-y-auto overscroll-contain p-1.5"
               role="group"
@@ -230,15 +281,14 @@ export function VerseNavigatorPanel({
                   key={name}
                   type="button"
                   ref={name === selectedBook ? selectedBookRef : undefined}
-                  aria-label={name}
+                  aria-label={japanese ? japaneseNames[name] : name}
+                  lang={language}
                   aria-current={name === book ? "true" : undefined}
                   aria-pressed={name === selectedBook}
-                  className="flex min-h-11 w-full items-center justify-between gap-1 rounded-lg px-2 text-left text-[13px] font-medium wrap-anywhere transition-colors hover:bg-muted aria-pressed:bg-primary/12 aria-pressed:text-primary sm:px-3 sm:text-sm"
+                  className="flex min-h-11 w-full items-center justify-between gap-1 rounded-lg px-1.5 py-1 text-left text-[13px] font-medium wrap-anywhere transition-colors hover:bg-muted aria-pressed:bg-primary/12 aria-pressed:text-primary sm:px-3 sm:text-sm"
                   onClick={() => showPassage(name, null)}
                 >
-                  <span>
-                    <BookLabel book={name} />
-                  </span>
+                  <span>{bookLabel(name)}</span>
                   {filter && (
                     <span className="text-[10px] text-muted-foreground">
                       {testamentFor(name) === testaments[0] ? "OT" : "NT"}
@@ -266,7 +316,7 @@ export function VerseNavigatorPanel({
             {selectedChapter === null ? (
               <h3 className={label} aria-live="polite">
                 <span className="mr-2 text-sm font-semibold tracking-normal text-foreground normal-case">
-                  <BookLabel book={selectedBook} />
+                  {bookLabel(selectedBook)}
                 </span>
                 {selectedBookCounts ? (
                   <span className="text-[10px] tracking-wide sm:text-[11px]">
@@ -288,7 +338,7 @@ export function VerseNavigatorPanel({
                   >
                     <ChevronLeft className="size-4" />
                     <span>
-                      <BookLabel book={selectedBook} /> {selectedChapter}
+                      {bookLabel(selectedBook)} {selectedChapter}
                     </span>
                   </button>
                   <Link
@@ -315,7 +365,7 @@ export function VerseNavigatorPanel({
                     className="px-3 pt-1 text-[11px] font-semibold tracking-widest text-muted-foreground uppercase sm:px-4"
                   >
                     <span className="sr-only">
-                      {selectedBook} {selectedChapter}{" "}
+                      {bookLabel(selectedBook)} {selectedChapter}{" "}
                     </span>
                     {selectedBookCounts[selectedChapter - 1]} verses
                   </h3>

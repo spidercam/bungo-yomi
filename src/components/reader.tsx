@@ -1006,19 +1006,19 @@ export function Reader({ data }: { data: ChapterPageData }) {
           {/* Bottom Chapter Navigation (spans across book boundaries) */}
           <nav
             aria-label="Chapter navigation"
-            className="mt-14 flex items-center justify-between gap-3 border-t border-border/80 pt-8"
+            className="mt-14 flex items-center justify-between gap-1 border-t border-border/80 pt-8"
           >
             {previous ? (
               <Link
                 href={chapterHref(previous.book, previous.chapter, editionId)}
                 className={cn(
                   buttonVariants({ variant: "outline", size: "lg" }),
-                  "h-auto gap-2 px-4 py-2.5",
+                  "h-11 gap-1 px-2 sm:gap-2 sm:px-4",
                 )}
               >
                 <ChevronLeft className="size-4 text-muted-foreground" />
-                <span className="text-left">
-                  <span className="block text-[0.65rem] tracking-wider text-muted-foreground uppercase">
+                <span className="flex items-baseline gap-1.5">
+                  <span className="max-[420px]:sr-only text-[0.65rem] tracking-wider text-muted-foreground uppercase">
                     Previous
                   </span>
                   <span className="font-serif text-sm font-medium">
@@ -1030,7 +1030,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
               <div />
             )}
 
-            <span className="hidden text-xs tracking-[0.18em] text-muted-foreground uppercase sm:inline">
+            <span className="hidden text-xs tracking-[0.18em] text-muted-foreground uppercase md:inline">
               Chapter {chapterNumber} / {chapterCount}
             </span>
 
@@ -1039,11 +1039,11 @@ export function Reader({ data }: { data: ChapterPageData }) {
                 href={chapterHref(next.book, next.chapter, editionId)}
                 className={cn(
                   buttonVariants({ variant: "outline", size: "lg" }),
-                  "h-auto gap-2 px-4 py-2.5",
+                  "h-11 gap-1 px-2 sm:gap-2 sm:px-4",
                 )}
               >
-                <span className="text-right">
-                  <span className="block text-[0.65rem] tracking-wider text-muted-foreground uppercase">
+                <span className="flex items-baseline gap-1.5">
+                  <span className="max-[420px]:sr-only text-[0.65rem] tracking-wider text-muted-foreground uppercase">
                     Next
                   </span>
                   <span className="font-serif text-sm font-medium">
