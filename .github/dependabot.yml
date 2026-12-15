@@ -5,6 +5,7 @@
 # still open (dependabot-core#4830), and the draft that would update pnpm
 # itself (#7298) was closed without merging. .github/workflows/pnpm-pin.yml
 # opens the pin pull request on this same schedule.
+# mise.toml is not a Dependabot ecosystem, so it is left unchanged.
 
 version: 2
 updates:
@@ -21,22 +22,16 @@ updates:
     cooldown:
       default-days: 3
     ignore:
-      # Stay on TypeScript 5.x for now.
+      # Major TypeScript upgrades are reviewed by hand.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
     groups:
-      next:
+      npm-minor-patch:
         patterns:
-          - next
-          - react
-          - react-dom
-          - "@types/react"
-          - "@types/react-dom"
-      tailwind:
-        patterns:
-          - tailwindcss
-          - "@tailwindcss/*"
-          - tw-animate-css
+          - "*"
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: github-actions
     directory: /
@@ -48,7 +43,12 @@ updates:
     open-pull-requests-limit: 3
     commit-message:
       prefix: deps
+    cooldown:
+      default-days: 3
     groups:
-      github-actions:
+      github-actions-minor-patch:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch
