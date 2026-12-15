@@ -18,6 +18,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Columns2,
+  Heart,
   Search,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -1130,6 +1131,13 @@ export function Reader({ data }: { data: ChapterPageData }) {
               <span lang="ja">文語の注</span> are study notes for literary
               Japanese.
             </p>
+            <Link
+              href="/support/"
+              className="inline-flex items-center gap-1.5 py-2 font-medium text-primary hover:underline hover:underline-offset-4"
+            >
+              <Heart aria-hidden className="size-4" />
+              Support Seisho Study
+            </Link>
           </footer>
         </main>
       </div>

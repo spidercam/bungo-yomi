@@ -8,7 +8,7 @@ const SITE_URL = "https://www.seishostudy.org";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const verseCounts = getVerseCounts();
-  const entries: MetadataRoute.Sitemap = [];
+  const entries: MetadataRoute.Sitemap = [{ url: `${SITE_URL}/support/` }];
 
   for (const book of bookNames) {
     const chapters = verseCounts[book].length;
