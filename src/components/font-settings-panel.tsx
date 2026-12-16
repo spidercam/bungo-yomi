@@ -1,14 +1,19 @@
 "use client";
 
+import type * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent } from "@/components/ui/popover";
+import {
+  isAnchorOutsidePress,
+  Popover,
+  PopoverContent,
+} from "@/components/ui/popover";
 import { SCRIPTURE_SIZES, type ScriptureFace } from "@/components/font-size";
 import { cn } from "@/lib/utils";
 
 export function FontSettingsPanel({
   open,
   onOpenChange,
-  anchor,
+  anchorRef,
   hasStudyAids,
   hasFurigana,
   hasEditions,
@@ -23,7 +28,7 @@ export function FontSettingsPanel({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  anchor: HTMLElement | null;
+  anchorRef: React.RefObject<HTMLElement | null>;
   hasStudyAids: boolean;
   hasFurigana: boolean;
   hasEditions: boolean;
@@ -40,9 +45,18 @@ export function FontSettingsPanel({
   const atMax = step >= SCRIPTURE_SIZES.length - 1;
 
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
+    <Popover
+      open={open}
+      onOpenChange={(nextOpen, eventDetails) => {
+        if (!nextOpen && isAnchorOutsidePress(eventDetails, anchorRef.current)) {
+          return;
+        }
+        onOpenChange(nextOpen);
+      }}
+    >
       <PopoverContent
-        anchor={anchor}
+        anchor={anchorRef}
+        finalFocus={anchorRef}
         align="end"
         sideOffset={8}
         className="max-h-[var(--available-height)] w-76 gap-4 overflow-y-auto p-4"
@@ -69,20 +83,30 @@ export function FontSettingsPanel({
                 A−
               </span>
             </Button>
-            <div className="flex flex-1 justify-center gap-2" aria-hidden>
+            <div
+              className="flex flex-1 items-center justify-center gap-0.5"
+              role="group"
+              aria-label="Choose text size step"
+            >
               {SCRIPTURE_SIZES.map((_, index) => (
                 <button
                   key={index}
                   type="button"
-                  tabIndex={-1}
+                  aria-label={`Text size ${index + 1} of ${SCRIPTURE_SIZES.length}`}
+                  aria-pressed={index === step}
                   onClick={() => onStep(index)}
-                  className={cn(
-                    "h-1.5 rounded-full transition-all",
-                    index === step
-                      ? "w-5 bg-primary"
-                      : "w-1.5 bg-border hover:bg-muted-foreground/50",
-                  )}
-                />
+                  className="flex h-7 min-w-6 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "h-1.5 rounded-full transition-all",
+                      index === step
+                        ? "w-5 bg-primary"
+                        : "w-1.5 bg-border hover:bg-muted-foreground/50",
+                    )}
+                  />
+                </button>
               ))}
             </div>
             <Button
@@ -154,11 +178,11 @@ export function FontSettingsPanel({
         <div className="border-t border-border/80 pt-2.5 text-[0.7rem] leading-relaxed text-muted-foreground">
           <span className="font-medium text-foreground/80">Shortcuts:</span>{" "}
           <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">
-            J
+            j
           </kbd>
           /
           <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">
-            K
+            k
           </kbd>{" "}
           verse ·{" "}
           <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">
@@ -174,15 +198,15 @@ export function FontSettingsPanel({
           </kbd>{" "}
           search ·{" "}
           <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">
-            P
+            p
           </kbd>{" "}
-          English
+          parallel
           {hasFurigana && (
             <>
               {" "}
               ·{" "}
               <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">
-                F
+                f
               </kbd>{" "}
               furigana
             </>
@@ -192,7 +216,7 @@ export function FontSettingsPanel({
               {" "}
               ·{" "}
               <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">
-                E
+                e
               </kbd>{" "}
               edition
             </>

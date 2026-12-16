@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "characters": "22ea01bb0140c60a6ab4d45127ea0e9596b12a8b977d69d33a0da13e2dcaf5b3",
   "sans-00.woff2": "75bcc4b073d009d67846b34cd38f5bd41ca0d812119ba39c8ccf8412d5a55a46",
   "sans-01.woff2": "414884d2e7b6344875688368e6e8fa61b406482dea016c0a6b2fea7c2b012d52",
@@ -121,5 +121,6 @@
   "serif-58.woff2": "422c4ad2c22f7969e4cbe628dfee15d3aa29161a09a20bbfb579a761dd3ad971",
   "NotoSansTC.woff2": "2e66fe1b706f9dba2e7d0c586a76c986ba38f88c2720cca2f272ffc12216cffa",
   "NotoSerifTC.woff2": "049557bcab01fb2b03acd1e20ed939a7296fc2dc6211cd2477be7dd7ceb06ea4",
-  "fonts.css": "ea08c2b60602f246609cea6b30dbffb1a7b571832ff3496fd8a48a34adc4464f"
+  "fonts-sans.css": "368ef2574bd84318f8bd647d3259e0955de304698e046530b5fd432951aca3b4",
+  "fonts-serif.css": "b03cee64e493cd4c5873682ac86ec889d0ea4c2f133231ccd6d18af4b226052a"
 }

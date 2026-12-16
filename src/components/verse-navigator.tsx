@@ -4,27 +4,16 @@ import { lazy, Suspense, useRef, useState, useSyncExternalStore } from "react";
 import { BookOpen, ChevronDown } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { loadVerseCounts } from "@/lib/assets";
-import { chapterPath, type BookName, type Edition } from "@/lib/chapter";
+import { chapterHref, verseHash, type BookName } from "@/lib/chapter";
 import { cn } from "@/lib/utils";
+
+export { chapterHref, verseHash };
 
 const VerseNavigatorPanel = lazy(() =>
   import("@/components/verse-navigator-panel").then((mod) => ({
     default: mod.VerseNavigatorPanel,
   })),
 );
-
-export function chapterHref(
-  book: BookName,
-  chapterNumber: number,
-  editionId: Edition["id"],
-): string {
-  const pathname = chapterPath(book, chapterNumber);
-  return editionId === "meiji" ? `${pathname}?ed=meiji` : pathname;
-}
-
-export function verseHash(verse: number): string {
-  return verse === 1 ? "" : `#v${verse}`;
-}
 
 export const shortNames: Partial<Record<BookName, string>> = {
   Deuteronomy: "Deut.",
@@ -77,13 +66,13 @@ export function VerseNavigator({
   book,
   chapterNumber,
   activeVerseStore,
-  editionId,
+  preferMeiji,
   onSelectVerse,
 }: {
   book: BookName;
   chapterNumber: number;
   activeVerseStore: ActiveVerseStore;
-  editionId: Edition["id"];
+  preferMeiji: boolean;
   onSelectVerse: (verse: number) => void;
 }) {
   const activeVerse = useSyncExternalStore(
@@ -120,7 +109,7 @@ export function VerseNavigator({
           setOpen((prev) => !prev);
         }}
       >
-        <BookOpen className="hidden size-3.5 text-primary min-[420px]:block" />
+        <BookOpen aria-hidden className="hidden size-3.5 text-primary min-[420px]:block" />
         <span className="font-serif text-sm max-[360px]:text-xs font-medium">
           <BookLabel book={book} /> {chapterNumber}
           <span className="text-muted-foreground">:</span>
@@ -129,6 +118,7 @@ export function VerseNavigator({
           </span>
         </span>
         <ChevronDown
+          aria-hidden
           className={cn(
             "size-3.5 max-[360px]:hidden text-muted-foreground transition-transform",
             open && "rotate-180",
@@ -141,11 +131,11 @@ export function VerseNavigator({
           <VerseNavigatorPanel
             open={open}
             onOpenChange={setOpen}
-            anchor={triggerRef.current}
+            anchorRef={triggerRef}
             book={book}
             chapterNumber={chapterNumber}
             activeVerse={activeVerse}
-            editionId={editionId}
+            preferMeiji={preferMeiji}
             onSelectVerse={onSelectVerse}
           />
         </Suspense>

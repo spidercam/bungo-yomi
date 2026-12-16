@@ -5,7 +5,7 @@ import { bookNames, bookSlug } from "@/lib/chapter";
 
 export const dynamicParams = false;
 
-const books = bookNames.filter((book) => book !== "John");
+const books = bookNames;
 
 export function generateStaticParams() {
   return books.flatMap((book) =>

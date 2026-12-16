@@ -1,22 +1,43 @@
 import type { Metadata, Viewport } from "next";
 import { SwRegister } from "@/components/sw-register";
 import { ThemeProvider } from "@/components/theme-provider";
+import { SITE_URL, withBasePath } from "@/lib/site";
 import "./globals.css";
-
-const SITE_URL = "https://www.seishostudy.org";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Seisho Study — Classical Japanese & KJV or BSB Bible",
   description:
     "Read the complete classical Japanese Bible alongside the King James Version or Berean Standard Bible verse by verse.",
+  icons: {
+    icon: [
+      { url: withBasePath("/icon.svg"), type: "image/svg+xml" },
+      { url: withBasePath("/icon-192.png"), sizes: "192x192", type: "image/png" },
+    ],
+    apple: [
+      {
+        url: withBasePath("/apple-touch-icon.png"),
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
   openGraph: {
     type: "website",
     siteName: "Seisho Study",
     locale: "en_US",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Seisho Study — Classical Japanese & English Parallel Bible",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: ["/og-image.png"],
   },
 };
 

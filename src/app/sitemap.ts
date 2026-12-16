@@ -1,14 +1,19 @@
 import type { MetadataRoute } from "next";
 import { getVerseCounts } from "@/lib/book";
 import { bookNames, chapterPath } from "@/lib/chapter";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-const SITE_URL = "https://www.seishostudy.org";
-
 export default function sitemap(): MetadataRoute.Sitemap {
   const verseCounts = getVerseCounts();
-  const entries: MetadataRoute.Sitemap = [{ url: `${SITE_URL}/support/` }];
+  const entries: MetadataRoute.Sitemap = [
+    {
+      url: `${SITE_URL}/support/`,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+  ];
 
   for (const book of bookNames) {
     const chapters = verseCounts[book].length;

@@ -1,35 +1,49 @@
 "use client";
 
+import type * as React from "react";
 import Link from "next/link";
 import { useRef } from "react";
-import { Popover, PopoverContent, PopoverTitle } from "@/components/ui/popover";
-import { chapterHref } from "@/components/verse-navigator";
-import type { BookName, Edition } from "@/lib/chapter";
+import {
+  isAnchorOutsidePress,
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+} from "@/components/ui/popover";
+import { chapterHref, type BookName } from "@/lib/chapter";
 
 export function ChapterPickerPanel({
   open,
   onOpenChange,
-  anchor,
+  anchorRef,
   book,
   chapter,
   count,
-  editionId,
+  preferMeiji,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  anchor: HTMLElement | null;
+  anchorRef: React.RefObject<HTMLElement | null>;
   book: BookName;
   chapter: number;
   count: number;
-  editionId: Edition["id"];
+  preferMeiji: boolean;
 }) {
   const current = useRef<HTMLButtonElement>(null);
 
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
+    <Popover
+      open={open}
+      onOpenChange={(nextOpen, eventDetails) => {
+        if (!nextOpen && isAnchorOutsidePress(eventDetails, anchorRef.current)) {
+          return;
+        }
+        onOpenChange(nextOpen);
+      }}
+    >
       <PopoverContent
-        anchor={anchor}
+        anchor={anchorRef}
         initialFocus={() => current.current}
+        finalFocus={anchorRef}
         className="max-h-[var(--available-height)] w-[min(20rem,100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl p-4 shadow-xl"
       >
         <PopoverTitle>{book} chapters</PopoverTitle>
@@ -51,7 +65,7 @@ export function ChapterPickerPanel({
             ) : (
               <Link
                 key={number}
-                href={chapterHref(book, number, editionId)}
+                href={chapterHref(book, number, preferMeiji)}
                 prefetch={false}
                 aria-label={`Chapter ${number}`}
                 onNavigate={() => onOpenChange(false)}

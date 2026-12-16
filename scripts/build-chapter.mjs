@@ -968,7 +968,7 @@ function buildOldTestamentBook(id, title, chapterCount) {
   });
   fs.writeFileSync(
     path.join(root, `src/data/${id}.json`),
-    JSON.stringify({ book: title, chapters, glosses: bookGlosses }) + "\n",
+    `${JSON.stringify({ book: title, chapters, glosses: bookGlosses })}\n`,
   );
 }
 

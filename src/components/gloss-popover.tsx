@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { ExternalLink } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ExternalLink, RotateCw } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -31,6 +31,7 @@ export function GlossPopover({
   loading,
   error,
   fontFace,
+  onRetry,
   onClose,
 }: {
   active: ActiveGloss | null;
@@ -38,8 +39,14 @@ export function GlossPopover({
   loading: boolean;
   error: boolean;
   fontFace: ScriptureFace;
+  onRetry: () => void;
   onClose: () => void;
 }) {
+  const lastAnchorRef = useRef<HTMLElement | null>(null);
+  if (active?.anchor) {
+    lastAnchorRef.current = active.anchor;
+  }
+
   // Mirror Base UI's data-popup-open attribute on the delegated trigger element
   // so active word styling stays identical without mounting 500+ PopoverTriggers.
   useEffect(() => {
@@ -56,12 +63,27 @@ export function GlossPopover({
   return (
     <Popover
       open={Boolean(active)}
-      onOpenChange={(open) => {
-        if (!open) onClose();
+      onOpenChange={(open, eventDetails) => {
+        if (open) return;
+        // Let delegated click on a gloss token handle toggling or switching tokens
+        // cleanly without closing on pointerdown and reopening on click.
+        if (eventDetails.reason === "outside-press") {
+          const target = eventDetails.event?.target;
+          if (
+            target instanceof Element &&
+            target.closest(".gloss-token[data-g]")
+          ) {
+            return;
+          }
+        }
+        onClose();
       }}
     >
       <PopoverContent
         anchor={active?.anchor}
+        finalFocus={(closeType) =>
+          closeType === "keyboard" ? lastAnchorRef.current : false
+        }
         className="w-[min(23rem,calc(100vw-1.5rem))] gap-3.5 p-4 shadow-lg"
         align="start"
         sideOffset={8}
@@ -69,9 +91,19 @@ export function GlossPopover({
         {gloss ? (
           <GlossCard gloss={gloss} ruby={active?.ruby} fontFace={fontFace} />
         ) : error ? (
-          <p className="text-sm text-muted-foreground">
-            Could not load dictionary entry. Try again.
-          </p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              Could not load dictionary entry.
+            </p>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted"
+            >
+              <RotateCw className="size-3" aria-hidden />
+              Retry
+            </button>
+          </div>
         ) : loading ? (
           <p className="text-sm text-muted-foreground">Loading gloss…</p>
         ) : null}
@@ -166,7 +198,7 @@ function GlossCard({
           rel="noreferrer"
         >
           <span>Open &ldquo;{gloss.jisho}&rdquo; on Jisho</span>
-          <ExternalLink className="size-3" />
+          <ExternalLink className="size-3" aria-hidden />
         </a>
       </div>
     </>

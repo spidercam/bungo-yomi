@@ -3,6 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import {
+  buildSearchChapterTuple,
+  compactGloss,
+  extractEditionReadingVerses,
+} from "../scripts/build-static-data.mjs";
+import {
   currentPnpmPin,
   pinPackageManager,
   restorePnpmSpecifier,
@@ -13,12 +18,18 @@ import {
   bookNames,
   bookSlug,
   bookTitle,
+  chapterHref,
   chapterPath,
   expandGloss,
+  findMatchingJaVerse,
+  getAlignedSecondaryVerses,
   isClickable,
+  meijiBookNames,
+  normalizeJapaneseSearch,
   testamentFor,
   testaments,
   toCompactEdition,
+  verseHash,
 } from "../src/lib/chapter.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -156,6 +167,134 @@ describe("chapter helpers", () => {
         note: "",
       },
     );
+  });
+
+  it("formats chapterHref without leaking ?ed=meiji onto Old Testament links", () => {
+    assert.equal(chapterHref("Genesis", 1, true), "/genesis/1/");
+    assert.equal(chapterHref("Malachi", 4, true), "/malachi/4/");
+    assert.equal(chapterHref("John", 1, false), "/");
+    assert.equal(chapterHref("John", 1, true), "/?ed=meiji");
+    assert.equal(chapterHref("John", 3, true), "/3/?ed=meiji");
+    assert.equal(chapterHref("Mark", 16, true), "/mark/16/?ed=meiji");
+    assert.equal(chapterHref("Mark", 16, false), "/mark/16/");
+    assert.equal(verseHash(1), "");
+    assert.equal(verseHash(16), "#v16");
+  });
+
+  it("matches combined Japanese verses accurately during English search", () => {
+    const jaVerses = [
+      [1, "v1 text"],
+      [2, "v2-4 combined text", 4],
+      [5, "v5 text"],
+    ];
+    assert.deepEqual(findMatchingJaVerse(jaVerses, 1), [1, "v1 text"]);
+    assert.deepEqual(findMatchingJaVerse(jaVerses, 2), [2, "v2-4 combined text", 4]);
+    assert.deepEqual(findMatchingJaVerse(jaVerses, 3), [2, "v2-4 combined text", 4]);
+    assert.deepEqual(findMatchingJaVerse(jaVerses, 4), [2, "v2-4 combined text", 4]);
+    assert.deepEqual(findMatchingJaVerse(jaVerses, 5), [5, "v5 text"]);
+  });
+
+  it("aligns Taisho and Meiji verses across split and combined ranges", () => {
+    // Primary split (1, 2) vs Secondary combined (1-2)
+    const secondaryCombined = [{ n: 1, end: 2, t: ["combined"] }, { n: 3, t: ["v3"] }];
+    assert.deepEqual(
+      getAlignedSecondaryVerses({ n: 1, t: ["p1"] }, secondaryCombined),
+      { verses: [{ n: 1, end: 2, t: ["combined"] }] },
+    );
+    assert.deepEqual(
+      getAlignedSecondaryVerses({ n: 2, t: ["p2"] }, secondaryCombined),
+      { verses: [], continuedFrom: 1 },
+    );
+    assert.deepEqual(
+      getAlignedSecondaryVerses({ n: 3, t: ["p3"] }, secondaryCombined),
+      { verses: [{ n: 3, t: ["v3"] }] },
+    );
+
+    // Primary combined (5-6) vs Secondary split (5, 6)
+    const secondarySplit = [{ n: 5, t: ["s5"] }, { n: 6, t: ["s6"] }];
+    assert.deepEqual(
+      getAlignedSecondaryVerses({ n: 5, end: 6, t: ["p5-6"] }, secondarySplit),
+      { verses: [{ n: 5, t: ["s5"] }, { n: 6, t: ["s6"] }] },
+    );
+  });
+
+  it("normalizes Japanese katakana/hiragana and provides Meiji NT book titles", () => {
+    assert.equal(normalizeJapaneseSearch("ヨハネ傳福音書"), "よはね傳福音書");
+    assert.equal(normalizeJapaneseSearch("1 Cor."), "1cor");
+    assert.equal(testaments[1].books.length, 27);
+    for (const book of testaments[1].books) {
+      assert.ok(meijiBookNames[book], `Missing Meiji title for ${book}`);
+    }
+  });
+
+  it("round-trips compactGloss and preserves combined verse end in search tuples", () => {
+    const full = {
+      lemma: "太初",
+      reading: "はじめ",
+      pos: "Noun",
+      senses: ["beginning"],
+      source: "jmdict",
+      jisho: "太初",
+      note: "Classical phrasing",
+    };
+    const compact = compactGloss(full);
+    assert.deepEqual(compact, {
+      l: "太初",
+      r: "はじめ",
+      p: "Noun",
+      s: ["beginning"],
+      src: "jmdict",
+      n: "Classical phrasing",
+    });
+    assert.deepEqual(expandGloss(compact), full);
+
+    const [jaVerses, kjvTexts] = buildSearchChapterTuple({
+      editions: [
+        {
+          paragraphs: [
+            [
+              { n: 1, tokens: [{ t: "text", s: "一" }] },
+              { n: 2, end: 3, tokens: [{ t: "text", s: "二三" }] },
+            ],
+          ],
+        },
+      ],
+      kjv: [
+        { n: 1, text: "One" },
+        { n: 2, text: "Two" },
+        { n: 3, text: "Three" },
+      ],
+    });
+    assert.deepEqual(jaVerses, [
+      [1, "一"],
+      [2, "二三", 3],
+    ]);
+    assert.deepEqual(kjvTexts, ["One", "Two", "Three"]);
+
+    const readingVerses = extractEditionReadingVerses({
+      paragraphs: [
+        [
+          {
+            n: 1,
+            tokens: [
+              { t: "word", s: "太初", r: "はじめ", g: "太初|はじめ" },
+              { t: "text", s: "に" },
+              { t: "word", s: "言", r: "ことば", g: "言|ことば" },
+              { t: "text", s: "あり" },
+            ],
+          },
+        ],
+      ],
+    });
+    assert.deepEqual(readingVerses, [[1, "はじめにことばあり"]]);
+  });
+
+  it("keeps Service Worker offline safeguards and cache version hook intact", () => {
+    const sw = fs.readFileSync(path.join(root, "public/sw.js"), "utf8");
+    assert.match(sw, /importScripts\("\.\/sw-version\.js"\)/);
+    assert.match(sw, /event\.waitUntil\(networkPromise\)/);
+    assert.match(sw, /ignoreSearch:\s*true/);
+    assert.match(sw, /status:\s*503/);
   });
 });
 

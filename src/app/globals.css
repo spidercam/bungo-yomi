@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "../fonts/fonts.css";
+@import "../fonts/fonts-serif.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -324,6 +324,19 @@ html[data-gloss-hints="false"] .gloss-token {
 html[data-gloss-hints="false"] .gloss-token:hover,
 html[data-gloss-hints="false"] .gloss-token[data-popup-open] {
   text-decoration-color: color-mix(in oklch, var(--gloss) 55%, transparent);
+}
+
+/* Match the pre-paint html[data-english] state so the Parallel button never
+ * flashes active before hydration when English is hidden. */
+html:not([data-english="false"]) .parallel-toggle {
+  border-color: color-mix(in oklch, var(--gloss) 40%, transparent);
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+html:not([data-english="false"]) .parallel-toggle:hover {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
 }
 
 /* Choreographed Parallel <-> Single-Column transition

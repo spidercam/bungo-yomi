@@ -5,12 +5,12 @@ import {
   type CompactEdition,
   type CompactGloss,
   type Gloss,
+  type SearchJaVerse,
 } from "@/lib/chapter";
-
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+import { withBasePath } from "@/lib/site";
 
 function assetUrl(path: string): string {
-  return `${basePath}${path}`;
+  return withBasePath(path);
 }
 
 const glossCache = new Map<string, Promise<Record<string, Gloss>>>();
@@ -95,13 +95,21 @@ export function loadVerseCounts(): Promise<Record<BookName, number[]>> {
 }
 
 export type SearchChapterTuple = [
-  jaVerses: [verseNum: number, text: string][],
+  jaVerses: SearchJaVerse[],
   kjvTexts: string[],
 ];
 export type SearchBookTuple = [bookIndex: number, chapters: SearchChapterTuple[]];
+export type SearchBsbBookTuple = [bookIndex: number, chapters: string[][]];
+export type SearchJaBookTuple = [bookIndex: number, chapters: SearchJaVerse[][]];
 export type SearchBucketKey = "nt" | "ot1" | "ot2" | "ot3" | "ot4";
 
 const searchBucketCache = new Map<SearchBucketKey, Promise<SearchBookTuple[]>>();
+const bsbSearchBucketCache = new Map<
+  SearchBucketKey,
+  Promise<SearchBsbBookTuple[]>
+>();
+let meijiNtSearchPromise: Promise<SearchJaBookTuple[]> | undefined;
+let ntReadingsSearchPromise: Promise<SearchJaBookTuple[]> | undefined;
 
 export function loadSearchBucket(
   bucket: SearchBucketKey,
@@ -120,4 +128,59 @@ export function loadSearchBucket(
     searchBucketCache.set(bucket, pending);
   }
   return pending;
+}
+
+export function loadBsbSearchBucket(
+  bucket: SearchBucketKey,
+): Promise<SearchBsbBookTuple[]> {
+  let pending = bsbSearchBucketCache.get(bucket);
+  if (!pending) {
+    pending = fetch(assetUrl(`/data/search/bsb-${bucket}.json`))
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to load BSB search index (${res.status})`);
+        }
+        return res.json() as Promise<SearchBsbBookTuple[]>;
+      })
+      .catch((error) => {
+        bsbSearchBucketCache.delete(bucket);
+        throw error;
+      });
+    bsbSearchBucketCache.set(bucket, pending);
+  }
+  return pending;
+}
+
+export function loadMeijiNtSearch(): Promise<SearchJaBookTuple[]> {
+  if (!meijiNtSearchPromise) {
+    meijiNtSearchPromise = fetch(assetUrl("/data/search/nt-meiji.json"))
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to load Meiji NT search index (${res.status})`);
+        }
+        return res.json() as Promise<SearchJaBookTuple[]>;
+      })
+      .catch((error) => {
+        meijiNtSearchPromise = undefined;
+        throw error;
+      });
+  }
+  return meijiNtSearchPromise;
+}
+
+export function loadNtReadingsSearch(): Promise<SearchJaBookTuple[]> {
+  if (!ntReadingsSearchPromise) {
+    ntReadingsSearchPromise = fetch(assetUrl("/data/search/nt-readings.json"))
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to load kana reading index (${res.status})`);
+        }
+        return res.json() as Promise<SearchJaBookTuple[]>;
+      })
+      .catch((error) => {
+        ntReadingsSearchPromise = undefined;
+        throw error;
+      });
+  }
+  return ntReadingsSearchPromise;
 }

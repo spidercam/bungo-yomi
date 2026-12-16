@@ -1,35 +1,20 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { bookNames, bookSlug, testamentFor, testaments } from "../src/lib/chapter.ts";
+import { pathToFileURL } from "node:url";
+import {
+  bookNames,
+  bookSlug,
+  testamentFor,
+  testaments,
+  toCompactEdition,
+} from "../src/lib/chapter.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const srcDataDir = path.join(root, "src/data");
 const publicDataDir = path.join(root, "public/data");
-
-/** Convert verbose Token[] into compact wire representation. */
-export function compactTokens(tokens) {
-  return tokens.map((token) => {
-    if (token.t === "text") return token.s;
-    if (token.t === "word" && token.r) return [token.s, token.g, token.r];
-    return [token.s, token.g];
-  });
-}
-
-export function compactEdition(edition) {
-  return {
-    id: edition.id,
-    label: edition.label,
-    year: edition.year,
-    book: edition.book,
-    paragraphs: edition.paragraphs.map((paragraph) =>
-      paragraph.map((verse) =>
-        verse.end !== undefined
-          ? { n: verse.n, end: verse.end, t: compactTokens(verse.tokens) }
-          : { n: verse.n, t: compactTokens(verse.tokens) },
-      ),
-    ),
-  };
-}
+const swVersionPath = path.join(root, "public/sw-version.js");
+const SW_SCHEMA_VERSION = "3";
 
 export function compactGloss(gloss) {
   const out = {
@@ -44,15 +29,38 @@ export function compactGloss(gloss) {
   return out;
 }
 
+export function extractEditionSearchVerses(edition) {
+  return edition.paragraphs.flat().map((v) => {
+    const text = v.tokens.map((t) => t.s).join("");
+    return v.end !== undefined ? [v.n, text, v.end] : [v.n, text];
+  });
+}
+
+export function extractEditionReadingVerses(edition) {
+  return edition.paragraphs.flat().map((v) => {
+    const readingText = v.tokens.map((t) => t.r ?? t.s).join("");
+    return v.end !== undefined ? [v.n, readingText, v.end] : [v.n, readingText];
+  });
+}
+
+export function buildSearchChapterTuple(chapter) {
+  const defaultEd = chapter.editions[0];
+  const jaVerses = extractEditionSearchVerses(defaultEd);
+  const kjvTexts = chapter.kjv.map((v) => v.text);
+  return [jaVerses, kjvTexts];
+}
+
 function writeJson(filePath, value) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, JSON.stringify(value));
 }
 
 function main() {
-  const bsb = JSON.parse(
-    fs.readFileSync(path.join(root, "data/bsb.json"), "utf8"),
-  );
+  const bsbRaw = fs.readFileSync(path.join(root, "data/bsb.json"), "utf8");
+  const bsb = JSON.parse(bsbRaw);
+  const versionHash = createHash("sha256");
+  versionHash.update(SW_SCHEMA_VERSION);
+  versionHash.update(bsbRaw);
 
   // Clean and recreate public/data to prevent stale artifacts.
   fs.rmSync(publicDataDir, { recursive: true, force: true });
@@ -60,7 +68,7 @@ function main() {
 
   const verseCounts = {};
   const japaneseBookNames = {};
-  // Group search corpus into 5 manageable chunks (~300-650 KB gzipped each)
+  // Group search corpus into 5 manageable chunks (~300-700 KB gzipped each)
   // so full-text search streams results progressively without one huge file.
   const searchBuckets = {
     nt: [],
@@ -69,13 +77,25 @@ function main() {
     ot3: [], // Wisdom & Poetry (Job - Song of Solomon)
     ot4: [], // Prophets (Isaiah - Malachi)
   };
+  const bsbSearchBuckets = {
+    nt: [],
+    ot1: [],
+    ot2: [],
+    ot3: [],
+    ot4: [],
+  };
+  const meijiNtSearch = [];
+  const ntReadingsSearch = [];
 
   for (let bookIndex = 0; bookIndex < bookNames.length; bookIndex++) {
     const name = bookNames[bookIndex];
     const slug = bookSlug(name);
-    const book = JSON.parse(
-      fs.readFileSync(path.join(srcDataDir, `${slug}.json`), "utf8"),
+    const bookRaw = fs.readFileSync(
+      path.join(srcDataDir, `${slug}.json`),
+      "utf8",
     );
+    versionHash.update(bookRaw);
+    const book = JSON.parse(bookRaw);
 
     japaneseBookNames[name] = book.book;
     verseCounts[name] = book.chapters.map((chapter) => chapter.kjv.length);
@@ -95,6 +115,8 @@ function main() {
     // 2. Per-chapter glosses & NT Meiji edition assets + search corpus
     const isOldTestament = testamentFor(name) === testaments[0];
     const searchChapters = [];
+    const meijiChapters = [];
+    const readingChapters = [];
 
     for (const chapter of book.chapters) {
       const glosses = {};
@@ -125,17 +147,17 @@ function main() {
       if (meiji) {
         writeJson(
           path.join(publicDataDir, "m", slug, `${chapter.number}.json`),
-          compactEdition(meiji),
+          toCompactEdition(meiji),
         );
+        meijiChapters.push(extractEditionSearchVerses(meiji));
       }
 
-      // Search entry: [jaVerses, kjvTexts] where jaVerses is [verseNum, plainText][]
-      const defaultEd = chapter.editions[0];
-      const jaVerses = defaultEd.paragraphs
-        .flat()
-        .map((v) => [v.n, v.tokens.map((t) => t.s).join("")]);
-      const kjvTexts = chapter.kjv.map((v) => v.text);
-      searchChapters.push([jaVerses, kjvTexts]);
+      if (!isOldTestament) {
+        readingChapters.push(extractEditionReadingVerses(chapter.editions[0]));
+      }
+
+      // Search entry: [jaVerses, kjvTexts] where jaVerses is [verseNum, plainText, endVerse?][]
+      searchChapters.push(buildSearchChapterTuple(chapter));
     }
 
     const bucketKey = !isOldTestament
@@ -148,23 +170,52 @@ function main() {
             ? "ot3"
             : "ot4";
     searchBuckets[bucketKey].push([bookIndex, searchChapters]);
+    bsbSearchBuckets[bucketKey].push([bookIndex, bsbBook]);
+    if (meijiChapters.length > 0) {
+      meijiNtSearch.push([bookIndex, meijiChapters]);
+    }
+    if (readingChapters.length > 0) {
+      ntReadingsSearch.push([bookIndex, readingChapters]);
+    }
   }
 
   for (const [key, data] of Object.entries(searchBuckets)) {
     writeJson(path.join(publicDataDir, "search", `${key}.json`), data);
   }
+  for (const [key, data] of Object.entries(bsbSearchBuckets)) {
+    writeJson(path.join(publicDataDir, "search", `bsb-${key}.json`), data);
+  }
+  writeJson(path.join(publicDataDir, "search", "nt-meiji.json"), meijiNtSearch);
+  writeJson(
+    path.join(publicDataDir, "search", "nt-readings.json"),
+    ntReadingsSearch,
+  );
+
+  // Stamp a deterministic cache version for public/sw.js so deploys cleanly
+  // rotate caches whenever scripture data or search schemas change.
+  const cacheVersion = `seisho-study-${versionHash.digest("hex").slice(0, 10)}`;
+  fs.writeFileSync(
+    swVersionPath,
+    `self.__SW_CACHE_VERSION = ${JSON.stringify(cacheVersion)};\n`,
+  );
 
   fs.writeFileSync(
     path.join(srcDataDir, "japanese-book-names.json"),
-    JSON.stringify(japaneseBookNames, null, 2) + "\n",
+    `${JSON.stringify(japaneseBookNames, null, 2)}\n`,
   );
 
   // Write shared verseCounts once (committed in src/data/) so it's never
   // duplicated in 1,189 HTML pages and book.ts doesn't need to parse 46 MB.
   fs.writeFileSync(
     path.join(srcDataDir, "verse-counts.json"),
-    JSON.stringify(verseCounts, null, 2) + "\n",
+    `${JSON.stringify(verseCounts, null, 2)}\n`,
   );
 }
 
-main();
+const isDirectRun =
+  process.argv[1] !== undefined &&
+  import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isDirectRun) {
+  main();
+}

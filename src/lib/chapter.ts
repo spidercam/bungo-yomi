@@ -182,6 +182,114 @@ export function chapterPath(book: BookName, chapterNumber: number): string {
       : `/${chapterNumber}/`;
 }
 
+export function chapterHref(
+  book: BookName,
+  chapterNumber: number,
+  preferMeiji = false,
+): string {
+  const pathname = chapterPath(book, chapterNumber);
+  return preferMeiji && testamentFor(book) === testaments[1]
+    ? `${pathname}?ed=meiji`
+    : pathname;
+}
+
+export function verseHash(verse: number): string {
+  return verse === 1 ? "" : `#v${verse}`;
+}
+
+export type SearchJaVerse =
+  | [verseNum: number, text: string]
+  | [verseNum: number, text: string, endVerse: number];
+
+export function findMatchingJaVerse(
+  jaVerses: readonly SearchJaVerse[],
+  verseNum: number,
+): SearchJaVerse | undefined {
+  let candidate: SearchJaVerse | undefined;
+  for (const entry of jaVerses) {
+    const start = entry[0];
+    const end = entry[2] ?? start;
+    if (verseNum >= start && verseNum <= end) return entry;
+    if (start <= verseNum) {
+      candidate = entry;
+    } else {
+      break;
+    }
+  }
+  return candidate ?? jaVerses[0];
+}
+
+export type AlignedSecondaryVerses = {
+  verses: CompactVerse[];
+  continuedFrom?: number;
+};
+
+export function getAlignedSecondaryVerses(
+  primaryVerse: CompactVerse,
+  secondaryVerses: readonly CompactVerse[],
+): AlignedSecondaryVerses {
+  const primaryStart = primaryVerse.n;
+  const primaryEnd = primaryVerse.end ?? primaryVerse.n;
+  const overlapping: CompactVerse[] = [];
+
+  for (const candidate of secondaryVerses) {
+    const start = candidate.n;
+    const end = candidate.end ?? candidate.n;
+    if (start > primaryEnd) break;
+    if (end >= primaryStart) overlapping.push(candidate);
+  }
+
+  if (
+    overlapping.length === 1 &&
+    overlapping[0].n < primaryStart &&
+    (overlapping[0].end ?? overlapping[0].n) >= primaryStart
+  ) {
+    return { verses: [], continuedFrom: overlapping[0].n };
+  }
+
+  return { verses: overlapping };
+}
+
+export function normalizeJapaneseSearch(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[\s.]/g, "")
+    .replace(/[\u30A1-\u30F6]/g, (ch) =>
+      String.fromCharCode(ch.charCodeAt(0) - 0x60),
+    );
+}
+
+/** Meiji (1880) New Testament kanji book titles for search and display. */
+export const meijiBookNames: Partial<Record<BookName, string>> = {
+  Matthew: "馬太傳福音書",
+  Mark: "馬可傳福音書",
+  Luke: "路加傳福音書",
+  John: "約翰傳福音書",
+  Acts: "使徒行傳",
+  Romans: "羅馬書",
+  "1 Corinthians": "哥林多前書",
+  "2 Corinthians": "哥林多後書",
+  Galatians: "加拉太書",
+  Ephesians: "以弗所書",
+  Philippians: "腓立比書",
+  Colossians: "哥羅西書",
+  "1 Thessalonians": "帖撒羅尼迦前書",
+  "2 Thessalonians": "帖撒羅尼迦後書",
+  "1 Timothy": "提摩太前書",
+  "2 Timothy": "提摩太後書",
+  Titus: "提多書",
+  Philemon: "腓利門書",
+  Hebrews: "希伯來書",
+  James: "雅各書",
+  "1 Peter": "彼得前書",
+  "2 Peter": "彼得後書",
+  "1 John": "約翰第一書",
+  "2 John": "約翰第二書",
+  "3 John": "約翰第三書",
+  Jude: "猶太書",
+  Revelation: "約翰默示録",
+};
+
 export type ChapterPageData = {
   book: BookName;
   chapterNumber: number;

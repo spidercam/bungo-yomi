@@ -20,8 +20,9 @@
 # Downloaded by scripts/fetch-fonts.mjs.
 /src/fonts/Furifont*VF.woff2
 
-# Generated lazy chapter assets (glosses, Meiji NT, BSB, search index).
+# Generated lazy chapter assets (glosses, Meiji NT, BSB, search index, SW version).
 /public/data/
+/public/sw-version.js
 
 # production
 /build

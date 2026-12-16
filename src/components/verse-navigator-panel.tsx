@@ -1,15 +1,21 @@
 "use client";
 
+import type * as React from "react";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Bookmark,
   ChevronLeft,
   ChevronRight,
+  Clock,
   LocateFixed,
   Search,
 } from "lucide-react";
-import { Popover, PopoverContent } from "@/components/ui/popover";
+import {
+  isAnchorOutsidePress,
+  Popover,
+  PopoverContent,
+} from "@/components/ui/popover";
 import {
   BookLabel,
   chapterHref,
@@ -17,13 +23,18 @@ import {
   verseHash,
 } from "@/components/verse-navigator";
 import japaneseNames from "@/data/japanese-book-names.json";
+import {
+  readRecentPassages,
+  type RecentPassage,
+} from "@/hooks/use-reading-history";
 import { loadVerseCounts } from "@/lib/assets";
 import {
   bookNames,
+  meijiBookNames,
+  normalizeJapaneseSearch,
   testamentFor,
   testaments,
   type BookName,
-  type Edition,
 } from "@/lib/chapter";
 
 const LANGUAGE_KEY = "seisho-study-book-language";
@@ -31,25 +42,26 @@ const LANGUAGE_KEY = "seisho-study-book-language";
 export function VerseNavigatorPanel({
   open,
   onOpenChange,
-  anchor,
+  anchorRef,
   book,
   chapterNumber,
   activeVerse,
-  editionId,
+  preferMeiji,
   onSelectVerse,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  anchor: HTMLElement | null;
+  anchorRef: React.RefObject<HTMLElement | null>;
   book: BookName;
   chapterNumber: number;
   activeVerse: number;
-  editionId: Edition["id"];
+  preferMeiji: boolean;
   onSelectVerse: (verse: number) => void;
 }) {
   const [verseCounts, setVerseCounts] = useState<Record<BookName, number[]> | null>(
     null,
   );
+  const [recentPassages, setRecentPassages] = useState<RecentPassage[]>([]);
   const [selectedBook, setSelectedBook] = useState(book);
   const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
   const [language, setLanguage] = useState<"en" | "ja">(() => {
@@ -89,23 +101,36 @@ export function VerseNavigatorPanel({
       setSelectedBook(book);
       setQuery("");
       setSelectedChapter(null);
+      setRecentPassages(
+        readRecentPassages()
+          .filter(
+            (item) => !(item.book === book && item.chapter === chapterNumber),
+          )
+          .slice(0, 3),
+      );
     }
-  }, [open, book]);
+  }, [open, book, chapterNumber]);
 
-  const filter = query.toLowerCase().replace(/[\s.]/g, "");
+  const filter = normalizeJapaneseSearch(query);
   const testament = testamentFor(selectedBook);
   const matches = filter
     ? bookNames.filter((name) => {
-        if (name.toLowerCase().replaceAll(" ", "").includes(filter)) return true;
-        if (japaneseNames[name].includes(filter)) return true;
+        if (normalizeJapaneseSearch(name).includes(filter)) return true;
+        if (normalizeJapaneseSearch(japaneseNames[name]).includes(filter)) {
+          return true;
+        }
+        const meijiName = meijiBookNames[name];
+        if (meijiName && normalizeJapaneseSearch(meijiName).includes(filter)) {
+          return true;
+        }
         const short = shortNames[name];
         return short
-          ? short.toLowerCase().replace(/[\s.]/g, "").includes(filter)
+          ? normalizeJapaneseSearch(short).includes(filter)
           : false;
       })
     : testament.books;
 
-  function focusGrid(target: number | "current") {
+  const focusGrid = useCallback((target: number | "current") => {
     const grid = gridRef.current;
     if (!grid) return;
     const item =
@@ -114,7 +139,7 @@ export function VerseNavigatorPanel({
         : grid.children[target - 1];
     const cell = item ?? grid.firstElementChild;
     if (cell instanceof HTMLElement) cell.focus();
-  }
+  }, []);
 
   // Move focus as soon as the replacement grid is mounted, before the next keypress.
   useLayoutEffect(() => {
@@ -122,7 +147,7 @@ export function VerseNavigatorPanel({
       focusGrid(pendingFocus.current);
       pendingFocus.current = null;
     }
-  }, [selectedBook, selectedChapter]);
+  }, [focusGrid, selectedBook, selectedChapter]);
 
   function showPassage(
     name: BookName,
@@ -154,9 +179,17 @@ export function VerseNavigatorPanel({
   const selectedBookCounts = verseCounts?.[selectedBook];
 
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
+    <Popover
+      open={open}
+      onOpenChange={(nextOpen, eventDetails) => {
+        if (!nextOpen && isAnchorOutsidePress(eventDetails, anchorRef.current)) {
+          return;
+        }
+        onOpenChange(nextOpen);
+      }}
+    >
       <PopoverContent
-        anchor={anchor}
+        anchor={anchorRef}
         align="start"
         sideOffset={8}
         aria-label="Choose a passage"
@@ -166,20 +199,16 @@ export function VerseNavigatorPanel({
             ?.scrollIntoView({ block: "nearest" });
           return selectedBookRef.current;
         }}
-        onKeyDown={(event) => {
-          if (["j", "k", "e", "p", "f", "[", "]", "/"].includes(event.key)) {
-            event.stopPropagation();
-          }
-        }}
+        finalFocus={anchorRef}
         className="max-h-[min(78dvh,var(--available-height))] w-[min(31rem,100vw-2rem)] gap-0 overflow-hidden rounded-2xl p-0 shadow-xl"
       >
         <div className="flex shrink-0 items-center justify-between gap-2 border-b px-3 py-2 sm:px-4">
           <label className="flex h-10 min-w-0 flex-1 items-center gap-1.5 rounded-lg border bg-popover px-2 focus-within:ring-2 focus-within:ring-ring">
-            <Search className="size-3.5 shrink-0 text-muted-foreground" />
+            <Search aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
             <input
               type="search"
               aria-label="Filter books"
-              placeholder="Search books"
+              placeholder="Search books (EN / 日本語)"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
@@ -201,12 +230,40 @@ export function VerseNavigatorPanel({
             aria-label={`Show verses for current passage, ${japanese ? japaneseNames[book] : book} ${chapterNumber}:${activeVerse}`}
             onClick={() => showPassage(book, chapterNumber)}
           >
-            <LocateFixed className="size-4 shrink-0" />
+            <LocateFixed aria-hidden className="size-4 shrink-0" />
             <span>
               {bookLabel(book)} {chapterNumber}:{activeVerse}
             </span>
           </button>
         </div>
+
+        {recentPassages.length > 0 && !filter && (
+          <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-border/60 bg-muted/25 px-3 py-1.5 text-xs sm:px-4">
+            <Clock
+              aria-hidden
+              className="size-3 shrink-0 text-muted-foreground"
+            />
+            <span className="shrink-0 font-medium text-muted-foreground">
+              Recent:
+            </span>
+            {recentPassages.map((item) => (
+              <Link
+                key={`${item.book}-${item.chapter}`}
+                href={
+                  chapterHref(item.book, item.chapter, preferMeiji) +
+                  verseHash(item.verse)
+                }
+                prefetch={false}
+                onNavigate={() => onOpenChange(false)}
+                className="shrink-0 rounded-full border border-border/70 bg-popover px-2.5 py-0.5 font-medium text-foreground/90 transition-colors hover:border-primary/60 hover:text-primary"
+              >
+                {bookLabel(item.book)} {item.chapter}
+                {item.verse > 1 ? `:${item.verse}` : ""}
+              </Link>
+            ))}
+          </div>
+        )}
+
         <div
           role="group"
           aria-label="Testament"
@@ -262,7 +319,9 @@ export function VerseNavigatorPanel({
                     }
                   }}
                 >
-                  {lang === "ja" ? "日本語" : (
+                  {lang === "ja" ? (
+                    "日本語"
+                  ) : (
                     <>
                       <span className="sm:hidden">EN</span>
                       <span className="hidden sm:inline">English</span>
@@ -336,7 +395,7 @@ export function VerseNavigatorPanel({
                       showPassage(selectedBook, null, selectedChapter)
                     }
                   >
-                    <ChevronLeft className="size-4" />
+                    <ChevronLeft aria-hidden className="size-4" />
                     <span>
                       {bookLabel(selectedBook)} {selectedChapter}
                     </span>
@@ -344,7 +403,7 @@ export function VerseNavigatorPanel({
                   <Link
                     className="flex min-h-10 items-center gap-1 rounded-lg px-1 text-xs font-medium text-primary hover:bg-primary/10 sm:px-2"
                     aria-label="Read chapter"
-                    href={chapterHref(selectedBook, selectedChapter, editionId)}
+                    href={chapterHref(selectedBook, selectedChapter, preferMeiji)}
                     onNavigate={(event) => {
                       onOpenChange(false);
                       if (current) {
@@ -356,7 +415,7 @@ export function VerseNavigatorPanel({
                     <span>
                       Read<span className="hidden sm:inline"> chapter</span>
                     </span>{" "}
-                    <ChevronRight className="size-3.5" />
+                    <ChevronRight aria-hidden className="size-3.5" />
                   </Link>
                 </div>
                 {selectedBookCounts ? (
@@ -372,6 +431,7 @@ export function VerseNavigatorPanel({
                 ) : null}
               </div>
             )}
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: delegates arrow-key navigation across child chapter/verse buttons and links */}
             <div
               key={`${selectedBook}-${selectedChapter}`}
               ref={gridRef}
@@ -394,6 +454,7 @@ export function VerseNavigatorPanel({
                   grid.children,
                   event.target,
                 );
+                if (index < 0) return;
                 const next = grid.children[index + steps[event.key]] as
                   | HTMLElement
                   | undefined;
@@ -438,7 +499,7 @@ export function VerseNavigatorPanel({
                             : undefined
                         }
                         href={
-                          chapterHref(selectedBook, selectedChapter, editionId) +
+                          chapterHref(selectedBook, selectedChapter, preferMeiji) +
                           verseHash(verse)
                         }
                         onNavigate={(event) => {

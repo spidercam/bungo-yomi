@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+import { withBasePath } from "@/lib/site";
 
 export function SwRegister() {
   useEffect(() => {
@@ -16,7 +15,7 @@ export function SwRegister() {
 
     const register = () => {
       navigator.serviceWorker
-        .register(`${basePath}/sw.js`, { scope: `${basePath}/` })
+        .register(withBasePath("/sw.js"), { scope: withBasePath("/") })
         .catch(() => {
           // Ignore registration errors in restricted contexts.
         });

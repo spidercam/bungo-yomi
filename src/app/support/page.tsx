@@ -35,6 +35,8 @@ export default function SupportPage() {
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
           <a
             href="https://buymeacoffee.com/spidercam"
+            target="_blank"
+            rel="noreferrer"
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#ffdd00] px-6 font-semibold text-black transition-colors hover:bg-[#ffcd00]"
           >
             <Coffee aria-hidden className="size-5 fill-white" />
@@ -42,6 +44,8 @@ export default function SupportPage() {
           </a>
           <a
             href="https://github.com/sponsors/spidercam"
+            target="_blank"
+            rel="noreferrer"
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border bg-card px-6 font-semibold transition-colors hover:bg-accent"
           >
             <Heart aria-hidden className="size-5 text-pink-600 dark:text-pink-400" />

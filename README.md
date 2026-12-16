@@ -4,9 +4,9 @@
 
 ## Reading a passage
 
-The reader opens at John 1. Open the passage reference to switch between **Old Testament** and **New Testament**. Search by English book name across both. The Old Testament books use the 1887 Meiji text. Tap kanji or selected katakana terms to see English glosses and headword readings. These books have no inline furigana.
+The reader opens at John 1. Open the passage reference to switch between **Old Testament** and **New Testament**, jump back to recently read passages, or search by English, Taishō, Meiji, or kana book names across both. The Old Testament books use the 1887 Meiji text. Tap kanji or selected katakana terms to see English glosses and headword readings. These books have no inline furigana.
 
-In the New Testament, use the **Taishō / Meiji** switch above the verses to compare two public-domain Japanese translations at the same passage.
+In the New Testament, use the **Taishō / Meiji** switch above the verses to switch editions, or select the other Japanese edition in the parallel column selector (**KJV / BSB / Meiji** or **Taishō**) to compare both public-domain Japanese translations side by side at the same passage.
 
 - **大正改訳 (1917)** is the default edition, usually called 文語訳.
 - **明治元訳 (1880)** is the earlier New Testament. The Old Testament was completed in 1887, which is why the whole Bible is often dated 1887.
@@ -30,9 +30,9 @@ Choose **KJV** (the default) or **BSB** above the verses. Use the **Parallel** b
 
 ### Sharing a verse
 
-Click a verse number or choose a verse in the passage menu, then copy the address. Scrolling and the `j` / `k` shortcuts update the header without changing the verse in the URL.
+Click a verse number or choose a verse in the passage menu to update the address, or click the copy icon beside a verse number to copy the passage text and permalink. Scrolling and the `j` / `k` shortcuts update the header without changing the verse in the URL.
 
-Paths are relative to the site root. John 1 uses `/`, and later chapters of John use numeric paths such as [`/3/#v16`](https://www.seishostudy.org/3/#v16). Other books use lowercase, hyphenated names, as in [`/1-corinthians/13/`](https://www.seishostudy.org/1-corinthians/13/). For the Meiji edition, add `?ed=meiji` before the verse fragment, as in [Mark 16:20](https://www.seishostudy.org/mark/16/?ed=meiji#v20).
+Paths are relative to the site root. John 1 uses `/`, and later chapters of John use numeric paths such as [`/3/#v16`](https://www.seishostudy.org/3/#v16) (named paths like `/john/3/` also resolve with canonical links to the numeric URLs). Other books use lowercase, hyphenated names, as in [`/1-corinthians/13/`](https://www.seishostudy.org/1-corinthians/13/). For the Meiji edition, add `?ed=meiji` before the verse fragment, as in [Mark 16:20](https://www.seishostudy.org/mark/16/?ed=meiji#v20).
 
 ## Local development
 
@@ -74,7 +74,7 @@ Old Testament lookups use `data/old-testament-glosses.json`. The `shared` list s
 
 ### Font coverage
 
-The reader splits the regular-weight Furifont serif and sans subsets into `unicode-range` frequency/co-occurrence WOFF2 slices (`src/fonts/serif-*.woff2`, `src/fonts/sans-*.woff2`, and `src/fonts/fonts.css`) so each chapter downloads only the glyph slices it uses. `pnpm fonts` scans book titles, token text (`s`) and readings (`r`) in every edition under `src/data/`. If the character set changes, it downloads missing originals and installs missing Python tools in `.font-venv` (requires venv and pip). Commit updated `src/fonts/` files and `src/fonts/coverage.json` with the chapter changes.
+The reader splits the regular-weight Furifont serif and sans subsets into `unicode-range` frequency/co-occurrence WOFF2 slices (`src/fonts/serif-*.woff2`, `src/fonts/sans-*.woff2`, `src/fonts/fonts-serif.css`, and lazy-loaded `src/fonts/fonts-sans.css`) so each chapter downloads only the glyph slices it uses. `pnpm fonts` scans book titles, token text (`s`) and readings (`r`) in every edition under `src/data/`. If the character set changes, it downloads missing originals and installs missing Python tools in `.font-venv` (requires venv and pip). Commit updated `src/fonts/` files and `src/fonts/coverage.json` with the chapter changes.
 
 The script selects plain Japanese glyphs with `ss01` and checks glyphs and advances against the originals. Characters missing from one face use the CSS fallback, including 唾 in Sans. The characters 帓, 湱, 獾, 靀, 鸅, 鸆, 麆, 麣, 齑, 齼 and 𤧚 use bundled Noto Serif TC and Noto Sans TC subsets. Generation stops if a character has no bundled font.
 

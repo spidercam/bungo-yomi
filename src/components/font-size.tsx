@@ -18,13 +18,6 @@ export const SCRIPTURE_SIZES = [
   "2.25rem",
 ] as const;
 
-export const ENGLISH_SIZES = [
-  "0.975rem",
-  "1.0625rem",
-  "1.1875rem",
-  "1.3125rem",
-] as const;
-
 export const DEFAULT_SCRIPTURE_STEP = 0;
 
 export type ScriptureFace = "serif" | "sans";
@@ -66,14 +59,14 @@ export function FontSettings(props: {
           setOpen((prev) => !prev);
         }}
       >
-        <ALargeSmall />
+        <ALargeSmall aria-hidden />
       </button>
       {mounted && (
         <Suspense fallback={null}>
           <FontSettingsPanel
             open={open}
             onOpenChange={setOpen}
-            anchor={triggerRef.current}
+            anchorRef={triggerRef}
             {...props}
           />
         </Suspense>
