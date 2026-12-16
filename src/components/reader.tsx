@@ -1131,13 +1131,15 @@ export function Reader({ data }: { data: ChapterPageData }) {
               <span lang="ja">文語の注</span> are study notes for literary
               Japanese.
             </p>
-            <Link
-              href="/support/"
-              className="inline-flex items-center gap-1.5 py-2 font-medium text-primary hover:underline hover:underline-offset-4"
-            >
-              <Heart aria-hidden className="size-4" />
-              Support Seisho Study
-            </Link>
+            <div className="flex justify-center pt-1">
+              <Link
+                href="/support/"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border/70 px-4 py-2 font-medium text-primary transition-colors hover:border-primary/60 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px"
+              >
+                <Heart aria-hidden className="size-4" />
+                Support Seisho Study
+              </Link>
+            </div>
           </footer>
         </main>
       </div>
