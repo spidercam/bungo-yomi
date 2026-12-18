@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Coffee, Heart } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Support Seisho Study",
   description:
     "Support Seisho Study and help cover ongoing site maintenance and hosting costs.",
-  alternates: { canonical: "/support/" },
-};
+  canonical: "/support/",
+});
 
 export default function SupportPage() {
   return (

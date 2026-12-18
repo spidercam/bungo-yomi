@@ -38,6 +38,10 @@ export function getChapterNumbers(name: BookName): number[] {
   return Array.from({ length: count }, (_, index) => index + 1);
 }
 
+export function getJapaneseBookTitle(name: BookName): string {
+  return getBook(name).chapters[0]?.editions[0]?.book ?? "";
+}
+
 /**
  * Return only the default Japanese edition and KJV verses for one chapter in
  * compact wire format. Glosses, Meiji NT editions, BSB text, and verse counts

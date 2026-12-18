@@ -9,6 +9,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const verseCounts = getVerseCounts();
   const entries: MetadataRoute.Sitemap = [
     {
+      url: `${SITE_URL}/books/`,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: `${SITE_URL}/support/`,
       changeFrequency: "monthly",
       priority: 0.4,

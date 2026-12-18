@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Heart } from "lucide-react";
+import { BookOpen, Heart } from "lucide-react";
 import { translations, type Translation } from "@/lib/chapter";
 
 export function ReaderFooter({
@@ -54,7 +54,14 @@ export function ReaderFooter({
         and JMnedict (EDRDG) under CC BY-SA 4.0. Notes marked{" "}
         <span lang="ja">文語の注</span> are study notes for literary Japanese.
       </p>
-      <div className="flex justify-center pt-1">
+      <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <Link
+          href="/books/"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border/70 px-4 py-2 font-medium text-foreground transition-colors hover:border-primary/60 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px"
+        >
+          <BookOpen aria-hidden className="size-4" />
+          All 66 Books
+        </Link>
         <Link
           href="/support/"
           className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border/70 px-4 py-2 font-medium text-primary transition-colors hover:border-primary/60 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px"

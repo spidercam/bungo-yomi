@@ -1,33 +1,152 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Reader } from "@/components/reader";
-import { getChapterPageData } from "@/lib/book";
-import { bookTitle, chapterPath, type BookName } from "@/lib/chapter";
+import { getChapterPageData, getJapaneseBookTitle } from "@/lib/book";
+import {
+  bookTitle,
+  chapterPath,
+  meijiBookNames,
+  testamentFor,
+  testaments,
+  type BookName,
+} from "@/lib/chapter";
+import { buildMetadata, JsonLd, OG_IMAGE, SITE_NAME } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
-export function chapterMetadata(book: BookName, chapter: string): Metadata {
-  const title = `Seisho Study — ${bookTitle(book)} ${chapter} (Bungo & KJV or BSB)`;
-  const description = `Read ${book} ${chapter} in the classical Japanese Bible verse by verse alongside the King James Version or Berean Standard Bible.`;
+export function chapterMetadata(
+  book: BookName,
+  chapter: string,
+  options?: { isHome?: boolean },
+): Metadata {
+  const jaBook = getJapaneseBookTitle(book);
+  const meijiBook = meijiBookNames[book];
+  const isNewTestament = testamentFor(book) === testaments[1];
   const canonical = chapterPath(book, Number(chapter));
 
-  return {
+  if (options?.isHome) {
+    return buildMetadata({
+      title: "Seisho Study — Classical Japanese Bible (文語訳聖書) & KJV/BSB",
+      description:
+        "Read the complete classical Japanese Bible (文語訳聖書 — Meiji 1880 & Taishō 1917) verse by verse alongside the King James Version or Berean Standard Bible, with furigana and dictionary glosses.",
+      canonical: "/",
+      type: "website",
+      keywords: [
+        "classical Japanese Bible",
+        "bungo Bible",
+        "文語訳聖書",
+        "大正改訳",
+        "明治元訳",
+        "Japanese English parallel Bible",
+        "Japanese Bible with furigana",
+        "Seisho Study",
+        "KJV Japanese Bible",
+        "BSB Japanese Bible",
+      ],
+    });
+  }
+
+  const jaLabel = jaBook ? ` (${jaBook} ${chapter}章)` : "";
+  const editionsNote = isNewTestament
+    ? "Taishō 1917 & Meiji 1880"
+    : "Meiji 1887";
+  const title = `${book} ${chapter}${jaLabel} — Classical Japanese & English Bible | ${SITE_NAME}`;
+  const description = `Read ${bookTitle(book)} ${chapter}${jaBook ? ` (${jaBook} 第${chapter}章)` : ""} in the classical Japanese Bible (${editionsNote}) verse by verse alongside the KJV or BSB with furigana and dictionary glosses.`;
+
+  return buildMetadata({
     title,
     description,
-    alternates: { canonical },
-    openGraph: {
-      title,
-      description,
-      url: canonical,
-      type: "article",
-    },
-    twitter: {
-      title,
-      description,
-    },
-  };
+    canonical,
+    type: "article",
+    keywords: [
+      `${book} ${chapter}`,
+      bookTitle(book),
+      ...(jaBook ? [`${jaBook} ${chapter}章`, jaBook] : []),
+      ...(meijiBook && meijiBook !== jaBook ? [meijiBook] : []),
+      "classical Japanese Bible",
+      "文語訳聖書",
+      "Japanese English Bible",
+    ],
+  });
 }
 
-export function renderChapter(book: BookName, chapter: string) {
+export function renderChapter(
+  book: BookName,
+  chapter: string,
+  options?: { isHome?: boolean },
+) {
   const data = getChapterPageData(book, Number(chapter));
   if (!data) notFound();
-  return <Reader data={data} />;
+
+  const canonical = chapterPath(book, data.chapterNumber);
+  const fullUrl = `${SITE_URL}${canonical}`;
+  const jaBook = data.edition.book;
+  const bookFirstUrl = `${SITE_URL}${chapterPath(book, 1)}`;
+  const graph: Record<string, unknown>[] = [];
+
+  if (options?.isHome) {
+    graph.push({
+      "@type": "WebSite",
+      name: SITE_NAME,
+      alternateName: ["文語訳聖書", "Classical Japanese & English Parallel Bible"],
+      url: `${SITE_URL}/`,
+      description:
+        "Read the complete classical Japanese Bible (文語訳聖書 — Meiji 1880 & Taishō 1917) verse by verse alongside the King James Version or Berean Standard Bible.",
+      inLanguage: ["ja", "en"],
+    });
+  }
+
+  graph.push(
+    {
+      "@type": "Article",
+      headline: `${bookTitle(book)} ${data.chapterNumber}${jaBook ? ` (${jaBook} ${data.chapterNumber}章)` : ""}`,
+      alternativeHeadline: jaBook ? `${jaBook} 第${data.chapterNumber}章` : undefined,
+      description: `Read ${bookTitle(book)} ${data.chapterNumber} in the classical Japanese Bible alongside the King James Version or Berean Standard Bible.`,
+      url: fullUrl,
+      mainEntityOfPage: fullUrl,
+      image: OG_IMAGE.url,
+      inLanguage: ["ja", "en"],
+      isPartOf: {
+        "@type": "Book",
+        name: bookTitle(book),
+        alternateName: jaBook || undefined,
+        url: bookFirstUrl,
+      },
+      publisher: {
+        "@type": "Organization",
+        name: SITE_NAME,
+        url: `${SITE_URL}/`,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Books of the Bible",
+          item: `${SITE_URL}/books/`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: bookTitle(book),
+          item: bookFirstUrl,
+        },
+        {
+          "@type": "ListItem",
+          position: 4,
+          name: `Chapter ${data.chapterNumber}`,
+          item: fullUrl,
+        },
+      ],
+    },
+  );
+
+  return (
+    <>
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": graph }} />
+      <Reader data={data} />
+    </>
+  );
 }

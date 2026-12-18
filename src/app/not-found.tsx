@@ -23,6 +23,12 @@ export default function NotFound() {
           Read John 1
         </Link>
         <Link
+          href="/books/"
+          className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+        >
+          All 66 Books
+        </Link>
+        <Link
           href="/genesis/1/"
           className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
         >
