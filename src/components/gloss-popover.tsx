@@ -89,7 +89,7 @@ export function GlossPopover({
         finalFocus={(closeType) =>
           closeType === "keyboard" ? lastAnchorRef.current : false
         }
-        className="w-[min(23rem,calc(100vw-1.5rem))] gap-3.5 p-4 shadow-lg"
+        className="max-h-[min(70dvh,var(--available-height))] w-[min(23rem,calc(100vw-1.5rem))] gap-3.5 overflow-y-auto p-4 shadow-lg"
         align="start"
         sideOffset={8}
       >

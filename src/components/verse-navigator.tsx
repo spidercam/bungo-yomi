@@ -103,7 +103,7 @@ export function VerseNavigator({
         aria-haspopup="dialog"
         className={cn(
           buttonVariants({ variant: "ghost", size: "sm" }),
-          "h-8.5 max-[360px]:gap-0 max-[360px]:px-1 gap-1.5 rounded-full data-popup-open:bg-muted border border-border/75 bg-card/75 px-2.5 text-foreground hover:bg-muted/80",
+          "h-10 gap-1.5 rounded-full data-popup-open:bg-muted border border-border/75 bg-card/75 px-3 text-foreground hover:bg-muted/80 sm:h-8.5 sm:px-2.5",
         )}
         aria-label={`Jump to book, chapter or verse, currently ${book} ${chapterNumber}:${activeVerse}`}
         onPointerEnter={warm}
@@ -115,9 +115,9 @@ export function VerseNavigator({
       >
         <BookOpen
           aria-hidden
-          className="hidden size-3.5 text-primary min-[420px]:block"
+          className="hidden size-3.5 text-primary min-[380px]:block"
         />
-        <span className="font-serif text-sm max-[360px]:text-xs font-medium">
+        <span className="font-serif text-sm font-medium">
           <BookLabel book={book} /> {chapterNumber}
           <span className="text-muted-foreground">:</span>
           <span className="inline-block min-w-[2ch] text-left text-primary tabular-nums">
@@ -127,7 +127,7 @@ export function VerseNavigator({
         <ChevronDown
           aria-hidden
           className={cn(
-            "size-3.5 max-[360px]:hidden text-muted-foreground transition-transform",
+            "size-3.5 text-muted-foreground transition-transform",
             open && "rotate-180",
           )}
         />

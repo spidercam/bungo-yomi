@@ -10,7 +10,6 @@ import {
   useState,
 } from "react";
 import {
-  type AlignedSecondaryVerses,
   type BookName,
   type CompactToken,
   type CompactVerse,
@@ -30,29 +29,7 @@ function plainJapaneseText(tokens: readonly CompactToken[]): string {
 }
 
 type HoveredWord =
-  | { side: "ja"; glossKey: string }
-  | { side: "ja-secondary"; glossKey: string }
-  | { side: "en"; enIdx: number };
-
-function matchingJapaneseKeys(
-  sourceKey: string,
-  targetTokens: readonly CompactToken[],
-  glosses?: Record<string, Gloss> | null,
-): Set<string> {
-  const matches = new Set<string>([sourceKey]);
-  const sourceLemma = glosses?.[sourceKey]?.lemma;
-  if (!sourceLemma) return matches;
-
-  for (const token of targetTokens) {
-    if (typeof token === "string") continue;
-    const key = token[1];
-    if (key === sourceKey) continue;
-    if (glosses[key]?.lemma === sourceLemma) {
-      matches.add(key);
-    }
-  }
-  return matches;
-}
+  { side: "ja"; glossKey: string } | { side: "en"; enIdx: number };
 
 export const VerseRow = memo(function VerseRow({
   book,
@@ -62,9 +39,6 @@ export const VerseRow = memo(function VerseRow({
   showEnglish,
   translation,
   english,
-  compareJapanese,
-  secondaryAligned,
-  secondaryLabel,
   glosses,
   activeGlossKey,
   bookmarked,
@@ -78,9 +52,6 @@ export const VerseRow = memo(function VerseRow({
   showEnglish: boolean;
   translation: Translation;
   english: string[];
-  compareJapanese: boolean;
-  secondaryAligned?: AlignedSecondaryVerses;
-  secondaryLabel?: string;
   glosses?: Record<string, Gloss> | null;
   activeGlossKey?: string;
   bookmarked?: boolean;
@@ -103,9 +74,9 @@ export const VerseRow = memo(function VerseRow({
   );
 
   const alignment = useMemo(() => {
-    if (!showEnglish || compareJapanese || !glosses) return null;
+    if (!showEnglish || !glosses) return null;
     return alignVerseWords(verse.t, englishTexts, glosses);
-  }, [showEnglish, compareJapanese, glosses, verse.t, englishTexts]);
+  }, [showEnglish, glosses, verse.t, englishTexts]);
 
   const activeJaKey =
     hovered?.side === "ja"
@@ -123,19 +94,8 @@ export const VerseRow = memo(function VerseRow({
     if (hovered?.side === "en" && alignment) {
       return alignment.enToJa.get(hovered.enIdx) ?? null;
     }
-    if (hovered?.side === "ja-secondary") {
-      return matchingJapaneseKeys(hovered.glossKey, verse.t, glosses);
-    }
     return null;
-  }, [alignment, glosses, hovered, verse.t]);
-
-  const highlightedSecondaryJaKeys = useMemo(() => {
-    if (!compareJapanese || !activeJaKey || !secondaryAligned?.verses.length) {
-      return null;
-    }
-    const secondaryTokens = secondaryAligned.verses.flatMap((v) => v.t);
-    return matchingJapaneseKeys(activeJaKey, secondaryTokens, glosses);
-  }, [activeJaKey, compareJapanese, glosses, secondaryAligned]);
+  }, [alignment, hovered]);
 
   const handlePointerOver = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
@@ -147,11 +107,10 @@ export const VerseRow = memo(function VerseRow({
       if (jaToken) {
         const glossKey = jaToken.dataset.g;
         if (!glossKey) return;
-        const side = jaToken.closest(".english-cell") ? "ja-secondary" : "ja";
         setHovered((prev) =>
-          prev && prev.side === side && prev.glossKey === glossKey
+          prev && prev.side === "ja" && prev.glossKey === glossKey
             ? prev
-            : { side, glossKey },
+            : { side: "ja", glossKey },
         );
         return;
       }
@@ -180,13 +139,7 @@ export const VerseRow = memo(function VerseRow({
 
   const handleCopy = useCallback(() => {
     const jaText = plainJapaneseText(verse.t);
-    const enText = englishNumbers
-      .map((num) => english[num - 1] || "[Omitted in BSB]")
-      .join(" ");
-    const secondaryText =
-      compareJapanese && secondaryAligned?.verses.length
-        ? secondaryAligned.verses.map((v) => plainJapaneseText(v.t)).join(" ")
-        : "";
+    const enText = englishTexts.join(" ");
     const url =
       typeof window !== "undefined"
         ? `${window.location.origin}${withBasePath(chapterHref(book, chapterNumber, preferMeiji))}${verseHash(verse.n)}`
@@ -195,11 +148,7 @@ export const VerseRow = memo(function VerseRow({
     const lines = [
       `${book} ${chapterNumber}:${verseLabel}`,
       jaText,
-      compareJapanese && secondaryText
-        ? `${secondaryLabel ? `${secondaryLabel}: ` : ""}${secondaryText}`
-        : showEnglish
-          ? `${enText} (${translation})`
-          : "",
+      showEnglish ? `${enText} (${translation})` : "",
       url,
     ].filter(Boolean);
 
@@ -213,12 +162,8 @@ export const VerseRow = memo(function VerseRow({
   }, [
     book,
     chapterNumber,
-    compareJapanese,
-    english,
-    englishNumbers,
+    englishTexts,
     preferMeiji,
-    secondaryAligned,
-    secondaryLabel,
     showEnglish,
     translation,
     verse.n,
@@ -242,7 +187,7 @@ export const VerseRow = memo(function VerseRow({
       />
 
       {/* Left column: Japanese Bungo verse */}
-      <div className="ja-cell flex items-start gap-2.5 py-2.5 pr-3 pl-3.5 transition-[padding] duration-300 md:gap-3 md:py-3 md:pl-4">
+      <div className="ja-cell flex items-start gap-2 py-2.5 pr-2 pl-2.5 transition-[padding] duration-300 sm:gap-2.5 sm:pr-3 sm:pl-3.5 md:gap-3 md:py-3 md:pl-4">
         <div className="ja-verse-mark flex min-w-6 shrink-0 flex-col items-end gap-1 sm:min-w-7">
           <button
             type="button"
@@ -270,14 +215,17 @@ export const VerseRow = memo(function VerseRow({
                 }
                 title={bookmarked ? "Remove bookmark" : "Bookmark verse"}
                 className={cn(
-                  "inline-flex size-5 items-center justify-center rounded text-muted-foreground/70 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring",
+                  "inline-flex size-7 items-center justify-center rounded text-muted-foreground/70 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring md:size-5",
                   bookmarked
                     ? "text-primary opacity-100"
-                    : "opacity-0 group-hover:opacity-100 group-data-[active=true]:opacity-75",
+                    : "opacity-0 group-hover:opacity-100 group-data-[active=true]:opacity-100 md:group-data-[active=true]:opacity-75",
                 )}
               >
                 <Bookmark
-                  className={cn("size-3", bookmarked && "fill-current")}
+                  className={cn(
+                    "size-3.5 md:size-3",
+                    bookmarked && "fill-current",
+                  )}
                   aria-hidden
                 />
               </button>
@@ -292,16 +240,16 @@ export const VerseRow = memo(function VerseRow({
               }
               title={copied ? "Copied" : "Copy verse and link"}
               className={cn(
-                "inline-flex size-5 items-center justify-center rounded text-muted-foreground/70 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring",
+                "inline-flex size-7 items-center justify-center rounded text-muted-foreground/70 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring md:size-5",
                 copied
                   ? "text-primary opacity-100"
-                  : "opacity-0 group-hover:opacity-100 group-data-[active=true]:opacity-75",
+                  : "opacity-0 group-hover:opacity-100 group-data-[active=true]:opacity-100 md:group-data-[active=true]:opacity-75",
               )}
             >
               {copied ? (
-                <Check className="size-3" aria-hidden />
+                <Check className="size-3.5 md:size-3" aria-hidden />
               ) : (
-                <Copy className="size-3" aria-hidden />
+                <Copy className="size-3.5 md:size-3" aria-hidden />
               )}
             </button>
           </div>
@@ -320,111 +268,61 @@ export const VerseRow = memo(function VerseRow({
         </p>
       </div>
 
-      {/* Right column: English verse OR NT side-by-side Japanese edition */}
+      {/* Right column: English verse */}
       <div
-        lang={compareJapanese ? "ja" : "en"}
+        lang="en"
         className="english-cell"
         aria-hidden={!showEnglish}
         inert={!showEnglish}
       >
         <div className="english-cell-clip">
-          <div className="english-cell-inner pb-3 pr-3 pl-11 md:py-3 md:pr-4 md:pl-7">
-            {compareJapanese ? (
-              <div className="border-l-2 border-border/65 pl-3.5 md:border-l-0 md:pl-0">
-                {secondaryAligned?.continuedFrom !== undefined ? (
-                  <p className="pt-2 text-xs italic text-muted-foreground">
-                    Combined with verse {secondaryAligned.continuedFrom} above
-                    in {secondaryLabel}.
-                  </p>
-                ) : secondaryAligned?.verses.length ? (
-                  <div className="space-y-1">
-                    {secondaryAligned.verses.map((sec) => {
-                      const secLabel = sec.end
-                        ? `${sec.n}–${sec.end}`
-                        : String(sec.n);
-                      const showBadge =
-                        sec.n !== verse.n || sec.end !== verse.end;
-                      return (
-                        <p
-                          key={sec.n}
-                          lang="ja"
-                          className="scripture text-foreground/92"
-                        >
-                          {showBadge && (
-                            <span className="verse-mark mr-1.5 align-super text-[0.52em] font-medium text-muted-foreground">
-                              {secLabel}
-                            </span>
-                          )}
-                          {sec.t.map((token, tokenIndex) => (
-                            <CompactTokenView
-                              key={tokenIndex}
-                              token={token}
-                              aligned={
-                                typeof token !== "string" &&
-                                Boolean(
-                                  highlightedSecondaryJaKeys?.has(token[1]),
-                                )
-                              }
-                            />
-                          ))}
-                        </p>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="pt-2 text-xs text-muted-foreground">
-                    Loading {secondaryLabel}…
-                  </p>
-                )}
-              </div>
-            ) : (
-              <div className="en-verse-offset border-l-2 border-border/65 pl-3.5 md:border-l-0 md:pl-0">
-                <p className="scripture-en text-foreground/88">
-                  {englishNumbers.map((num, idx) => (
-                    <span key={num}>
-                      {idx > 0 ? " " : null}
-                      <button
-                        type="button"
-                        tabIndex={showEnglish ? 0 : -1}
-                        onClick={() => onJumpToVerse(num, true)}
-                        aria-label={`${translation} verse ${num}`}
-                        className={cn(
-                          "verse-mark mr-1.5 cursor-pointer align-super text-[0.68em] font-medium text-muted-foreground transition-colors hover:text-foreground group-data-[active=true]:font-semibold group-data-[active=true]:text-primary",
-                          idx === 0 && "hidden md:inline",
-                        )}
-                      >
-                        {num}
-                      </button>
-                      <span>
-                        {alignment
-                          ? alignment.verses[idx].map((seg, segIdx) =>
-                              seg.kind === "word" &&
-                              alignment.enToJa.has(seg.index) ? (
-                                <span
-                                  key={seg.index}
-                                  className="en-word"
-                                  data-en-idx={seg.index}
-                                  data-aligned={
-                                    highlightedEnIndices?.has(seg.index)
-                                      ? "true"
-                                      : undefined
-                                  }
-                                >
-                                  {seg.text}
-                                </span>
-                              ) : (
-                                <Fragment key={`t-${segIdx}`}>
-                                  {seg.text}
-                                </Fragment>
-                              ),
-                            )
-                          : englishTexts[idx]}
-                      </span>
+          <div className="english-cell-inner pb-3 pr-2 pl-9 sm:pr-3 sm:pl-11 md:py-3 md:pr-4 md:pl-7">
+            <div className="en-verse-offset border-l-2 border-border/65 pl-3.5 md:border-l-0 md:pl-0">
+              <p className="scripture-en text-foreground/88">
+                {englishNumbers.map((num, idx) => (
+                  <span key={num}>
+                    {idx > 0 ? " " : null}
+                    <button
+                      type="button"
+                      tabIndex={showEnglish ? 0 : -1}
+                      onClick={() => onJumpToVerse(num, true)}
+                      aria-label={`${translation} verse ${num}`}
+                      className={cn(
+                        "verse-mark mr-1.5 cursor-pointer align-super text-[0.68em] font-medium text-muted-foreground transition-colors hover:text-foreground group-data-[active=true]:font-semibold group-data-[active=true]:text-primary",
+                        idx === 0 && "hidden md:inline",
+                      )}
+                    >
+                      {num}
+                    </button>
+                    <span>
+                      {alignment
+                        ? alignment.verses[idx].map((seg, segIdx) =>
+                            seg.kind === "word" &&
+                            alignment.enToJa.has(seg.index) ? (
+                              <span
+                                key={seg.index}
+                                className="en-word"
+                                data-en-idx={seg.index}
+                                data-aligned={
+                                  highlightedEnIndices?.has(seg.index)
+                                    ? "true"
+                                    : undefined
+                                }
+                              >
+                                {seg.text}
+                              </span>
+                            ) : (
+                              <Fragment key={`t-${segIdx}`}>
+                                {seg.text}
+                              </Fragment>
+                            ),
+                          )
+                        : englishTexts[idx]}
                     </span>
-                  ))}
-                </p>
-              </div>
-            )}
+                  </span>
+                ))}
+              </p>
+            </div>
           </div>
         </div>
       </div>

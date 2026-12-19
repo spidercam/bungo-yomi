@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Columns2,
+  Menu,
   RotateCw,
   Search,
 } from "lucide-react";
@@ -39,14 +40,12 @@ import { useReadingHistory } from "@/hooks/use-reading-history";
 import { useReadingPreferences } from "@/hooks/use-reading-preferences";
 import { useStudyLibrary } from "@/hooks/use-study-library";
 import {
-  type AlignedSecondaryVerses,
   bookTitle,
   type ChapterPageData,
   type ChapterTarget,
   type CompactToken,
   chapterHref,
   type Edition,
-  getAlignedSecondaryVerses,
   type Translation,
   testamentFor,
   translations,
@@ -85,6 +84,12 @@ const ShortcutsDialog = lazy(() =>
   })),
 );
 
+const MobileMenuDrawer = lazy(() =>
+  import("@/components/mobile-menu-drawer").then((mod) => ({
+    default: mod.MobileMenuDrawer,
+  })),
+);
+
 function plainJapaneseText(tokens: readonly CompactToken[]): string {
   return tokens
     .map((token) => (typeof token === "string" ? token : token[0]))
@@ -109,7 +114,7 @@ const editionMeta = {
 const selectorClass =
   "inline-flex rounded-lg border border-border/70 bg-muted/80 p-0.5";
 const optionClass =
-  "min-h-9 rounded-md px-3 text-sm font-medium transition-colors text-muted-foreground hover:text-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-xs";
+  "min-h-9 rounded-md px-2.5 text-sm font-medium transition-colors text-muted-foreground hover:text-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-xs sm:px-3";
 
 export function Reader({ data }: { data: ChapterPageData }) {
   const {
@@ -125,7 +130,6 @@ export function Reader({ data }: { data: ChapterPageData }) {
   const { resolvedTheme, setTheme } = useTheme();
 
   const [editionId, setEditionId] = useState<Edition["id"]>(data.edition.id);
-  const [compareJapanese, setCompareJapanese] = useState(false);
 
   const [activeGloss, setActiveGloss] = useState<ActiveGloss | null>(null);
   const [glossPopoverMounted, setGlossPopoverMounted] = useState(false);
@@ -140,6 +144,10 @@ export function Reader({ data }: { data: ChapterPageData }) {
 
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [shortcutsMounted, setShortcutsMounted] = useState(false);
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuMounted, setMobileMenuMounted] = useState(false);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
 
   const [copyToast, setCopyToast] = useState<string | null>(null);
   const navTriggerRef = useRef<HTMLButtonElement>(null);
@@ -171,7 +179,6 @@ export function Reader({ data }: { data: ChapterPageData }) {
   // Only preserve ?ed=meiji in links when the user explicitly chose the
   // secondary Meiji edition in a New Testament book.
   const preferMeiji = hasEditions && editionId === "meiji";
-  const isCompareActive = hasEditions && compareJapanese;
 
   const {
     meijiEdition,
@@ -192,19 +199,11 @@ export function Reader({ data }: { data: ChapterPageData }) {
     hasEditions,
     hasStudyAids,
     next,
-    prefetchMeiji: preferMeiji || isCompareActive,
+    prefetchMeiji: preferMeiji,
   });
 
   const edition =
     editionId === "meiji" && meijiEdition ? meijiEdition : data.edition;
-
-  const secondaryEdition = isCompareActive
-    ? editionId === "taisho"
-      ? meijiEdition
-      : data.edition
-    : null;
-  const secondaryMeta =
-    editionId === "taisho" ? editionMeta.meiji : editionMeta.taisho;
 
   const totalVerses = data.kjv.length;
 
@@ -242,7 +241,6 @@ export function Reader({ data }: { data: ChapterPageData }) {
     changeFontStep,
     changeFontFace,
     toggleEnglish,
-    setEnglishVisible,
     chooseTranslation,
     toggleFurigana,
     toggleGlossHints,
@@ -280,35 +278,17 @@ export function Reader({ data }: { data: ChapterPageData }) {
     [edition.paragraphs],
   );
 
-  const secondaryAlignedMap = useMemo(() => {
-    if (!isCompareActive || !secondaryEdition) return null;
-    const secondaryVerses = secondaryEdition.paragraphs.flat();
-    const map = new Map<number, AlignedSecondaryVerses>();
-    for (const paragraph of edition.paragraphs) {
-      for (const verse of paragraph) {
-        map.set(verse.n, getAlignedSecondaryVerses(verse, secondaryVerses));
-      }
-    }
-    return map;
-  }, [edition.paragraphs, isCompareActive, secondaryEdition]);
-
   const english = translation === "BSB" && bsbChapter ? bsbChapter : data.kjv;
 
-  // Reset compare mode if moving to an OT book (single Japanese edition)
+  // Reset active gloss when navigating between chapters
   useEffect(() => {
-    if (!hasEditions) setCompareJapanese(false);
     setActiveGloss(null);
-  }, [book, chapterNumber, hasEditions]);
+  }, [book, chapterNumber]);
 
   // Load BSB whenever translation is BSB (including across chapter navigations)
   useEffect(() => {
     if (translation === "BSB") ensureBsb();
   }, [translation, ensureBsb]);
-
-  // Load Meiji whenever compare mode is enabled in NT
-  useEffect(() => {
-    if (isCompareActive && !meijiEdition) ensureMeiji();
-  }, [ensureMeiji, isCompareActive, meijiEdition]);
 
   // Sync edition query param, verse hash, and popover state across chapters & history
   useEffect(() => {
@@ -378,7 +358,6 @@ export function Reader({ data }: { data: ChapterPageData }) {
     edition.id,
     showFurigana,
     showEnglish,
-    isCompareActive,
     verticalMode,
     pendingVerseRef,
   ]);
@@ -407,18 +386,10 @@ export function Reader({ data }: { data: ChapterPageData }) {
 
   const handleSelectTranslation = useCallback(
     (nextTr: Translation) => {
-      setCompareJapanese(false);
       chooseTranslation(nextTr, ensureBsb);
     },
     [chooseTranslation, ensureBsb],
   );
-
-  const handleSelectCompareJapanese = useCallback(() => {
-    if (!hasEditions) return;
-    if (!meijiEdition) ensureMeiji();
-    setCompareJapanese(true);
-    setEnglishVisible(true);
-  }, [ensureMeiji, hasEditions, meijiEdition, setEnglishVisible]);
 
   // Single delegated click handler for all clickable kanji tokens in the chapter
   const handleArticleClick = useCallback(
@@ -482,20 +453,11 @@ export function Reader({ data }: { data: ChapterPageData }) {
       { length: verseEnd - verse.n + 1 },
       (_, idx) => english[verse.n + idx - 1] || "[Omitted in BSB]",
     ).join(" ");
-    const secondaryAligned = secondaryAlignedMap?.get(verse.n);
-    const secondaryText =
-      isCompareActive && secondaryAligned?.verses.length
-        ? secondaryAligned.verses.map((v) => plainJapaneseText(v.t)).join(" ")
-        : "";
     const url = `${window.location.origin}${withBasePath(chapterHref(book, chapterNumber, preferMeiji))}${verseHash(verse.n)}`;
     const lines = [
       `${book} ${chapterNumber}:${verseLabel}`,
       jaText,
-      isCompareActive && secondaryText
-        ? `${secondaryMeta.shortTitle} (${secondaryMeta.year}): ${secondaryText}`
-        : showEnglish
-          ? `${enText} (${translation})`
-          : "",
+      showEnglish ? `${enText} (${translation})` : "",
       url,
     ].filter(Boolean);
 
@@ -511,11 +473,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
     chapterNumber,
     edition.paragraphs,
     english,
-    isCompareActive,
     preferMeiji,
-    secondaryAlignedMap,
-    secondaryMeta.shortTitle,
-    secondaryMeta.year,
     showEnglish,
     translation,
   ]);
@@ -642,9 +600,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
     [jumpToVerse],
   );
 
-  const parallelLabel = isCompareActive
-    ? `${secondaryMeta.shortTitle} comparison`
-    : translations[translation];
+  const parallelLabel = translations[translation];
 
   return (
     <div className="min-h-screen">
@@ -656,8 +612,8 @@ export function Reader({ data }: { data: ChapterPageData }) {
       </a>
 
       {/* Sticky editorial header */}
-      <header className="sticky top-0 z-30 border-b border-border/75 bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-2 min-[400px]:px-4 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-border/75 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
           {/* Left: Title + live synced chapter/verse navigator */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
@@ -683,13 +639,13 @@ export function Reader({ data }: { data: ChapterPageData }) {
             />
           </div>
 
-          {/* Right: Search + Library + Parallel view + typography + theme */}
+          {/* Right: Search + desktop tools + mobile hamburger menu */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <Button
               ref={searchTriggerRef}
               variant="outline"
               size="icon"
-              className="size-8.5"
+              className="size-10 sm:size-8.5"
               aria-label="Search Japanese or English scripture"
               title="Search scripture (/ or ⌘K)"
               onPointerEnter={() => setSearchMounted(true)}
@@ -698,63 +654,88 @@ export function Reader({ data }: { data: ChapterPageData }) {
                 setSearchOpen(true);
               }}
             >
-              <Search aria-hidden className="size-3.5" />
+              <Search aria-hidden className="size-4 sm:size-3.5" />
             </Button>
 
+            <div className="hidden items-center gap-2 sm:flex">
+              <Button
+                ref={libraryTriggerRef}
+                variant="outline"
+                size="icon"
+                className="relative size-8.5"
+                aria-label="Study library — bookmarks, vocabulary, and offline books"
+                title="Study library (v)"
+                onPointerEnter={() => setLibraryMounted(true)}
+                onClick={() => {
+                  setLibraryMounted(true);
+                  setLibraryOpen(true);
+                }}
+              >
+                <BookMarked aria-hidden className="size-3.5" />
+                {bookmarks.length + savedWords.length > 0 && (
+                  <span
+                    aria-hidden
+                    className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.6rem] font-semibold text-primary-foreground tabular-nums"
+                  >
+                    {bookmarks.length + savedWords.length}
+                  </span>
+                )}
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                aria-pressed={showEnglish}
+                aria-label={`${showEnglish ? "Hide" : "Show"} ${parallelLabel} parallel column`}
+                title={`${showEnglish ? "Hide" : "Show"} parallel column (p)`}
+                className="parallel-toggle h-8.5 gap-1.5 px-2.5 text-xs font-medium"
+                onClick={toggleEnglish}
+              >
+                <Columns2 aria-hidden className="size-3.5" />
+                <span>Parallel</span>
+              </Button>
+
+              <FontSettings
+                hasStudyAids={hasStudyAids}
+                hasFurigana={hasFurigana}
+                hasEditions={hasEditions}
+                step={fontStep}
+                onStep={changeFontStep}
+                face={fontFace}
+                onFace={changeFontFace}
+                showFurigana={showFurigana}
+                onToggleFurigana={toggleFurigana}
+                showGlossHints={showGlossHints}
+                onToggleGlossHints={toggleGlossHints}
+                verticalMode={verticalMode}
+                onToggleVerticalMode={toggleVerticalMode}
+              />
+
+              <ThemeToggle />
+            </div>
+
             <Button
-              ref={libraryTriggerRef}
+              ref={mobileMenuTriggerRef}
               variant="outline"
               size="icon"
-              className="relative size-8.5"
-              aria-label="Study library — bookmarks, vocabulary, and offline books"
-              title="Study library (v)"
-              onPointerEnter={() => setLibraryMounted(true)}
+              className="relative size-10 sm:hidden"
+              aria-label="Open reader menu"
+              aria-expanded={mobileMenuOpen}
+              aria-haspopup="dialog"
+              onPointerEnter={() => setMobileMenuMounted(true)}
               onClick={() => {
-                setLibraryMounted(true);
-                setLibraryOpen(true);
+                setMobileMenuMounted(true);
+                setMobileMenuOpen(true);
               }}
             >
-              <BookMarked aria-hidden className="size-3.5" />
+              <Menu aria-hidden className="size-4.5" />
               {bookmarks.length + savedWords.length > 0 && (
                 <span
                   aria-hidden
-                  className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.6rem] font-semibold text-primary-foreground tabular-nums"
-                >
-                  {bookmarks.length + savedWords.length}
-                </span>
+                  className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary"
+                />
               )}
             </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              aria-pressed={showEnglish}
-              aria-label={`${showEnglish ? "Hide" : "Show"} ${parallelLabel} parallel column`}
-              title={`${showEnglish ? "Hide" : "Show"} parallel column (p)`}
-              className="parallel-toggle h-8.5 gap-1.5 px-2.5 text-xs font-medium"
-              onClick={toggleEnglish}
-            >
-              <Columns2 aria-hidden className="size-3.5" />
-              <span className="hidden sm:inline">Parallel</span>
-            </Button>
-
-            <FontSettings
-              hasStudyAids={hasStudyAids}
-              hasFurigana={hasFurigana}
-              hasEditions={hasEditions}
-              step={fontStep}
-              onStep={changeFontStep}
-              face={fontFace}
-              onFace={changeFontFace}
-              showFurigana={showFurigana}
-              onToggleFurigana={toggleFurigana}
-              showGlossHints={showGlossHints}
-              onToggleGlossHints={toggleGlossHints}
-              verticalMode={verticalMode}
-              onToggleVerticalMode={toggleVerticalMode}
-            />
-
-            <ThemeToggle />
           </div>
         </div>
 
@@ -772,20 +753,20 @@ export function Reader({ data }: { data: ChapterPageData }) {
         <main
           id="scripture-content"
           data-animate={animationsReady ? "true" : "false"}
-          className="reader-main mx-auto px-4 pt-8 pb-24 sm:px-6 sm:pt-10"
+          className="reader-main mx-auto px-3 pt-5 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-10 sm:pb-24"
         >
           <section className="text-center">
-            <p className="mb-3 text-xs font-medium tracking-widest text-muted-foreground uppercase">
+            <p className="mb-2 text-xs font-medium tracking-widest text-muted-foreground uppercase sm:mb-3">
               {testamentFor(book).name}
             </p>
-            <h1 className="flex flex-col items-center gap-3">
+            <h1 className="flex flex-col items-center gap-2 sm:gap-3">
               <span
                 lang="ja"
                 className="scripture-heading flex items-center gap-3 text-base tracking-[0.16em] text-primary before:h-px before:w-8 before:bg-primary/40 after:h-px after:w-8 after:bg-primary/40 sm:text-lg"
               >
                 {edition.book}
               </span>
-              <span className="max-w-full min-[961px]:max-w-[43cqi] font-en-serif text-4xl leading-[1.06] tracking-tight text-balance sm:text-5xl">
+              <span className="max-w-full min-[961px]:max-w-[43cqi] font-en-serif text-3xl leading-[1.1] tracking-tight text-balance sm:text-5xl sm:leading-[1.06]">
                 {bookTitle(book)}
               </span>
               <span className="sr-only">Chapter {chapterNumber}</span>
@@ -793,7 +774,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
 
             <nav
               aria-label="Choose a chapter"
-              className="print-hidden mt-6 flex items-center justify-center gap-2 sm:gap-3"
+              className="print-hidden mt-5 flex items-center justify-center gap-2 sm:mt-6 sm:gap-3"
             >
               <ChapterArrow
                 direction="previous"
@@ -849,7 +830,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
                     {currentEditionMeta.shortTitle} {edition.year}
                   </span>
                 )}
-                {editionError && (editionId === "meiji" || isCompareActive) ? (
+                {editionError && editionId === "meiji" ? (
                   <button
                     type="button"
                     onClick={ensureMeiji}
@@ -873,16 +854,14 @@ export function Reader({ data }: { data: ChapterPageData }) {
                 <div
                   className={selectorClass}
                   role="group"
-                  aria-label="Parallel column text"
+                  aria-label="English translation"
                 >
                   {(Object.keys(translations) as Translation[]).map((id) => (
                     <button
                       key={id}
                       type="button"
                       className={optionClass}
-                      aria-pressed={
-                        showEnglish && !isCompareActive && translation === id
-                      }
+                      aria-pressed={showEnglish && translation === id}
                       title={translations[id]}
                       onPointerEnter={id === "BSB" ? ensureBsb : undefined}
                       onClick={() => handleSelectTranslation(id)}
@@ -890,23 +869,9 @@ export function Reader({ data }: { data: ChapterPageData }) {
                       {id}
                     </button>
                   ))}
-                  {hasEditions && (
-                    <button
-                      type="button"
-                      className={optionClass}
-                      aria-pressed={showEnglish && isCompareActive}
-                      title={`Compare side-by-side with ${secondaryMeta.title} (${secondaryMeta.year})`}
-                      onPointerEnter={() => {
-                        if (!meijiEdition) ensureMeiji();
-                      }}
-                      onClick={handleSelectCompareJapanese}
-                    >
-                      {secondaryMeta.shortTitle}
-                    </button>
-                  )}
                 </div>
                 {showEnglish &&
-                  (bsbError && !isCompareActive && translation === "BSB" ? (
+                  (bsbError && translation === "BSB" ? (
                     <button
                       type="button"
                       onClick={ensureBsb}
@@ -917,17 +882,9 @@ export function Reader({ data }: { data: ChapterPageData }) {
                     </button>
                   ) : (
                     <span className="hidden text-sm text-muted-foreground sm:inline">
-                      {isCompareActive ? (
-                        <span lang="ja">
-                          {editionLoading
-                            ? "読み込み中…"
-                            : `${secondaryMeta.label} (${secondaryMeta.year})`}
-                        </span>
-                      ) : bsbLoading && translation === "BSB" && !bsbChapter ? (
-                        "Loading BSB…"
-                      ) : (
-                        translations[translation]
-                      )}
+                      {bsbLoading && translation === "BSB" && !bsbChapter
+                        ? "Loading BSB…"
+                        : translations[translation]}
                     </span>
                   ))}
               </div>
@@ -966,9 +923,6 @@ export function Reader({ data }: { data: ChapterPageData }) {
                         showEnglish={showEnglish}
                         translation={translation}
                         english={english}
-                        compareJapanese={isCompareActive}
-                        secondaryAligned={secondaryAlignedMap?.get(verse.n)}
-                        secondaryLabel={`${secondaryMeta.shortTitle} (${secondaryMeta.year})`}
                         glosses={glosses}
                         activeGlossKey={
                           activeGloss?.verse === verse.n
@@ -1129,11 +1083,46 @@ export function Reader({ data }: { data: ChapterPageData }) {
             </Suspense>
           )}
 
+          {/* Lazy-Loaded Mobile Reader Menu Drawer */}
+          {mobileMenuMounted && (
+            <Suspense fallback={null}>
+              <MobileMenuDrawer
+                open={mobileMenuOpen}
+                onClose={() => setMobileMenuOpen(false)}
+                triggerRef={mobileMenuTriggerRef}
+                studyCount={bookmarks.length + savedWords.length}
+                showEnglish={showEnglish}
+                parallelLabel={parallelLabel}
+                onToggleEnglish={toggleEnglish}
+                onOpenLibrary={() => {
+                  setLibraryMounted(true);
+                  setLibraryOpen(true);
+                }}
+                resolvedTheme={resolvedTheme}
+                onToggleTheme={() =>
+                  setTheme(resolvedTheme === "dark" ? "light" : "dark")
+                }
+                hasStudyAids={hasStudyAids}
+                hasFurigana={hasFurigana}
+                step={fontStep}
+                onStep={changeFontStep}
+                face={fontFace}
+                onFace={changeFontFace}
+                showFurigana={showFurigana}
+                onToggleFurigana={toggleFurigana}
+                showGlossHints={showGlossHints}
+                onToggleGlossHints={toggleGlossHints}
+                verticalMode={verticalMode}
+                onToggleVerticalMode={toggleVerticalMode}
+              />
+            </Suspense>
+          )}
+
           {copyToast && (
             <div
               role="status"
               aria-live="polite"
-              className="print-hidden fixed bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-full border border-border bg-popover px-3.5 py-1.5 text-xs font-medium text-popover-foreground shadow-lg"
+              className="print-hidden fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 rounded-full border border-border bg-popover px-3.5 py-1.5 text-xs font-medium text-popover-foreground shadow-lg"
             >
               {copyToast}
             </div>

@@ -40,10 +40,16 @@ test.describe("Seisho Study reader E2E", () => {
     expect(errors).toEqual([]);
   });
 
-  test("switches editions (Taishō ↔ Meiji ↔ Compare) and English translation (KJV ↔ BSB)", async ({
+  test("switches editions (Taishō ↔ Meiji) and English translation (KJV ↔ BSB)", async ({
     page,
   }) => {
     await page.goto("/");
+
+    // Right parallel column only offers English translations (KJV / BSB)
+    const englishGroup = page.getByRole("group", {
+      name: "English translation",
+    });
+    await expect(englishGroup.getByRole("button")).toHaveText(["KJV", "BSB"]);
 
     // Switch to Meiji edition
     const meijiBtn = page
@@ -54,9 +60,7 @@ test.describe("Seisho Study reader E2E", () => {
     await expect(page).toHaveURL(/\?ed=meiji/);
 
     // Switch parallel column to BSB
-    const bsbBtn = page
-      .getByRole("group", { name: "Parallel column text" })
-      .getByRole("button", { name: "BSB" });
+    const bsbBtn = englishGroup.getByRole("button", { name: "BSB" });
     await bsbBtn.click();
     await expect(bsbBtn).toHaveAttribute("aria-pressed", "true");
 
@@ -161,7 +165,7 @@ test.describe("Seisho Study reader E2E", () => {
       .getByRole("button", { name: /Meiji Translation/ })
       .click();
     await page
-      .getByRole("group", { name: "Parallel column text" })
+      .getByRole("group", { name: "English translation" })
       .getByRole("button", { name: "BSB" })
       .click();
 
@@ -177,5 +181,43 @@ test.describe("Seisho Study reader E2E", () => {
     await expect(
       verse1.locator('.gloss-token[data-g="太初|はじめ"][data-aligned="true"]'),
     ).toHaveCount(1);
+  });
+
+  test("collapses top menu into a mobile hamburger drawer without horizontal overflow", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+
+    // Desktop-only buttons are hidden; hamburger menu button is visible
+    const menuBtn = page.getByRole("button", { name: "Open reader menu" });
+    await expect(menuBtn).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Reading and typography settings" }),
+    ).toBeHidden();
+
+    // No horizontal overflow on mobile viewport
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(hasOverflow).toBe(false);
+
+    // Open mobile drawer and toggle Parallel English + open Study Library
+    await menuBtn.click();
+    const drawer = page.getByRole("dialog", { name: "Reader menu" });
+    await expect(drawer).toBeVisible();
+
+    const parallelSwitch = drawer.getByRole("switch", {
+      name: /Parallel English/,
+    });
+    await parallelSwitch.click();
+    await expect(page.locator("html")).toHaveAttribute("data-english", "false");
+    await parallelSwitch.click();
+    await expect(page.locator("html")).toHaveAttribute("data-english", "true");
+
+    await drawer.getByRole("button", { name: "Study Library" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Study library" }),
+    ).toBeVisible();
   });
 });
