@@ -940,6 +940,9 @@ export function Reader({ data }: { data: ChapterPageData }) {
                 "scripture-article mt-2 sm:mt-3",
                 !hasFurigana && "edition-no-furigana",
               )}
+              onPointerEnter={() => {
+                if (!glosses && !glossLoading) ensureGlosses();
+              }}
               onPointerDown={() => {
                 if (!glosses && !glossLoading) ensureGlosses();
               }}
@@ -966,6 +969,12 @@ export function Reader({ data }: { data: ChapterPageData }) {
                         compareJapanese={isCompareActive}
                         secondaryAligned={secondaryAlignedMap?.get(verse.n)}
                         secondaryLabel={`${secondaryMeta.shortTitle} (${secondaryMeta.year})`}
+                        glosses={glosses}
+                        activeGlossKey={
+                          activeGloss?.verse === verse.n
+                            ? activeGloss.glossKey
+                            : undefined
+                        }
                         bookmarked={chapterBookmarkSet.has(verse.n)}
                         onToggleBookmark={handleToggleBookmark}
                         onJumpToVerse={jumpToVerse}

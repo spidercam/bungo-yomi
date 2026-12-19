@@ -38,6 +38,7 @@ import {
   formatVocabularyAnkiTsv,
   formatVocabularyCsv,
 } from "../src/lib/study-export.ts";
+import { alignVerseWords, englishLemmas } from "../src/lib/word-align.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 
@@ -466,6 +467,124 @@ describe("chapter helpers", () => {
       chapterPage,
       /isNewTestament\s*\?\s*"with furigana and dictionary glosses"\s*:\s*"with dictionary glosses"/,
     );
+  });
+});
+
+describe("word-align", () => {
+  const mkGloss = (lemma, senses, pos = "noun") => ({
+    lemma,
+    reading: lemma,
+    pos,
+    senses,
+    source: "jmdict",
+    jisho: lemma,
+    note: "",
+  });
+
+  it("lemmatizes regular, irregular, and archaic KJV verb forms", () => {
+    assert.ok(englishLemmas("shineth").includes("shine"));
+    assert.ok(englishLemmas("cometh").includes("come"));
+    assert.ok(englishLemmas("saith").includes("say"));
+    assert.ok(englishLemmas("created").includes("create"));
+    assert.ok(englishLemmas("men").includes("man"));
+    assert.ok(englishLemmas("God's").includes("god"));
+  });
+
+  it("aligns Japanese tokens bidirectionally with KJV and BSB words", () => {
+    const tokens = [
+      ["太初", "太初|はじめ", "はじめ"],
+      "に",
+      ["言", "言|ことば", "ことば"],
+      "あり、",
+      ["言", "言|ことば", "ことば"],
+      "は",
+      ["神", "神|かみ", "かみ"],
+      "と",
+      ["偕", "偕|とも", "とも"],
+      "にあり、",
+      ["言", "言|ことば", "ことば"],
+      "は",
+      ["神", "神|かみ", "かみ"],
+      "なり。",
+    ];
+    const glosses = {
+      "太初|はじめ": mkGloss("太初", ["the beginning"]),
+      "言|ことば": mkGloss("言", ["word", "the Word"]),
+      "神|かみ": mkGloss("神", ["God"]),
+      "偕|とも": mkGloss("偕", ["together"], "adverb"),
+    };
+    const aligned = alignVerseWords(
+      tokens,
+      [
+        "In the beginning was the Word, and the Word was with God, and the Word was God.",
+      ],
+      glosses,
+    );
+
+    const wordsByIndex = new Map(
+      aligned.verses[0]
+        .filter((seg) => seg.kind === "word")
+        .map((seg) => [seg.index, seg.text]),
+    );
+    const matchedWords = (key) =>
+      [...(aligned.jaToEn.get(key) ?? [])].map((idx) => wordsByIndex.get(idx));
+
+    assert.deepEqual(matchedWords("太初|はじめ"), ["beginning"]);
+    assert.deepEqual(matchedWords("言|ことば"), ["Word", "Word", "Word"]);
+    assert.deepEqual(matchedWords("神|かみ"), ["God", "God"]);
+    assert.deepEqual(matchedWords("偕|とも"), ["with"]);
+
+    // Reverse direction: hovering any "God" highlights "神|かみ"
+    for (const idx of aligned.jaToEn.get("神|かみ")) {
+      assert.deepEqual([...(aligned.enToJa.get(idx) ?? [])], ["神|かみ"]);
+    }
+  });
+
+  it("matches multi-word senses, Biblical synonyms, and avoids meta-word false positives", () => {
+    const tokens = [
+      ["天地", "天地"],
+      ["創造", "創造"],
+      ["給", "給|たま"],
+      ["由", "由|より"],
+      ["ヱホバ", "ヱホバ"],
+      ["乏", "乏"],
+    ];
+    const glosses = {
+      天地: mkGloss("天地", ["heaven and earth"]),
+      創造: mkGloss("創造", ["creation, to create"]),
+      "給|たま": mkGloss("給う", ["to do, as an honorific", "to give"], "verb"),
+      "由|より": mkGloss(
+        "因る",
+        ["to be due to", "by means of", "because of"],
+        "verb",
+      ),
+      ヱホバ: mkGloss("ヱホバ", [
+        "Jehovah, the divine name usually rendered LORD in the KJV",
+      ]),
+      乏: mkGloss("乏", ["be in need"]),
+    };
+    const aligned = alignVerseWords(
+      tokens,
+      [
+        "Through the LORD the heavens and the earth were created as an honorific, and I shall not want.",
+      ],
+      glosses,
+    );
+    const wordsByIndex = new Map(
+      aligned.verses[0]
+        .filter((seg) => seg.kind === "word")
+        .map((seg) => [seg.index, seg.text]),
+    );
+    const matchedWords = (key) =>
+      [...(aligned.jaToEn.get(key) ?? [])].map((idx) => wordsByIndex.get(idx));
+
+    assert.deepEqual(matchedWords("天地"), ["heavens", "earth"]);
+    assert.deepEqual(matchedWords("創造"), ["created"]);
+    assert.deepEqual(matchedWords("ヱホバ"), ["LORD"]);
+    assert.deepEqual(matchedWords("乏"), ["want"]);
+    assert.deepEqual(matchedWords("由|より"), ["Through"]);
+    // Honorific meta-clause must not match "as", "an", "honorific", or "were"
+    assert.deepEqual(matchedWords("給|たま"), []);
   });
 });
 

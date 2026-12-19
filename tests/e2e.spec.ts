@@ -130,4 +130,52 @@ test.describe("Seisho Study reader E2E", () => {
     await expect(page.locator("html")).toHaveAttribute("data-vertical", "true");
     await expect(page.locator("html")).toHaveAttribute("data-english", "false");
   });
+
+  test("highlights corresponding words bidirectionally on hover across Taishō/Meiji and KJV/BSB", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const verse1 = page.locator("#v1");
+    // Wait for glosses to load so aligned English words render
+    const firstWordEn = verse1
+      .locator(".en-word", { hasText: /^Word$/ })
+      .first();
+    await expect(firstWordEn).toBeVisible();
+
+    // Hover Japanese "神" in Taishō -> highlights both "God" occurrences in KJV
+    await verse1.locator('.gloss-token[data-g="神|かみ"]').first().hover();
+    await expect(
+      verse1.locator('.en-word[data-aligned="true"]', { hasText: /^God$/ }),
+    ).toHaveCount(2);
+
+    // Hover English "Word" in KJV -> highlights all 3 "言" occurrences in Taishō
+    await firstWordEn.hover();
+    await expect(
+      verse1.locator('.gloss-token[data-g="言|ことば"][data-aligned="true"]'),
+    ).toHaveCount(3);
+
+    // Switch to Meiji + BSB and verify bidirectional hover highlighting still works
+    await page
+      .getByRole("group", { name: "Japanese Bible edition" })
+      .getByRole("button", { name: /Meiji Translation/ })
+      .click();
+    await page
+      .getByRole("group", { name: "Parallel column text" })
+      .getByRole("button", { name: "BSB" })
+      .click();
+
+    await verse1.locator('.gloss-token[data-g="道|ことば"]').first().hover();
+    await expect(
+      verse1.locator('.en-word[data-aligned="true"]', { hasText: /^Word$/ }),
+    ).toHaveCount(3);
+
+    await verse1
+      .locator(".en-word", { hasText: /^beginning$/ })
+      .first()
+      .hover();
+    await expect(
+      verse1.locator('.gloss-token[data-g="太初|はじめ"][data-aligned="true"]'),
+    ).toHaveCount(1);
+  });
 });

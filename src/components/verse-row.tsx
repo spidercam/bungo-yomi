@@ -1,23 +1,57 @@
 "use client";
 
 import { Bookmark, Check, Copy } from "lucide-react";
-import { memo, useCallback, useState } from "react";
+import {
+  Fragment,
+  memo,
+  type PointerEvent,
+  useCallback,
+  useMemo,
+  useState,
+} from "react";
 import {
   type AlignedSecondaryVerses,
   type BookName,
   type CompactToken,
   type CompactVerse,
   chapterHref,
+  type Gloss,
   type Translation,
   verseHash,
 } from "@/lib/chapter";
 import { withBasePath } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { alignVerseWords } from "@/lib/word-align";
 
 function plainJapaneseText(tokens: readonly CompactToken[]): string {
   return tokens
     .map((token) => (typeof token === "string" ? token : token[0]))
     .join("");
+}
+
+type HoveredWord =
+  | { side: "ja"; glossKey: string }
+  | { side: "ja-secondary"; glossKey: string }
+  | { side: "en"; enIdx: number };
+
+function matchingJapaneseKeys(
+  sourceKey: string,
+  targetTokens: readonly CompactToken[],
+  glosses?: Record<string, Gloss> | null,
+): Set<string> {
+  const matches = new Set<string>([sourceKey]);
+  const sourceLemma = glosses?.[sourceKey]?.lemma;
+  if (!sourceLemma) return matches;
+
+  for (const token of targetTokens) {
+    if (typeof token === "string") continue;
+    const key = token[1];
+    if (key === sourceKey) continue;
+    if (glosses[key]?.lemma === sourceLemma) {
+      matches.add(key);
+    }
+  }
+  return matches;
 }
 
 export const VerseRow = memo(function VerseRow({
@@ -31,6 +65,8 @@ export const VerseRow = memo(function VerseRow({
   compareJapanese,
   secondaryAligned,
   secondaryLabel,
+  glosses,
+  activeGlossKey,
   bookmarked,
   onToggleBookmark,
   onJumpToVerse,
@@ -45,18 +81,102 @@ export const VerseRow = memo(function VerseRow({
   compareJapanese: boolean;
   secondaryAligned?: AlignedSecondaryVerses;
   secondaryLabel?: string;
+  glosses?: Record<string, Gloss> | null;
+  activeGlossKey?: string;
   bookmarked?: boolean;
   onToggleBookmark?: (verseNumber: number, snippet: string) => void;
   onJumpToVerse: (verseNumber: number, updateHash?: boolean) => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const [hovered, setHovered] = useState<HoveredWord | null>(null);
 
   const verseEnd = verse.end ?? verse.n;
   const verseLabel = verse.end ? `${verse.n}–${verse.end}` : String(verse.n);
-  const englishNumbers = Array.from(
-    { length: verseEnd - verse.n + 1 },
-    (_, idx) => verse.n + idx,
+  const englishNumbers = useMemo(
+    () =>
+      Array.from({ length: verseEnd - verse.n + 1 }, (_, idx) => verse.n + idx),
+    [verse.n, verseEnd],
   );
+  const englishTexts = useMemo(
+    () => englishNumbers.map((num) => english[num - 1] || "[Omitted in BSB]"),
+    [english, englishNumbers],
+  );
+
+  const alignment = useMemo(() => {
+    if (!showEnglish || compareJapanese || !glosses) return null;
+    return alignVerseWords(verse.t, englishTexts, glosses);
+  }, [showEnglish, compareJapanese, glosses, verse.t, englishTexts]);
+
+  const activeJaKey =
+    hovered?.side === "ja"
+      ? hovered.glossKey
+      : hovered === null
+        ? activeGlossKey
+        : undefined;
+
+  const highlightedEnIndices = useMemo(() => {
+    if (!alignment || !activeJaKey) return null;
+    return alignment.jaToEn.get(activeJaKey) ?? null;
+  }, [alignment, activeJaKey]);
+
+  const highlightedJaKeys = useMemo(() => {
+    if (hovered?.side === "en" && alignment) {
+      return alignment.enToJa.get(hovered.enIdx) ?? null;
+    }
+    if (hovered?.side === "ja-secondary") {
+      return matchingJapaneseKeys(hovered.glossKey, verse.t, glosses);
+    }
+    return null;
+  }, [alignment, glosses, hovered, verse.t]);
+
+  const highlightedSecondaryJaKeys = useMemo(() => {
+    if (!compareJapanese || !activeJaKey || !secondaryAligned?.verses.length) {
+      return null;
+    }
+    const secondaryTokens = secondaryAligned.verses.flatMap((v) => v.t);
+    return matchingJapaneseKeys(activeJaKey, secondaryTokens, glosses);
+  }, [activeJaKey, compareJapanese, glosses, secondaryAligned]);
+
+  const handlePointerOver = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      if (event.pointerType === "touch") return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const jaToken = target.closest<HTMLElement>(".gloss-token[data-g]");
+      if (jaToken) {
+        const glossKey = jaToken.dataset.g;
+        if (!glossKey) return;
+        const side = jaToken.closest(".english-cell") ? "ja-secondary" : "ja";
+        setHovered((prev) =>
+          prev && prev.side === side && prev.glossKey === glossKey
+            ? prev
+            : { side, glossKey },
+        );
+        return;
+      }
+
+      const enWord = target.closest<HTMLElement>(".en-word[data-en-idx]");
+      if (enWord) {
+        const enIdx = Number(enWord.dataset.enIdx);
+        if (!Number.isNaN(enIdx)) {
+          setHovered((prev) =>
+            prev && prev.side === "en" && prev.enIdx === enIdx
+              ? prev
+              : { side: "en", enIdx },
+          );
+          return;
+        }
+      }
+
+      setHovered((prev) => (prev === null ? prev : null));
+    },
+    [],
+  );
+
+  const handlePointerLeave = useCallback(() => {
+    setHovered((prev) => (prev === null ? prev : null));
+  }, []);
 
   const handleCopy = useCallback(() => {
     const jaText = plainJapaneseText(verse.t);
@@ -112,6 +232,8 @@ export const VerseRow = memo(function VerseRow({
       data-verse-anchor={verse.n}
       data-verse-end={verse.end}
       className="verse-row parallel-grid group relative rounded-lg"
+      onPointerOver={handlePointerOver}
+      onPointerLeave={handlePointerLeave}
     >
       {/* Active / hover vertical accent indicator */}
       <span
@@ -186,7 +308,14 @@ export const VerseRow = memo(function VerseRow({
         </div>
         <p lang="ja" className="scripture min-w-0 flex-1">
           {verse.t.map((token, tokenIndex) => (
-            <CompactTokenView key={tokenIndex} token={token} />
+            <CompactTokenView
+              key={tokenIndex}
+              token={token}
+              aligned={
+                typeof token !== "string" &&
+                Boolean(highlightedJaKeys?.has(token[1]))
+              }
+            />
           ))}
         </p>
       </div>
@@ -227,7 +356,16 @@ export const VerseRow = memo(function VerseRow({
                             </span>
                           )}
                           {sec.t.map((token, tokenIndex) => (
-                            <CompactTokenView key={tokenIndex} token={token} />
+                            <CompactTokenView
+                              key={tokenIndex}
+                              token={token}
+                              aligned={
+                                typeof token !== "string" &&
+                                Boolean(
+                                  highlightedSecondaryJaKeys?.has(token[1]),
+                                )
+                              }
+                            />
                           ))}
                         </p>
                       );
@@ -257,7 +395,31 @@ export const VerseRow = memo(function VerseRow({
                       >
                         {num}
                       </button>
-                      <span>{english[num - 1] || "[Omitted in BSB]"}</span>
+                      <span>
+                        {alignment
+                          ? alignment.verses[idx].map((seg, segIdx) =>
+                              seg.kind === "word" &&
+                              alignment.enToJa.has(seg.index) ? (
+                                <span
+                                  key={seg.index}
+                                  className="en-word"
+                                  data-en-idx={seg.index}
+                                  data-aligned={
+                                    highlightedEnIndices?.has(seg.index)
+                                      ? "true"
+                                      : undefined
+                                  }
+                                >
+                                  {seg.text}
+                                </span>
+                              ) : (
+                                <Fragment key={`t-${segIdx}`}>
+                                  {seg.text}
+                                </Fragment>
+                              ),
+                            )
+                          : englishTexts[idx]}
+                      </span>
                     </span>
                   ))}
                 </p>
@@ -270,7 +432,13 @@ export const VerseRow = memo(function VerseRow({
   );
 });
 
-export function CompactTokenView({ token }: { token: CompactToken }) {
+export function CompactTokenView({
+  token,
+  aligned,
+}: {
+  token: CompactToken;
+  aligned?: boolean;
+}) {
   if (typeof token === "string") return token;
   const [surface, glossKey, ruby] = token;
 
@@ -280,6 +448,7 @@ export function CompactTokenView({ token }: { token: CompactToken }) {
       className="gloss-token"
       data-g={glossKey}
       data-r={ruby}
+      data-aligned={aligned ? "true" : undefined}
       aria-haspopup="dialog"
     >
       {ruby ? (
