@@ -1,0 +1,89 @@
+import type { BookName, GlossSource } from "./chapter.ts";
+
+export type SavedWord = {
+  key: string;
+  lemma: string;
+  reading: string;
+  pos: string;
+  senses: string[];
+  source: GlossSource;
+  note: string;
+  book: BookName;
+  chapter: number;
+  verse: number;
+  savedAt: number;
+};
+
+export type VerseBookmark = {
+  book: BookName;
+  chapter: number;
+  verse: number;
+  snippet?: string;
+  savedAt: number;
+};
+
+function escapeCsvCell(value: string): string {
+  const clean = value.replace(/\r?\n/g, " ");
+  if (/[",]/.test(clean)) {
+    return `"${clean.replaceAll('"', '""')}"`;
+  }
+  return clean;
+}
+
+function escapeTsvCell(value: string): string {
+  return value.replace(/\t/g, " ").replace(/\r?\n/g, "<br>");
+}
+
+export function formatVocabularyCsv(words: readonly SavedWord[]): string {
+  const header = [
+    "Lemma",
+    "Reading",
+    "Part of Speech",
+    "Meanings",
+    "Note",
+    "Reference",
+    "Source",
+  ].join(",");
+
+  const rows = words.map((word) =>
+    [
+      word.lemma,
+      word.reading,
+      word.pos,
+      word.senses.join("; "),
+      word.note,
+      `${word.book} ${word.chapter}:${word.verse}`,
+      word.source,
+    ]
+      .map(escapeCsvCell)
+      .join(","),
+  );
+
+  return [header, ...rows].join("\n");
+}
+
+/** Format saved words as a 3-column tab-separated file ready for Anki import (Front, Back, Tags). */
+export function formatVocabularyAnkiTsv(words: readonly SavedWord[]): string {
+  return words
+    .map((word) => {
+      const front =
+        word.reading && word.reading !== word.lemma
+          ? `${word.lemma} (${word.reading})`
+          : word.lemma;
+      const meanings = word.senses.join("; ");
+      const details = [
+        `[${word.pos}] ${meanings}`,
+        word.note ? `Note: ${word.note}` : "",
+        `Ref: ${word.book} ${word.chapter}:${word.verse}`,
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const tag = `seisho-study ${word.book.toLowerCase().replaceAll(" ", "-")}`;
+      return [
+        escapeTsvCell(front),
+        escapeTsvCell(details),
+        escapeTsvCell(tag),
+      ].join("\t");
+    })
+    .join("\n");
+}

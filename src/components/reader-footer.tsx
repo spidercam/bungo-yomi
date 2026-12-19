@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { BookOpen, Heart } from "lucide-react";
-import { translations, type Translation } from "@/lib/chapter";
+import Link from "next/link";
+import { type Translation, translations } from "@/lib/chapter";
 
 export function ReaderFooter({
   hasEditions,

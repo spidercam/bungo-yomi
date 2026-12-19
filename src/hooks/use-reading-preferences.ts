@@ -14,6 +14,7 @@ export const TRANSLATION_KEY = "seisho-study-translation";
 export const SHOW_ENGLISH_KEY = "seisho-study-show-english";
 export const SHOW_FURIGANA_KEY = "seisho-study-show-furigana";
 export const SHOW_GLOSS_HINTS_KEY = "seisho-study-show-gloss-hints";
+export const VERTICAL_JA_KEY = "seisho-study-vertical-ja";
 
 function setRootDataset(key: string, value: string) {
   document.documentElement.dataset[key] = value;
@@ -41,6 +42,7 @@ export function useReadingPreferences({
   const [animationsReady, setAnimationsReady] = useState(false);
   const [furiganaEnabled, setShowFurigana] = useState(true);
   const [showGlossHints, setShowGlossHints] = useState(true);
+  const [verticalMode, setVerticalMode] = useState(false);
 
   // Sync React controls with preferences already applied pre-paint on <html>
   useEffect(() => {
@@ -61,6 +63,7 @@ export function useReadingPreferences({
     if (ds.english === "false") setShowEnglish(false);
     if (ds.furigana === "false") setShowFurigana(false);
     if (ds.glossHints === "false") setShowGlossHints(false);
+    if (ds.vertical === "true") setVerticalMode(true);
 
     try {
       if (localStorage.getItem(TRANSLATION_KEY) === "BSB") {
@@ -125,12 +128,22 @@ export function useReadingPreferences({
       const nextVal = !prev;
       setRootDataset("english", String(nextVal));
       saveStorage(SHOW_ENGLISH_KEY, String(nextVal));
+      if (nextVal) {
+        setVerticalMode(false);
+        setRootDataset("vertical", "false");
+        saveStorage(VERTICAL_JA_KEY, "false");
+      }
       return nextVal;
     });
   }, [onClearGloss]);
 
   const setEnglishVisible = useCallback(
     (visible: boolean) => {
+      if (visible) {
+        setVerticalMode(false);
+        setRootDataset("vertical", "false");
+        saveStorage(VERTICAL_JA_KEY, "false");
+      }
       setShowEnglish((prev) => {
         if (prev === visible) return prev;
         onClearGloss();
@@ -174,6 +187,22 @@ export function useReadingPreferences({
     });
   }, []);
 
+  const toggleVerticalMode = useCallback(() => {
+    onBeforeLayoutChange();
+    onClearGloss();
+    setVerticalMode((prev) => {
+      const nextVal = !prev;
+      setRootDataset("vertical", String(nextVal));
+      saveStorage(VERTICAL_JA_KEY, String(nextVal));
+      if (nextVal) {
+        setShowEnglish(false);
+        setRootDataset("english", "false");
+        saveStorage(SHOW_ENGLISH_KEY, "false");
+      }
+      return nextVal;
+    });
+  }, [onBeforeLayoutChange, onClearGloss]);
+
   return {
     fontStep,
     fontFace,
@@ -182,6 +211,7 @@ export function useReadingPreferences({
     animationsReady,
     furiganaEnabled,
     showGlossHints,
+    verticalMode,
     changeFontStep,
     changeFontFace,
     toggleEnglish,
@@ -189,5 +219,6 @@ export function useReadingPreferences({
     chooseTranslation,
     toggleFurigana,
     toggleGlossHints,
+    toggleVerticalMode,
   };
 }

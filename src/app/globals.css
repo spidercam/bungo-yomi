@@ -8,11 +8,13 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
-    "Yu Gothic", Meiryo, sans-serif;
+  --font-sans:
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic",
+    Meiryo, sans-serif;
   --font-serif: "Hiragino Mincho ProN", "Noto Serif JP", "Yu Mincho", serif;
-  --font-en-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua",
-    Palatino, Georgia, "Times New Roman", serif;
+  --font-en-serif:
+    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
+    "Times New Roman", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-heading: var(--font-sans);
   --color-ring: var(--ring);
@@ -116,7 +118,10 @@
   body {
     @apply bg-background text-foreground;
   }
-  :is(button, [role="button"], [role="switch"]):not(:disabled, [aria-disabled="true"]) {
+  :is(button, [role="button"], [role="switch"]):not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
     cursor: pointer;
   }
   /* Keep the wash visible throughout long chapters. */
@@ -126,7 +131,11 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(165deg, var(--background-tint), var(--background) 85%);
+    background: linear-gradient(
+      165deg,
+      var(--background-tint),
+      var(--background) 85%
+    );
   }
   html {
     @apply font-sans;
@@ -145,7 +154,9 @@
   src: url("../fonts/NotoSerifTC.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
-  unicode-range: U+5E13, U+6E71, U+737E, U+9740, U+9E05, U+9E06, U+9E86, U+9EA3, U+9F51, U+9F7C, U+249DA;
+  unicode-range:
+    U+5E13, U+6E71, U+737E, U+9740, U+9E05, U+9E06, U+9E86, U+9EA3, U+9F51,
+    U+9F7C, U+249DA;
 }
 
 @font-face {
@@ -153,7 +164,9 @@
   src: url("../fonts/NotoSansTC.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
-  unicode-range: U+5E13, U+6E71, U+737E, U+9740, U+9E05, U+9E06, U+9E86, U+9EA3, U+9F51, U+9F7C, U+249DA;
+  unicode-range:
+    U+5E13, U+6E71, U+737E, U+9740, U+9E05, U+9E06, U+9E86, U+9EA3, U+9F51,
+    U+9F7C, U+249DA;
 }
 
 html[data-font-step="1"] {
@@ -225,7 +238,7 @@ html[data-font-face="sans"] .scripture-heading {
 
 html[data-furigana="false"] .scripture,
 .edition-no-furigana .scripture {
-  line-height: 2.0;
+  line-height: 2;
 }
 
 html[data-furigana="false"] .scripture rt,
@@ -254,7 +267,10 @@ html[data-furigana="false"] .ja-verse-mark,
   font-family: var(--font-en-serif);
   font-size: var(--english-size);
   line-height: 1.78;
-  font-feature-settings: "kern" 1, "liga" 1, "onum" 0;
+  font-feature-settings:
+    "kern" 1,
+    "liga" 1,
+    "onum" 0;
 }
 
 .scripture-en-sans,
@@ -299,7 +315,9 @@ html[data-font-face="sans"] .scripture-en {
   text-decoration-color: color-mix(in oklch, var(--gloss) 35%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.28em;
-  transition: background-color 120ms ease, text-decoration-color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    text-decoration-color 120ms ease;
 }
 
 .gloss-token:hover {
@@ -410,7 +428,9 @@ html[data-english="false"] .english-cell-inner {
   pointer-events: none;
 }
 
-html[data-english="false"] .reader-main[data-animate="true"] .english-cell-inner {
+html[data-english="false"]
+  .reader-main[data-animate="true"]
+  .english-cell-inner {
   transition:
     opacity 130ms var(--ease-exit) 0ms,
     transform 150ms var(--ease-exit) 0ms;
@@ -495,7 +515,9 @@ html[data-english="false"] .reader-main[data-animate="true"] .english-cell-inner
     pointer-events: none;
   }
 
-  html[data-english="false"] .reader-main[data-animate="true"] .english-cell-inner {
+  html[data-english="false"]
+    .reader-main[data-animate="true"]
+    .english-cell-inner {
     transition:
       opacity 140ms var(--ease-exit) 0ms,
       transform 160ms var(--ease-exit) 0ms;
@@ -513,5 +535,138 @@ html[data-english="false"] .reader-main[data-animate="true"] .english-cell-inner
 
   html[data-english="false"] .english-cell-inner {
     transform: none;
+  }
+}
+
+/* Vertical Japanese reading mode (縦書き, single-column Japanese only) */
+html[data-vertical="true"][data-english="false"] .reader-main {
+  max-width: 72rem;
+}
+
+html[data-vertical="true"][data-english="false"] .scripture-article {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-height: min(74dvh, 42rem);
+  min-height: 24rem;
+  width: 100%;
+  padding: 1.5rem 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+  background-color: color-mix(in oklch, var(--card) 72%, transparent);
+}
+
+html[data-vertical="true"][data-english="false"] .scripture-article > section {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  margin-inline-start: 0;
+}
+
+html[data-vertical="true"][data-english="false"]
+  .scripture-article
+  > section
+  + section {
+  margin-block-start: 1.75rem;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid
+    color-mix(in oklch, var(--border) 50%, transparent);
+}
+
+html[data-vertical="true"][data-english="false"] .scripture-article .verse-row {
+  display: block;
+  content-visibility: visible;
+  padding-block: 0.25rem;
+}
+
+html[data-vertical="true"][data-english="false"] .scripture-article .ja-cell {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.35rem 0.25rem;
+}
+
+html[data-vertical="true"][data-english="false"]
+  .scripture-article
+  .ja-verse-mark {
+  flex-direction: row;
+  align-items: center;
+  min-width: 0;
+  padding-top: 0;
+  gap: 0.25rem;
+}
+
+html[data-vertical="true"][data-english="false"]
+  .scripture-article
+  .verse-mark {
+  text-combine-upright: all;
+}
+
+html[data-vertical="true"][data-english="false"]
+  .scripture-article
+  .english-cell {
+  display: none;
+}
+
+html[data-vertical="true"][data-english="false"]
+  .scripture-article
+  .gloss-token {
+  text-underline-offset: 0.2em;
+}
+
+/* Clean print layout for studying/printing chapters */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  body::before {
+    display: none !important;
+  }
+
+  header,
+  footer,
+  .reader-controls-bar,
+  .print-hidden,
+  [data-print-hidden="true"] {
+    display: none !important;
+  }
+
+  .reader-main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .verse-row {
+    content-visibility: visible !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: transparent !important;
+  }
+
+  .parallel-grid {
+    display: grid !important;
+    grid-template-columns: 1.2fr 1fr !important;
+  }
+
+  html[data-english="false"] .parallel-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  html[data-english="false"] .english-cell {
+    display: none !important;
+  }
+
+  .english-cell-inner {
+    width: auto !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .gloss-token {
+    text-decoration: none !important;
   }
 }

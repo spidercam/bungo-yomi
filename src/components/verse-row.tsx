@@ -1,15 +1,15 @@
 "use client";
 
+import { Bookmark, Check, Copy } from "lucide-react";
 import { memo, useCallback, useState } from "react";
-import { Check, Copy } from "lucide-react";
 import {
-  chapterHref,
-  verseHash,
   type AlignedSecondaryVerses,
   type BookName,
   type CompactToken,
   type CompactVerse,
+  chapterHref,
   type Translation,
+  verseHash,
 } from "@/lib/chapter";
 import { withBasePath } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -31,6 +31,8 @@ export const VerseRow = memo(function VerseRow({
   compareJapanese,
   secondaryAligned,
   secondaryLabel,
+  bookmarked,
+  onToggleBookmark,
   onJumpToVerse,
 }: {
   book: BookName;
@@ -43,6 +45,8 @@ export const VerseRow = memo(function VerseRow({
   compareJapanese: boolean;
   secondaryAligned?: AlignedSecondaryVerses;
   secondaryLabel?: string;
+  bookmarked?: boolean;
+  onToggleBookmark?: (verseNumber: number, snippet: string) => void;
   onJumpToVerse: (verseNumber: number, updateHash?: boolean) => void;
 }) {
   const [copied, setCopied] = useState(false);
@@ -61,9 +65,7 @@ export const VerseRow = memo(function VerseRow({
       .join(" ");
     const secondaryText =
       compareJapanese && secondaryAligned?.verses.length
-        ? secondaryAligned.verses
-            .map((v) => plainJapaneseText(v.t))
-            .join(" ")
+        ? secondaryAligned.verses.map((v) => plainJapaneseText(v.t)).join(" ")
         : "";
     const url =
       typeof window !== "undefined"
@@ -128,28 +130,59 @@ export const VerseRow = memo(function VerseRow({
           >
             {verseLabel}
           </button>
-          <button
-            type="button"
-            onClick={handleCopy}
-            aria-label={
-              copied
-                ? `Copied ${book} ${chapterNumber}:${verseLabel}`
-                : `Copy ${book} ${chapterNumber}:${verseLabel}`
-            }
-            title={copied ? "Copied" : "Copy verse and link"}
-            className={cn(
-              "inline-flex size-5 items-center justify-center rounded text-muted-foreground/70 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring",
-              copied
-                ? "text-primary opacity-100"
-                : "opacity-0 group-hover:opacity-100 group-data-[active=true]:opacity-75",
+          <div className="print-hidden flex flex-col items-end gap-0.5">
+            {onToggleBookmark && (
+              <button
+                type="button"
+                onClick={() =>
+                  onToggleBookmark(
+                    verse.n,
+                    plainJapaneseText(verse.t).slice(0, 48),
+                  )
+                }
+                aria-pressed={Boolean(bookmarked)}
+                aria-label={
+                  bookmarked
+                    ? `Remove bookmark for ${book} ${chapterNumber}:${verseLabel}`
+                    : `Bookmark ${book} ${chapterNumber}:${verseLabel}`
+                }
+                title={bookmarked ? "Remove bookmark" : "Bookmark verse"}
+                className={cn(
+                  "inline-flex size-5 items-center justify-center rounded text-muted-foreground/70 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring",
+                  bookmarked
+                    ? "text-primary opacity-100"
+                    : "opacity-0 group-hover:opacity-100 group-data-[active=true]:opacity-75",
+                )}
+              >
+                <Bookmark
+                  className={cn("size-3", bookmarked && "fill-current")}
+                  aria-hidden
+                />
+              </button>
             )}
-          >
-            {copied ? (
-              <Check className="size-3" aria-hidden />
-            ) : (
-              <Copy className="size-3" aria-hidden />
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={handleCopy}
+              aria-label={
+                copied
+                  ? `Copied ${book} ${chapterNumber}:${verseLabel}`
+                  : `Copy ${book} ${chapterNumber}:${verseLabel}`
+              }
+              title={copied ? "Copied" : "Copy verse and link"}
+              className={cn(
+                "inline-flex size-5 items-center justify-center rounded text-muted-foreground/70 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring",
+                copied
+                  ? "text-primary opacity-100"
+                  : "opacity-0 group-hover:opacity-100 group-data-[active=true]:opacity-75",
+              )}
+            >
+              {copied ? (
+                <Check className="size-3" aria-hidden />
+              ) : (
+                <Copy className="size-3" aria-hidden />
+              )}
+            </button>
+          </div>
         </div>
         <p lang="ja" className="scripture min-w-0 flex-1">
           {verse.t.map((token, tokenIndex) => (
@@ -171,8 +204,8 @@ export const VerseRow = memo(function VerseRow({
               <div className="border-l-2 border-border/65 pl-3.5 md:border-l-0 md:pl-0">
                 {secondaryAligned?.continuedFrom !== undefined ? (
                   <p className="pt-2 text-xs italic text-muted-foreground">
-                    Combined with verse {secondaryAligned.continuedFrom} above in{" "}
-                    {secondaryLabel}.
+                    Combined with verse {secondaryAligned.continuedFrom} above
+                    in {secondaryLabel}.
                   </p>
                 ) : secondaryAligned?.verses.length ? (
                   <div className="space-y-1">
@@ -183,7 +216,11 @@ export const VerseRow = memo(function VerseRow({
                       const showBadge =
                         sec.n !== verse.n || sec.end !== verse.end;
                       return (
-                        <p key={sec.n} lang="ja" className="scripture text-foreground/92">
+                        <p
+                          key={sec.n}
+                          lang="ja"
+                          className="scripture text-foreground/92"
+                        >
                           {showBadge && (
                             <span className="verse-mark mr-1.5 align-super text-[0.52em] font-medium text-muted-foreground">
                               {secLabel}

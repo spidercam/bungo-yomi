@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getJapaneseBookTitle, getVerseCounts } from "@/lib/book";
 import {
@@ -68,7 +68,12 @@ export default function BooksIndexPage() {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: SITE_NAME,
+            item: `${SITE_URL}/`,
+          },
           {
             "@type": "ListItem",
             position: 2,
@@ -147,17 +152,18 @@ export default function BooksIndexPage() {
                       className="mt-3 flex flex-wrap gap-1.5"
                       aria-label={`${book} chapters`}
                     >
-                      {Array.from({ length: entry.chapters }, (_, i) => i + 1).map(
-                        (ch) => (
-                          <Link
-                            key={ch}
-                            href={chapterPath(book, ch)}
-                            className="inline-flex min-w-8 items-center justify-center rounded border border-border/60 px-1.5 py-0.5 text-xs tabular-nums text-muted-foreground transition-colors hover:border-primary/60 hover:bg-primary/5 hover:text-foreground"
-                          >
-                            {ch}
-                          </Link>
-                        ),
-                      )}
+                      {Array.from(
+                        { length: entry.chapters },
+                        (_, i) => i + 1,
+                      ).map((ch) => (
+                        <Link
+                          key={ch}
+                          href={chapterPath(book, ch)}
+                          className="inline-flex min-w-8 items-center justify-center rounded border border-border/60 px-1.5 py-0.5 text-xs tabular-nums text-muted-foreground transition-colors hover:border-primary/60 hover:bg-primary/5 hover:text-foreground"
+                        >
+                          {ch}
+                        </Link>
+                      ))}
                     </nav>
                   </article>
                 );

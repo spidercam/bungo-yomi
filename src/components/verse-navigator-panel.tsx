@@ -1,8 +1,5 @@
 "use client";
 
-import type * as React from "react";
-import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Bookmark,
   ChevronLeft,
@@ -11,6 +8,15 @@ import {
   LocateFixed,
   Search,
 } from "lucide-react";
+import Link from "next/link";
+import type * as React from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   isAnchorOutsidePress,
   Popover,
@@ -24,17 +30,18 @@ import {
 } from "@/components/verse-navigator";
 import japaneseNames from "@/data/japanese-book-names.json";
 import {
-  readRecentPassages,
   type RecentPassage,
+  readRecentPassages,
 } from "@/hooks/use-reading-history";
+import { readBookmarks, type VerseBookmark } from "@/hooks/use-study-library";
 import { loadVerseCounts } from "@/lib/assets";
 import {
+  type BookName,
   bookNames,
   meijiBookNames,
   normalizeJapaneseSearch,
   testamentFor,
   testaments,
-  type BookName,
 } from "@/lib/chapter";
 
 const LANGUAGE_KEY = "seisho-study-book-language";
@@ -58,10 +65,12 @@ export function VerseNavigatorPanel({
   preferMeiji: boolean;
   onSelectVerse: (verse: number) => void;
 }) {
-  const [verseCounts, setVerseCounts] = useState<Record<BookName, number[]> | null>(
-    null,
-  );
+  const [verseCounts, setVerseCounts] = useState<Record<
+    BookName,
+    number[]
+  > | null>(null);
   const [recentPassages, setRecentPassages] = useState<RecentPassage[]>([]);
+  const [bookmarks, setBookmarks] = useState<VerseBookmark[]>([]);
   const [selectedBook, setSelectedBook] = useState(book);
   const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
   const [language, setLanguage] = useState<"en" | "ja">(() => {
@@ -108,6 +117,7 @@ export function VerseNavigatorPanel({
           )
           .slice(0, 3),
       );
+      setBookmarks(readBookmarks().slice(0, 4));
     }
   }, [open, book, chapterNumber]);
 
@@ -124,9 +134,7 @@ export function VerseNavigatorPanel({
           return true;
         }
         const short = shortNames[name];
-        return short
-          ? normalizeJapaneseSearch(short).includes(filter)
-          : false;
+        return short ? normalizeJapaneseSearch(short).includes(filter) : false;
       })
     : testament.books;
 
@@ -182,7 +190,10 @@ export function VerseNavigatorPanel({
     <Popover
       open={open}
       onOpenChange={(nextOpen, eventDetails) => {
-        if (!nextOpen && isAnchorOutsidePress(eventDetails, anchorRef.current)) {
+        if (
+          !nextOpen &&
+          isAnchorOutsidePress(eventDetails, anchorRef.current)
+        ) {
           return;
         }
         onOpenChange(nextOpen);
@@ -204,7 +215,10 @@ export function VerseNavigatorPanel({
       >
         <div className="flex shrink-0 items-center justify-between gap-2 border-b px-3 py-2 sm:px-4">
           <label className="flex h-10 min-w-0 flex-1 items-center gap-1.5 rounded-lg border bg-popover px-2 focus-within:ring-2 focus-within:ring-ring">
-            <Search aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+            <Search
+              aria-hidden
+              className="size-3.5 shrink-0 text-muted-foreground"
+            />
             <input
               type="search"
               aria-label="Filter books"
@@ -236,6 +250,42 @@ export function VerseNavigatorPanel({
             </span>
           </button>
         </div>
+
+        {bookmarks.length > 0 && !filter && (
+          <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-border/60 bg-primary/5 px-3 py-1.5 text-xs sm:px-4">
+            <Bookmark
+              aria-hidden
+              className="size-3 shrink-0 fill-primary text-primary"
+            />
+            <span className="shrink-0 font-medium text-muted-foreground">
+              Saved:
+            </span>
+            {bookmarks.map((item) => {
+              const isSameChapter =
+                item.book === book && item.chapter === chapterNumber;
+              return (
+                <Link
+                  key={`${item.book}-${item.chapter}-${item.verse}`}
+                  href={
+                    chapterHref(item.book, item.chapter, preferMeiji) +
+                    verseHash(item.verse)
+                  }
+                  prefetch={false}
+                  onNavigate={(event) => {
+                    onOpenChange(false);
+                    if (isSameChapter) {
+                      event.preventDefault();
+                      onSelectVerse(item.verse);
+                    }
+                  }}
+                  className="shrink-0 rounded-full border border-primary/25 bg-popover px-2.5 py-0.5 font-medium text-foreground/90 transition-colors hover:border-primary/60 hover:text-primary"
+                >
+                  {bookLabel(item.book)} {item.chapter}:{item.verse}
+                </Link>
+              );
+            })}
+          </div>
+        )}
 
         {recentPassages.length > 0 && !filter && (
           <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-border/60 bg-muted/25 px-3 py-1.5 text-xs sm:px-4">
@@ -403,7 +453,11 @@ export function VerseNavigatorPanel({
                   <Link
                     className="flex min-h-10 items-center gap-1 rounded-lg px-1 text-xs font-medium text-primary hover:bg-primary/10 sm:px-2"
                     aria-label="Read chapter"
-                    href={chapterHref(selectedBook, selectedChapter, preferMeiji)}
+                    href={chapterHref(
+                      selectedBook,
+                      selectedChapter,
+                      preferMeiji,
+                    )}
                     onNavigate={(event) => {
                       onOpenChange(false);
                       if (current) {
@@ -439,9 +493,8 @@ export function VerseNavigatorPanel({
               onKeyDown={(event) => {
                 const grid = event.currentTarget;
                 if (!event.key.startsWith("Arrow")) return;
-                const columns = getComputedStyle(grid).gridTemplateColumns.split(
-                  " ",
-                ).length;
+                const columns =
+                  getComputedStyle(grid).gridTemplateColumns.split(" ").length;
                 const steps: Record<string, number> = {
                   ArrowLeft: -1,
                   ArrowRight: 1,
@@ -499,8 +552,11 @@ export function VerseNavigatorPanel({
                             : undefined
                         }
                         href={
-                          chapterHref(selectedBook, selectedChapter, preferMeiji) +
-                          verseHash(verse)
+                          chapterHref(
+                            selectedBook,
+                            selectedChapter,
+                            preferMeiji,
+                          ) + verseHash(verse)
                         }
                         onNavigate={(event) => {
                           onOpenChange(false);

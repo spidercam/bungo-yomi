@@ -8,6 +8,7 @@ const CACHE_VERSION = self.__SW_CACHE_VERSION || "seisho-study-v2";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
 const PAGE_CACHE = `${CACHE_VERSION}-pages`;
+const PINNED_CACHE = "seisho-study-pinned-v1";
 
 const MAX_STATIC_ENTRIES = 240;
 const MAX_DATA_ENTRIES = 200;
@@ -61,7 +62,9 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => !key.startsWith(CACHE_VERSION))
+            .filter(
+              (key) => !key.startsWith(CACHE_VERSION) && key !== PINNED_CACHE,
+            )
             .map((key) => caches.delete(key)),
         ),
       )
@@ -99,7 +102,9 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith(`${base}/data/`)) {
     event.respondWith(
       caches.open(DATA_CACHE).then(async (cache) => {
-        const cached = await cache.match(request);
+        const pinnedCache = await caches.open(PINNED_CACHE);
+        const cached =
+          (await cache.match(request)) ?? (await pinnedCache.match(request));
         const networkPromise = fetch(request)
           .then((response) => {
             if (response.ok) {
@@ -140,10 +145,13 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         } catch {
+          const pinnedCache = await caches.open(PINNED_CACHE);
           const cached =
             (await cache.match(request)) ??
+            (await pinnedCache.match(request)) ??
             (request.mode === "navigate"
-              ? await cache.match(request, { ignoreSearch: true })
+              ? ((await cache.match(request, { ignoreSearch: true })) ??
+                (await pinnedCache.match(request, { ignoreSearch: true })))
               : undefined);
           if (cached) return cached;
           if (request.mode === "navigate") {

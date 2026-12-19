@@ -1,7 +1,7 @@
 "use client";
 
-import type * as React from "react";
 import Link from "next/link";
+import type * as React from "react";
 import { useRef } from "react";
 import {
   isAnchorOutsidePress,
@@ -9,7 +9,7 @@ import {
   PopoverContent,
   PopoverTitle,
 } from "@/components/ui/popover";
-import { chapterHref, type BookName } from "@/lib/chapter";
+import { type BookName, chapterHref } from "@/lib/chapter";
 
 export function ChapterPickerPanel({
   open,
@@ -34,7 +34,10 @@ export function ChapterPickerPanel({
     <Popover
       open={open}
       onOpenChange={(nextOpen, eventDetails) => {
-        if (!nextOpen && isAnchorOutsidePress(eventDetails, anchorRef.current)) {
+        if (
+          !nextOpen &&
+          isAnchorOutsidePress(eventDetails, anchorRef.current)
+        ) {
           return;
         }
         onOpenChange(nextOpen);

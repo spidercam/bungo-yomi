@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { bookNames, type BookName } from "@/lib/chapter";
+import { type BookName, bookNames } from "@/lib/chapter";
 
 const HISTORY_KEY = "seisho-study-recent-passages";
 const MAX_HISTORY = 5;
@@ -13,7 +13,9 @@ export type RecentPassage = {
 };
 
 function isValidBook(name: unknown): name is BookName {
-  return typeof name === "string" && (bookNames as readonly string[]).includes(name);
+  return (
+    typeof name === "string" && (bookNames as readonly string[]).includes(name)
+  );
 }
 
 export function readRecentPassages(): RecentPassage[] {
@@ -40,7 +42,8 @@ export function readRecentPassages(): RecentPassage[] {
 export function recordRecentPassage(passage: RecentPassage): void {
   try {
     const existing = readRecentPassages().filter(
-      (item) => !(item.book === passage.book && item.chapter === passage.chapter),
+      (item) =>
+        !(item.book === passage.book && item.chapter === passage.chapter),
     );
     const next = [passage, ...existing].slice(0, MAX_HISTORY);
     localStorage.setItem(HISTORY_KEY, JSON.stringify(next));

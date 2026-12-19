@@ -1,13 +1,13 @@
 "use client";
 
 import type * as React from "react";
+import { SCRIPTURE_SIZES, type ScriptureFace } from "@/components/font-size";
 import { Button } from "@/components/ui/button";
 import {
   isAnchorOutsidePress,
   Popover,
   PopoverContent,
 } from "@/components/ui/popover";
-import { SCRIPTURE_SIZES, type ScriptureFace } from "@/components/font-size";
 import { cn } from "@/lib/utils";
 
 export function FontSettingsPanel({
@@ -25,6 +25,8 @@ export function FontSettingsPanel({
   onToggleFurigana,
   showGlossHints,
   onToggleGlossHints,
+  verticalMode,
+  onToggleVerticalMode,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -40,6 +42,8 @@ export function FontSettingsPanel({
   onToggleFurigana: () => void;
   showGlossHints: boolean;
   onToggleGlossHints: () => void;
+  verticalMode: boolean;
+  onToggleVerticalMode: () => void;
 }) {
   const atMin = step <= 0;
   const atMax = step >= SCRIPTURE_SIZES.length - 1;
@@ -48,7 +52,10 @@ export function FontSettingsPanel({
     <Popover
       open={open}
       onOpenChange={(nextOpen, eventDetails) => {
-        if (!nextOpen && isAnchorOutsidePress(eventDetails, anchorRef.current)) {
+        if (
+          !nextOpen &&
+          isAnchorOutsidePress(eventDetails, anchorRef.current)
+        ) {
           return;
         }
         onOpenChange(nextOpen);
@@ -153,27 +160,33 @@ export function FontSettingsPanel({
           </p>
         </div>
 
-        {hasStudyAids && (
-          <div className="space-y-2 border-t border-border/80 pt-3">
-            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Study Aids
-            </p>
-            {hasFurigana && (
-              <SettingToggleRow
-                label="Furigana readings"
-                description="Show modern kana above kanji"
-                checked={showFurigana}
-                onToggle={onToggleFurigana}
-              />
-            )}
+        <div className="space-y-2 border-t border-border/80 pt-3">
+          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            Reading &amp; Study Aids
+          </p>
+          <SettingToggleRow
+            label="Vertical Japanese (縦書き)"
+            description="Single-column right-to-left layout"
+            checked={verticalMode}
+            onToggle={onToggleVerticalMode}
+          />
+          {hasStudyAids && hasFurigana && (
+            <SettingToggleRow
+              label="Furigana readings"
+              description="Show modern kana above kanji"
+              checked={showFurigana}
+              onToggle={onToggleFurigana}
+            />
+          )}
+          {hasStudyAids && (
             <SettingToggleRow
               label="Gloss underlines"
               description="Mark words with English glosses"
               checked={showGlossHints}
               onToggle={onToggleGlossHints}
             />
-          </div>
-        )}
+          )}
+        </div>
 
         <div className="border-t border-border/80 pt-2.5 text-[0.7rem] leading-relaxed text-muted-foreground">
           <span className="font-medium text-foreground/80">Shortcuts:</span>{" "}
@@ -220,7 +233,12 @@ export function FontSettingsPanel({
               </kbd>{" "}
               edition
             </>
-          )}
+          )}{" "}
+          ·{" "}
+          <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">
+            ?
+          </kbd>{" "}
+          all
         </div>
       </PopoverContent>
     </Popover>

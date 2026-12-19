@@ -35,7 +35,9 @@ export function currentPnpmPin(packageJson) {
     /"packageManager": "pnpm@(\d+\.\d+\.\d+)(?:\+[^"]*)?"/,
   );
   if (!match) {
-    throw new Error('package.json has no exact "packageManager": "pnpm@x.y.z" pin');
+    throw new Error(
+      'package.json has no exact "packageManager": "pnpm@x.y.z" pin',
+    );
   }
   return match[1];
 }

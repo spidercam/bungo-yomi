@@ -308,8 +308,16 @@ const MODERN = {
 
 // Readings that legitimately contain non-initial は/ひ/ふ/へ/ほ or づ/ぢ in modern kana.
 const MODERN_H_ALLOWLIST = new Set([
-  "あしきひと", "あたらしきひと", "いえのひと", "おしはかり", "ていはつ",
-  "なやめるひと", "にょうはち", "ふるきひと", "もろもろのひと", "よのひと",
+  "あしきひと",
+  "あたらしきひと",
+  "いえのひと",
+  "おしはかり",
+  "ていはつ",
+  "なやめるひと",
+  "にょうはち",
+  "ふるきひと",
+  "もろもろのひと",
+  "よのひと",
   "はは",
   "こひつじ",
   "あくるひ",
@@ -321,22 +329,91 @@ const MODERN_H_ALLOWLIST = new Set([
   "てのひら",
   "のうふ",
   "はなはだ",
-  "あるひと", "ひれふし", "つくりはじめ", "みぎひだり", "ただひと",
-  "ほふ", "ひれふ", "いやはて", "しはじ", "たはた", "いほうじん",
-  "すはだ", "ただしきひと", "えいへい", "いいふら", "むほん",
-  "ざいほう", "おきふし", "としより",
-  "あさひ", "いいはり", "いいひろめ", "いいふく", "いいふせぎ",
-  "いくひ", "いちはや", "いふく", "いほう", "おもいはかる", "かいほう",
-  "きょうふだ", "きょうほう", "きょうほうし", "ぎゃくふう", "くつのひも",
-  "けはい", "こうへい", "このひ", "さいふ", "しはいにん", "しゅくふく",
-  "じひ", "ぜんちほう", "ちのはたけ", "ちふる", "つぎのひ", "つげひろめ",
-  "つるぎのは", "どうはい", "なにほど", "はじめのひ", "はばひろく",
-  "はんしはんしょう", "ひとひ", "ひのひかり", "ひれふさ", "ふたふり",
-  "ふほう", "ほどへ", "ほふり", "ほほ", "ぼうふり", "みちのほとり",
-  "きよきひと", "ぎふ", "ことひき", "さばきのひ", "しょうひん", "しょほ",
-  "すえのひ", "せんにひゃく", "だいはち", "とうはしん", "はげしきひ",
-  "ほうほう", "みっかはん", "もろは", "よきひ", "ろうふ", "わずかのひ",
-  "もは", "もはや", "よのはじめ", "よるひる", "れいふく",
+  "あるひと",
+  "ひれふし",
+  "つくりはじめ",
+  "みぎひだり",
+  "ただひと",
+  "ほふ",
+  "ひれふ",
+  "いやはて",
+  "しはじ",
+  "たはた",
+  "いほうじん",
+  "すはだ",
+  "ただしきひと",
+  "えいへい",
+  "いいふら",
+  "むほん",
+  "ざいほう",
+  "おきふし",
+  "としより",
+  "あさひ",
+  "いいはり",
+  "いいひろめ",
+  "いいふく",
+  "いいふせぎ",
+  "いくひ",
+  "いちはや",
+  "いふく",
+  "いほう",
+  "おもいはかる",
+  "かいほう",
+  "きょうふだ",
+  "きょうほう",
+  "きょうほうし",
+  "ぎゃくふう",
+  "くつのひも",
+  "けはい",
+  "こうへい",
+  "このひ",
+  "さいふ",
+  "しはいにん",
+  "しゅくふく",
+  "じひ",
+  "ぜんちほう",
+  "ちのはたけ",
+  "ちふる",
+  "つぎのひ",
+  "つげひろめ",
+  "つるぎのは",
+  "どうはい",
+  "なにほど",
+  "はじめのひ",
+  "はばひろく",
+  "はんしはんしょう",
+  "ひとひ",
+  "ひのひかり",
+  "ひれふさ",
+  "ふたふり",
+  "ふほう",
+  "ほどへ",
+  "ほふり",
+  "ほほ",
+  "ぼうふり",
+  "みちのほとり",
+  "きよきひと",
+  "ぎふ",
+  "ことひき",
+  "さばきのひ",
+  "しょうひん",
+  "しょほ",
+  "すえのひ",
+  "せんにひゃく",
+  "だいはち",
+  "とうはしん",
+  "はげしきひ",
+  "ほうほう",
+  "みっかはん",
+  "もろは",
+  "よきひ",
+  "ろうふ",
+  "わずかのひ",
+  "もは",
+  "もはや",
+  "よのはじめ",
+  "よるひる",
+  "れいふく",
   "にひゃく",
   "ごひゃく",
   "れいはい",
@@ -360,17 +437,53 @@ const MODERN_H_ALLOWLIST = new Set([
   "もはん",
   "ざいひょう",
   "しょはん",
-  "あいはかり", "あせふき", "あつきひ", "あふれ", "あめふり",
-  "いいは", "いいひらき", "いいひらく", "いいふくめ", "いいふせ",
-  "いくほど", "いずれのひ", "いちじるしきひ", "うちひし", "おおくのひ",
-  "かいふく", "かしこきひと", "きざはし", "きへい", "くちは",
-  "くちはつ", "くちはて", "こくはく", "こびへつらい", "しひゃくねん",
-  "しゅへい", "しょくひん", "しょほう", "すなはま", "すひき",
-  "すべてのひと", "たいへい", "ときはな", "はつほ", "ほかのひと",
-  "ほふりば", "まえのふみ", "むほう", "ものほ", "よきひと",
+  "あいはかり",
+  "あせふき",
+  "あつきひ",
+  "あふれ",
+  "あめふり",
+  "いいは",
+  "いいひらき",
+  "いいひらく",
+  "いいふくめ",
+  "いいふせ",
+  "いくほど",
+  "いずれのひ",
+  "いちじるしきひ",
+  "うちひし",
+  "おおくのひ",
+  "かいふく",
+  "かしこきひと",
+  "きざはし",
+  "きへい",
+  "くちは",
+  "くちはつ",
+  "くちはて",
+  "こくはく",
+  "こびへつらい",
+  "しひゃくねん",
+  "しゅへい",
+  "しょくひん",
+  "しょほう",
+  "すなはま",
+  "すひき",
+  "すべてのひと",
+  "たいへい",
+  "ときはな",
+  "はつほ",
+  "ほかのひと",
+  "ほふりば",
+  "まえのふみ",
+  "むほう",
+  "ものほ",
+  "よきひと",
 ]);
 const MODERN_DAKUTEN_ALLOWLIST = new Set([
-  "きづき", "ちりぢり", "づく", "みちづれ", "やづくり",
+  "きづき",
+  "ちりぢり",
+  "づく",
+  "みちづれ",
+  "やづくり",
   "こころづかい",
   "いろづき",
   "いろづく",
@@ -383,10 +496,22 @@ const MODERN_DAKUTEN_ALLOWLIST = new Set([
   "つづく",
   "つづき",
   "つづけ",
-  "みかづき", "もとづ", "なづ",
+  "みかづき",
+  "もとづ",
+  "なづ",
 ]);
 
-const MODERN_PATTERN_ALLOWLIST = new Set(["おしゆ", "じゆう", "くわう", "おりよき", "さりゆく", "なりゆき", "りゆう", "もりやく", "こくはく"]);
+const MODERN_PATTERN_ALLOWLIST = new Set([
+  "おしゆ",
+  "じゆう",
+  "くわう",
+  "おりよき",
+  "さりゆく",
+  "なりゆき",
+  "りゆう",
+  "もりやく",
+  "こくはく",
+]);
 
 function modernize(reading) {
   return MODERN[reading] ?? reading;
@@ -394,7 +519,8 @@ function modernize(reading) {
 
 function assertModernKana(reading, label) {
   if (
-    (/[ゐゑを]/.test(reading) && !["きをおと", "ものをつくりしかみ"].includes(reading)) ||
+    (/[ゐゑを]/.test(reading) &&
+      !["きをおと", "ものをつくりしかみ"].includes(reading)) ||
     (/[ぢづ]/.test(reading) && !MODERN_DAKUTEN_ALLOWLIST.has(reading)) ||
     (/.[はひふへほ]/.test(reading) && !MODERN_H_ALLOWLIST.has(reading)) ||
     (!MODERN_PATTERN_ALLOWLIST.has(reading) &&
@@ -413,9 +539,11 @@ function glossId(surface, reading) {
 function pushText(tokens, text) {
   // Match whole names so short names cannot split a longer one.
   for (const [s] of text.matchAll(/[ァ-ヵー]+|[^ァ-ヵー]+/g)) {
-    tokens.push(/^[ァ-ヵー]/.test(s)
-      ? { t: "name", s, g: `name|${s}` }
-      : { t: "text", s });
+    tokens.push(
+      /^[ァ-ヵー]/.test(s)
+        ? { t: "name", s, g: `name|${s}` }
+        : { t: "text", s },
+    );
   }
 }
 
@@ -483,7 +611,8 @@ function parseMeiji(source, modernReadings) {
       expectedVerse = 1;
       continue;
     }
-    if (!sawHeading) throw new Error(`Meiji verse before a chapter heading: ${line}`);
+    if (!sawHeading)
+      throw new Error(`Meiji verse before a chapter heading: ${line}`);
     const verseMatch = line.match(/^(\d+)(?:-(\d+))?\s+([\s\S]+)$/);
     if (!verseMatch) throw new Error(`Bad Meiji line: ${line}`);
     const n = Number(verseMatch[1]);
@@ -569,7 +698,8 @@ function parseTaisho(source, plain) {
       );
     }
     const end = match[2] ? Number(match[2]) : undefined;
-    if (end !== undefined && end <= n) throw new Error(`Bad Taisho verse range ${n}-${end}`);
+    if (end !== undefined && end <= n)
+      throw new Error(`Bad Taisho verse range ${n}-${end}`);
     expectedVerse = (end ?? n) + 1;
     const key = end ? `${n}-${end}` : String(n);
     const marked = match[3];
@@ -583,7 +713,11 @@ function parseTaisho(source, plain) {
         `Taisho ${chapterNumber}:${n} does not match the source.\n marked: ${stripped}\n source: ${sourceVerses[key]}`,
       );
     }
-    verses.push({ n, end, tokens: parseMarked(marked, `Taisho ${chapterNumber}:${n}`) });
+    verses.push({
+      n,
+      end,
+      tokens: parseMarked(marked, `Taisho ${chapterNumber}:${n}`),
+    });
   }
   finishChapter();
   return chapters;
@@ -671,8 +805,13 @@ const usedEntries = new Map(
 const ntGlosses = {};
 
 function buildBook({
-  id, title, meijiTitle, supplement, sharedGlosses = glosses,
-  taisho = `taisho-${id}`, reference = `${taisho}-plain`,
+  id,
+  title,
+  meijiTitle,
+  supplement,
+  sharedGlosses = glosses,
+  taisho = `taisho-${id}`,
+  reference = `${taisho}-plain`,
 }) {
   const plain = JSON.parse(
     fs.readFileSync(path.join(root, `data/${reference}.json`), "utf8"),
@@ -701,7 +840,9 @@ function buildBook({
     );
   }
   if (chapterNumbers.some((n, index) => n !== index + 1)) {
-    throw new Error(`Taisho chapters are not numbered from 1: ${chapterNumbers.join(", ")}`);
+    throw new Error(
+      `Taisho chapters are not numbered from 1: ${chapterNumbers.join(", ")}`,
+    );
   }
 
   const used = new Set();
@@ -768,14 +909,20 @@ function buildBook({
     const alias = supplement?.aliases[key];
     const entry = supplement?.dictionary?.[key];
     if (alias) {
-      if (!sharedGlosses[alias]) throw new Error(`Unknown gloss alias: ${alias}`);
+      if (!sharedGlosses[alias])
+        throw new Error(`Unknown gloss alias: ${alias}`);
       bookGlosses[key] = sharedGlosses[alias];
       tracked.add(key);
     } else if (entry) {
       const [lemma, reading, sense] = entry;
       bookGlosses[key] = {
-        lemma, reading, pos: "Word", senses: [sense],
-        source: "jmdict", jisho: lemma, note: "",
+        lemma,
+        reading,
+        pos: "Word",
+        senses: [sense],
+        source: "jmdict",
+        jisho: lemma,
+        note: "",
       };
       tracked.add(key);
     } else {
@@ -787,8 +934,13 @@ function buildBook({
       if (!sense) throw new Error(`Missing ${id} gloss: ${key}`);
       tracked.add(noteKey);
       bookGlosses[key] = {
-        lemma, reading, pos: name ? "Katakana" : "In context",
-        senses: [sense], source: "note", jisho: lemma, note: "",
+        lemma,
+        reading,
+        pos: name ? "Katakana" : "In context",
+        senses: [sense],
+        source: "note",
+        jisho: lemma,
+        note: "",
       };
     }
   }
@@ -817,32 +969,49 @@ function buildBook({
 }
 
 buildBook({
-  id: "john", title: "ヨハネ傳福音書", meijiTitle: "約翰傳福音書",
-  taisho: "taisho-marked", reference: "taisho-plain",
+  id: "john",
+  title: "ヨハネ傳福音書",
+  meijiTitle: "約翰傳福音書",
+  taisho: "taisho-marked",
+  reference: "taisho-plain",
 });
 const markGlosses = buildBook({
-  id: "mark", title: "マルコ傳福音書", meijiTitle: "馬可傳福音書",
+  id: "mark",
+  title: "マルコ傳福音書",
+  meijiTitle: "馬可傳福音書",
   supplement: mark,
 });
 
 const sharedGlosses = { ...glosses, ...markGlosses };
 const matthewGlosses = buildBook({
-  id: "matthew", title: "マタイ傳福音書", meijiTitle: "馬太傳福音書",
-  supplement: additions, sharedGlosses,
+  id: "matthew",
+  title: "マタイ傳福音書",
+  meijiTitle: "馬太傳福音書",
+  supplement: additions,
+  sharedGlosses,
 });
 const lukeGlosses = buildBook({
-  id: "luke", title: "ルカ傳福音書", meijiTitle: "路加傳福音書",
-  supplement: additions, sharedGlosses,
+  id: "luke",
+  title: "ルカ傳福音書",
+  meijiTitle: "路加傳福音書",
+  supplement: additions,
+  sharedGlosses,
 });
 
 const gospelGlosses = { ...sharedGlosses, ...matthewGlosses, ...lukeGlosses };
 const actsGlosses = buildBook({
-  id: "acts", title: "使徒行傳", meijiTitle: "使徒行傳",
-  supplement: actsRomans, sharedGlosses: gospelGlosses,
+  id: "acts",
+  title: "使徒行傳",
+  meijiTitle: "使徒行傳",
+  supplement: actsRomans,
+  sharedGlosses: gospelGlosses,
 });
 const romansGlosses = buildBook({
-  id: "romans", title: "ロマ人への書", meijiTitle: "羅馬書",
-  supplement: actsRomans, sharedGlosses: gospelGlosses,
+  id: "romans",
+  title: "ロマ人への書",
+  meijiTitle: "羅馬書",
+  supplement: actsRomans,
+  sharedGlosses: gospelGlosses,
 });
 
 const earlierGlosses = { ...gospelGlosses, ...actsGlosses, ...romansGlosses };
@@ -869,7 +1038,13 @@ for (const [id, title, meijiTitle] of [
   ["jude", "ユダの書", "猶太書"],
   ["revelation", "ヨハネの默示録", "約翰默示録"],
 ]) {
-  buildBook({ id, title, meijiTitle, supplement: epistles, sharedGlosses: earlierGlosses });
+  buildBook({
+    id,
+    title,
+    meijiTitle,
+    supplement: epistles,
+    sharedGlosses: earlierGlosses,
+  });
 }
 
 for (const [supplement, used] of usedEntries) {
@@ -886,7 +1061,11 @@ const vocabulary = JSON.parse(
 );
 const otWords = new Map();
 function addWord(surface, gloss) {
-  if (!/^(?:[\p{Script=Han}々]+|[\p{Script=Katakana}ー]+)$/u.test(surface) || !gloss?.reading || !gloss.senses[0]) {
+  if (
+    !/^(?:[\p{Script=Han}々]+|[\p{Script=Katakana}ー]+)$/u.test(surface) ||
+    !gloss?.reading ||
+    !gloss.senses[0]
+  ) {
     throw new Error(`Invalid Old Testament gloss: ${surface}`);
   }
   if (otWords.has(surface)) throw new Error(`Duplicate word: ${surface}`);
@@ -900,17 +1079,27 @@ for (const key of vocabulary.shared) {
 }
 for (const [lemma, [reading, sense]] of Object.entries(vocabulary.notes)) {
   addWord(lemma, {
-    lemma, reading, senses: [sense], pos: "Word", source: "note", jisho: lemma, note: "",
+    lemma,
+    reading,
+    senses: [sense],
+    pos: "Word",
+    source: "note",
+    jisho: lemma,
+    note: "",
   });
 }
 
-const pattern = new RegExp([...otWords.keys()].sort((a, b) => b.length - a.length).join("|"), "gu");
+const pattern = new RegExp(
+  [...otWords.keys()].sort((a, b) => b.length - a.length).join("|"),
+  "gu",
+);
 
 function parseOldTestament(text, bookGlosses, label) {
   const tokens = [];
   let cursor = 0;
   function appendText(s) {
-    if (/[\p{Script=Han}々]/u.test(s)) throw new Error(`Missing gloss at ${label}: ${s}`);
+    if (/[\p{Script=Han}々]/u.test(s))
+      throw new Error(`Missing gloss at ${label}: ${s}`);
     if (s) tokens.push({ t: "text", s });
   }
   for (const match of text.matchAll(pattern)) {
@@ -942,12 +1131,19 @@ function buildOldTestamentBook(id, title, chapterCount) {
     const verses = texts.map((entry) => {
       // A single Meiji passage can span several numbered English verses.
       const range = typeof entry !== "string";
-      const { n, end, text } = range ? entry ?? {} : { n: nextVerse, text: entry };
+      const { n, end, text } = range
+        ? (entry ?? {})
+        : { n: nextVerse, text: entry };
       if (n !== nextVerse || (range && (!Number.isInteger(end) || end <= n))) {
         throw new Error(`Invalid verse range at ${id} ${number}:${nextVerse}`);
       }
       const label = `${id} ${number}:${n}`;
-      if (typeof text !== "string" || !text.trim() || text.includes("�") || /&#(?:x[0-9a-f]+|[0-9]+);/i.test(text)) {
+      if (
+        typeof text !== "string" ||
+        !text.trim() ||
+        text.includes("�") ||
+        /&#(?:x[0-9a-f]+|[0-9]+);/i.test(text)
+      ) {
         throw new Error(`Invalid text at ${label}`);
       }
       const tokens = parseOldTestament(text, bookGlosses, label);
@@ -959,10 +1155,15 @@ function buildOldTestamentBook(id, title, chapterCount) {
     }
     return {
       number,
-      editions: [{
-        id: "meiji", label: "明治元訳", year: "1887",
-        book: title, paragraphs: [verses],
-      }],
+      editions: [
+        {
+          id: "meiji",
+          label: "明治元訳",
+          year: "1887",
+          book: title,
+          paragraphs: [verses],
+        },
+      ],
       kjv,
     };
   });

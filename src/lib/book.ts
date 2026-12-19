@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   adjacentChapter,
-  bookSlug,
-  toCompactEdition,
   type Book,
   type BookName,
+  bookSlug,
   type ChapterPageData,
+  toCompactEdition,
 } from "@/lib/chapter";
 
 // Load verse counts once from the tiny 4 KB manifest instead of eagerly
@@ -58,7 +58,9 @@ export function getChapterPageData(
   const primaryEdition = chapter.editions[0];
   const hasStudyAids = primaryEdition.paragraphs.some((paragraph) =>
     paragraph.some((verse) =>
-      verse.tokens.some((token) => token.t !== "text" && Boolean(book.glosses[token.g])),
+      verse.tokens.some(
+        (token) => token.t !== "text" && Boolean(book.glosses[token.g]),
+      ),
     ),
   );
   const verseCounts = getVerseCounts();

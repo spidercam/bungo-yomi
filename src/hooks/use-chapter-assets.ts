@@ -6,18 +6,29 @@ import {
   loadChapterGlosses,
   loadMeijiEdition,
 } from "@/lib/assets";
-import type { BookName, CompactEdition, Gloss } from "@/lib/chapter";
+import {
+  type BookName,
+  type ChapterTarget,
+  type CompactEdition,
+  type Gloss,
+  testamentFor,
+  testaments,
+} from "@/lib/chapter";
 
 export function useChapterAssets({
   book,
   chapterNumber,
   hasEditions,
   hasStudyAids,
+  next,
+  prefetchMeiji,
 }: {
   book: BookName;
   chapterNumber: number;
   hasEditions: boolean;
   hasStudyAids: boolean;
+  next?: ChapterTarget;
+  prefetchMeiji?: boolean;
 }) {
   const chapterKey = `${book}:${chapterNumber}`;
   const currentKeyRef = useRef(chapterKey);
@@ -129,6 +140,29 @@ export function useChapterAssets({
       window.clearTimeout(timer);
     };
   }, [book, chapterKey, chapterNumber, hasStudyAids]);
+
+  // Warm the next NT chapter's Meiji edition on idle when Meiji or Compare is active
+  useEffect(() => {
+    if (!prefetchMeiji || !next) return;
+    if (testamentFor(next.book) !== testaments[1]) return;
+    let cancelled = false;
+    const warmNext = () => {
+      if (cancelled) return;
+      loadMeijiEdition(next.book, next.chapter).catch(() => {});
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warmNext, { timeout: 3000 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(id);
+      };
+    }
+    const timer = window.setTimeout(warmNext, 1500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [next, prefetchMeiji]);
 
   return {
     meijiEdition,

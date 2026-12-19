@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ArrowLeft, Coffee, Heart } from "lucide-react";
+import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buildMetadata } from "@/lib/seo";
 
@@ -15,7 +15,10 @@ export default function SupportPage() {
     <>
       <header className="border-b border-border/75">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2 font-en-serif hover:text-primary">
+          <Link
+            href="/"
+            className="flex items-center gap-2 font-en-serif hover:text-primary"
+          >
             <ArrowLeft aria-hidden className="size-4" />
             Seisho Study
           </Link>
@@ -48,7 +51,10 @@ export default function SupportPage() {
             rel="noreferrer"
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border bg-card px-6 font-semibold transition-colors hover:bg-accent"
           >
-            <Heart aria-hidden className="size-5 text-pink-600 dark:text-pink-400" />
+            <Heart
+              aria-hidden
+              className="size-5 text-pink-600 dark:text-pink-400"
+            />
             Sponsor on GitHub
           </a>
         </div>

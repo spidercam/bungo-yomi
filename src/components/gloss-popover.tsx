@@ -1,7 +1,8 @@
 "use client";
 
+import { Bookmark, ExternalLink, RotateCw } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { ExternalLink, RotateCw } from "lucide-react";
+import type { ScriptureFace } from "@/components/font-size";
 import {
   Popover,
   PopoverContent,
@@ -9,7 +10,6 @@ import {
   PopoverHeader,
   PopoverTitle,
 } from "@/components/ui/popover";
-import type { ScriptureFace } from "@/components/font-size";
 import type { Gloss } from "@/lib/chapter";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +23,7 @@ export type ActiveGloss = {
   anchor: HTMLElement;
   glossKey: string;
   ruby?: string;
+  verse?: number;
 };
 
 export function GlossPopover({
@@ -31,6 +32,8 @@ export function GlossPopover({
   loading,
   error,
   fontFace,
+  isSaved,
+  onToggleSave,
   onRetry,
   onClose,
 }: {
@@ -39,6 +42,8 @@ export function GlossPopover({
   loading: boolean;
   error: boolean;
   fontFace: ScriptureFace;
+  isSaved?: boolean;
+  onToggleSave?: () => void;
   onRetry: () => void;
   onClose: () => void;
 }) {
@@ -89,7 +94,13 @@ export function GlossPopover({
         sideOffset={8}
       >
         {gloss ? (
-          <GlossCard gloss={gloss} ruby={active?.ruby} fontFace={fontFace} />
+          <GlossCard
+            gloss={gloss}
+            ruby={active?.ruby}
+            fontFace={fontFace}
+            isSaved={isSaved}
+            onToggleSave={onToggleSave}
+          />
         ) : error ? (
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
@@ -116,10 +127,14 @@ function GlossCard({
   gloss,
   ruby,
   fontFace,
+  isSaved,
+  onToggleSave,
 }: {
   gloss: Gloss;
   ruby?: string;
   fontFace: ScriptureFace;
+  isSaved?: boolean;
+  onToggleSave?: () => void;
 }) {
   const japaneseFont = fontFace === "sans" ? "scripture-sans" : "font-serif";
   const query = encodeURIComponent(gloss.jisho);
@@ -128,21 +143,48 @@ function GlossCard({
   return (
     <>
       <PopoverHeader className="gap-1.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="rounded-md bg-muted px-1.5 py-0.5 text-[0.7rem] font-medium text-muted-foreground">
-            {gloss.pos}
-          </span>
-          <span
-            className={cn(
-              "rounded-md px-1.5 py-0.5 text-[0.7rem] font-medium",
-              isNote
-                ? "bg-note-surface text-note"
-                : "bg-secondary text-secondary-foreground",
-            )}
-          >
-            {sourceLabel[gloss.source]}
-            {isNote ? <span lang="ja"> · 文語の注</span> : null}
-          </span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded-md bg-muted px-1.5 py-0.5 text-[0.7rem] font-medium text-muted-foreground">
+              {gloss.pos}
+            </span>
+            <span
+              className={cn(
+                "rounded-md px-1.5 py-0.5 text-[0.7rem] font-medium",
+                isNote
+                  ? "bg-note-surface text-note"
+                  : "bg-secondary text-secondary-foreground",
+              )}
+            >
+              {sourceLabel[gloss.source]}
+              {isNote ? <span lang="ja"> · 文語の注</span> : null}
+            </span>
+          </div>
+          {onToggleSave && (
+            <button
+              type="button"
+              onClick={onToggleSave}
+              aria-pressed={Boolean(isSaved)}
+              aria-label={
+                isSaved
+                  ? `Remove ${gloss.lemma} from saved vocabulary`
+                  : `Save ${gloss.lemma} to vocabulary`
+              }
+              title={isSaved ? "Saved in vocabulary" : "Save to vocabulary"}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[0.7rem] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                isSaved
+                  ? "border-primary/40 bg-primary/10 text-primary"
+                  : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              <Bookmark
+                aria-hidden
+                className={cn("size-3", isSaved && "fill-current")}
+              />
+              {isSaved ? "Saved" : "Save"}
+            </button>
+          )}
         </div>
 
         <div className="flex items-baseline gap-2.5 pt-0.5">

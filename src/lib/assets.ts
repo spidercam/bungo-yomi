@@ -1,9 +1,9 @@
 import {
-  bookSlug,
-  expandGloss,
   type BookName,
+  bookSlug,
   type CompactEdition,
   type CompactGloss,
+  expandGloss,
   type Gloss,
   type SearchJaVerse,
 } from "@/lib/chapter";
@@ -55,7 +55,8 @@ export function loadMeijiEdition(
   if (!pending) {
     pending = fetch(assetUrl(`/data/m/${key}.json`))
       .then((res) => {
-        if (!res.ok) throw new Error(`Failed to load Meiji edition (${res.status})`);
+        if (!res.ok)
+          throw new Error(`Failed to load Meiji edition (${res.status})`);
         return res.json() as Promise<CompactEdition>;
       })
       .catch((error) => {
@@ -98,12 +99,21 @@ export type SearchChapterTuple = [
   jaVerses: SearchJaVerse[],
   kjvTexts: string[],
 ];
-export type SearchBookTuple = [bookIndex: number, chapters: SearchChapterTuple[]];
+export type SearchBookTuple = [
+  bookIndex: number,
+  chapters: SearchChapterTuple[],
+];
 export type SearchBsbBookTuple = [bookIndex: number, chapters: string[][]];
-export type SearchJaBookTuple = [bookIndex: number, chapters: SearchJaVerse[][]];
+export type SearchJaBookTuple = [
+  bookIndex: number,
+  chapters: SearchJaVerse[][],
+];
 export type SearchBucketKey = "nt" | "ot1" | "ot2" | "ot3" | "ot4";
 
-const searchBucketCache = new Map<SearchBucketKey, Promise<SearchBookTuple[]>>();
+const searchBucketCache = new Map<
+  SearchBucketKey,
+  Promise<SearchBookTuple[]>
+>();
 const bsbSearchBucketCache = new Map<
   SearchBucketKey,
   Promise<SearchBsbBookTuple[]>
@@ -118,7 +128,8 @@ export function loadSearchBucket(
   if (!pending) {
     pending = fetch(assetUrl(`/data/search/${bucket}.json`))
       .then((res) => {
-        if (!res.ok) throw new Error(`Failed to load search index (${res.status})`);
+        if (!res.ok)
+          throw new Error(`Failed to load search index (${res.status})`);
         return res.json() as Promise<SearchBookTuple[]>;
       })
       .catch((error) => {
@@ -156,7 +167,9 @@ export function loadMeijiNtSearch(): Promise<SearchJaBookTuple[]> {
     meijiNtSearchPromise = fetch(assetUrl("/data/search/nt-meiji.json"))
       .then((res) => {
         if (!res.ok) {
-          throw new Error(`Failed to load Meiji NT search index (${res.status})`);
+          throw new Error(
+            `Failed to load Meiji NT search index (${res.status})`,
+          );
         }
         return res.json() as Promise<SearchJaBookTuple[]>;
       })

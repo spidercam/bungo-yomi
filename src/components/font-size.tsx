@@ -1,7 +1,7 @@
 "use client";
 
-import { lazy, Suspense, useRef, useState } from "react";
 import { ALargeSmall } from "lucide-react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +34,8 @@ export function FontSettings(props: {
   onToggleFurigana: () => void;
   showGlossHints: boolean;
   onToggleGlossHints: () => void;
+  verticalMode: boolean;
+  onToggleVerticalMode: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);

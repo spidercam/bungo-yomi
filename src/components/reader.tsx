@@ -1,7 +1,17 @@
 "use client";
 
+import {
+  BookMarked,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Columns2,
+  RotateCw,
+  Search,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 import {
   lazy,
   Suspense,
@@ -12,19 +22,11 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Columns2,
-  RotateCw,
-  Search,
-} from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
 import { FontSettings } from "@/components/font-size";
 import type { ActiveGloss } from "@/components/gloss-popover";
 import { ReaderFooter } from "@/components/reader-footer";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { BookLabel, VerseNavigator } from "@/components/verse-navigator";
 import { VerseRow } from "@/components/verse-row";
 import {
@@ -35,18 +37,22 @@ import {
 import { useChapterAssets } from "@/hooks/use-chapter-assets";
 import { useReadingHistory } from "@/hooks/use-reading-history";
 import { useReadingPreferences } from "@/hooks/use-reading-preferences";
+import { useStudyLibrary } from "@/hooks/use-study-library";
 import {
-  bookTitle,
-  chapterHref,
-  getAlignedSecondaryVerses,
-  testamentFor,
-  translations,
   type AlignedSecondaryVerses,
+  bookTitle,
   type ChapterPageData,
   type ChapterTarget,
+  type CompactToken,
+  chapterHref,
   type Edition,
+  getAlignedSecondaryVerses,
   type Translation,
+  testamentFor,
+  translations,
+  verseHash,
 } from "@/lib/chapter";
+import { withBasePath } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const GlossPopover = lazy(() =>
@@ -66,6 +72,24 @@ const SearchDialog = lazy(() =>
     default: mod.SearchDialog,
   })),
 );
+
+const StudyLibraryDialog = lazy(() =>
+  import("@/components/study-library-dialog").then((mod) => ({
+    default: mod.StudyLibraryDialog,
+  })),
+);
+
+const ShortcutsDialog = lazy(() =>
+  import("@/components/shortcuts-dialog").then((mod) => ({
+    default: mod.ShortcutsDialog,
+  })),
+);
+
+function plainJapaneseText(tokens: readonly CompactToken[]): string {
+  return tokens
+    .map((token) => (typeof token === "string" ? token : token[0]))
+    .join("");
+}
 
 const editionMeta = {
   taisho: {
@@ -98,6 +122,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
     next,
   } = data;
   const router = useRouter();
+  const { resolvedTheme, setTheme } = useTheme();
 
   const [editionId, setEditionId] = useState<Edition["id"]>(data.edition.id);
   const [compareJapanese, setCompareJapanese] = useState(false);
@@ -108,6 +133,45 @@ export function Reader({ data }: { data: ChapterPageData }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchMounted, setSearchMounted] = useState(false);
   const searchTriggerRef = useRef<HTMLButtonElement>(null);
+
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [libraryMounted, setLibraryMounted] = useState(false);
+  const libraryTriggerRef = useRef<HTMLButtonElement>(null);
+
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [shortcutsMounted, setShortcutsMounted] = useState(false);
+
+  const [copyToast, setCopyToast] = useState<string | null>(null);
+  const navTriggerRef = useRef<HTMLButtonElement>(null);
+
+  const {
+    bookmarks,
+    savedWords,
+    toggleBookmark,
+    removeBookmark,
+    toggleSavedWord,
+    removeSavedWord,
+  } = useStudyLibrary();
+
+  const chapterBookmarkSet = useMemo(() => {
+    const set = new Set<number>();
+    for (const bm of bookmarks) {
+      if (bm.book === book && bm.chapter === chapterNumber) {
+        set.add(bm.verse);
+      }
+    }
+    return set;
+  }, [bookmarks, book, chapterNumber]);
+
+  const savedWordKeys = useMemo(
+    () => new Set(savedWords.map((word) => word.key)),
+    [savedWords],
+  );
+
+  // Only preserve ?ed=meiji in links when the user explicitly chose the
+  // secondary Meiji edition in a New Testament book.
+  const preferMeiji = hasEditions && editionId === "meiji";
+  const isCompareActive = hasEditions && compareJapanese;
 
   const {
     meijiEdition,
@@ -122,16 +186,18 @@ export function Reader({ data }: { data: ChapterPageData }) {
     glossLoading,
     glossError,
     ensureGlosses,
-  } = useChapterAssets({ book, chapterNumber, hasEditions, hasStudyAids });
+  } = useChapterAssets({
+    book,
+    chapterNumber,
+    hasEditions,
+    hasStudyAids,
+    next,
+    prefetchMeiji: preferMeiji || isCompareActive,
+  });
 
   const edition =
     editionId === "meiji" && meijiEdition ? meijiEdition : data.edition;
 
-  // Only preserve ?ed=meiji in links when the user explicitly chose the
-  // secondary Meiji edition in a New Testament book.
-  const preferMeiji = hasEditions && editionId === "meiji";
-
-  const isCompareActive = hasEditions && compareJapanese;
   const secondaryEdition = isCompareActive
     ? editionId === "taisho"
       ? meijiEdition
@@ -172,6 +238,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
     animationsReady,
     furiganaEnabled,
     showGlossHints,
+    verticalMode,
     changeFontStep,
     changeFontFace,
     toggleEnglish,
@@ -179,6 +246,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
     chooseTranslation,
     toggleFurigana,
     toggleGlossHints,
+    toggleVerticalMode,
   } = useReadingPreferences({
     onBeforeLayoutChange: snapshotVerse,
     onClearGloss: clearGloss,
@@ -224,8 +292,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
     return map;
   }, [edition.paragraphs, isCompareActive, secondaryEdition]);
 
-  const english =
-    translation === "BSB" && bsbChapter ? bsbChapter : data.kjv;
+  const english = translation === "BSB" && bsbChapter ? bsbChapter : data.kjv;
 
   // Reset compare mode if moving to an OT book (single Japanese edition)
   useEffect(() => {
@@ -312,6 +379,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
     showFurigana,
     showEnglish,
     isCompareActive,
+    verticalMode,
     pendingVerseRef,
   ]);
 
@@ -366,6 +434,9 @@ export function Reader({ data }: { data: ChapterPageData }) {
       if (!target) return;
       const glossKey = target.dataset.g;
       if (!glossKey) return;
+      const verseAttr = target.closest<HTMLElement>("[data-verse-anchor]")
+        ?.dataset.verseAnchor;
+      const verseNum = verseAttr ? Number(verseAttr) : activeVerseRef.current;
 
       setGlossPopoverMounted(true);
       if (!glosses && !glossLoading) ensureGlosses();
@@ -373,16 +444,106 @@ export function Reader({ data }: { data: ChapterPageData }) {
       setActiveGloss((prev) =>
         prev?.anchor === target
           ? null
-          : { anchor: target, glossKey, ruby: target.dataset.r || undefined },
+          : {
+              anchor: target,
+              glossKey,
+              ruby: target.dataset.r || undefined,
+              verse: Number.isInteger(verseNum) ? verseNum : undefined,
+            },
       );
     },
-    [ensureGlosses, glossLoading, glosses],
+    [activeVerseRef, ensureGlosses, glossLoading, glosses],
   );
+
+  const handleToggleBookmark = useCallback(
+    (verseNumber: number, snippet: string) => {
+      toggleBookmark({
+        book,
+        chapter: chapterNumber,
+        verse: verseNumber,
+        snippet,
+      });
+    },
+    [book, chapterNumber, toggleBookmark],
+  );
+
+  const copyActiveVerse = useCallback(() => {
+    const activeNum = activeVerseRef.current;
+    const allVerses = edition.paragraphs.flat();
+    const verse =
+      allVerses.find((v) => activeNum >= v.n && activeNum <= (v.end ?? v.n)) ??
+      allVerses[0];
+    if (!verse) return;
+
+    const verseEnd = verse.end ?? verse.n;
+    const verseLabel = verse.end ? `${verse.n}–${verse.end}` : String(verse.n);
+    const jaText = plainJapaneseText(verse.t);
+    const enText = Array.from(
+      { length: verseEnd - verse.n + 1 },
+      (_, idx) => english[verse.n + idx - 1] || "[Omitted in BSB]",
+    ).join(" ");
+    const secondaryAligned = secondaryAlignedMap?.get(verse.n);
+    const secondaryText =
+      isCompareActive && secondaryAligned?.verses.length
+        ? secondaryAligned.verses.map((v) => plainJapaneseText(v.t)).join(" ")
+        : "";
+    const url = `${window.location.origin}${withBasePath(chapterHref(book, chapterNumber, preferMeiji))}${verseHash(verse.n)}`;
+    const lines = [
+      `${book} ${chapterNumber}:${verseLabel}`,
+      jaText,
+      isCompareActive && secondaryText
+        ? `${secondaryMeta.shortTitle} (${secondaryMeta.year}): ${secondaryText}`
+        : showEnglish
+          ? `${enText} (${translation})`
+          : "",
+      url,
+    ].filter(Boolean);
+
+    navigator.clipboard
+      ?.writeText(lines.join("\n"))
+      .then(() => {
+        setCopyToast(`Copied ${book} ${chapterNumber}:${verseLabel}`);
+      })
+      .catch(() => {});
+  }, [
+    activeVerseRef,
+    book,
+    chapterNumber,
+    edition.paragraphs,
+    english,
+    isCompareActive,
+    preferMeiji,
+    secondaryAlignedMap,
+    secondaryMeta.shortTitle,
+    secondaryMeta.year,
+    showEnglish,
+    translation,
+  ]);
+
+  useEffect(() => {
+    if (!copyToast) return;
+    const timer = window.setTimeout(() => setCopyToast(null), 1800);
+    return () => window.clearTimeout(timer);
+  }, [copyToast]);
 
   // Keyboard shortcuts for verse-by-verse and chapter-by-chapter reading
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey) {
+      if (event.isComposing) return;
+
+      // Cmd/Ctrl+K opens full-text search from anywhere
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        !event.altKey &&
+        event.key.toLowerCase() === "k"
+      ) {
+        event.preventDefault();
+        setSearchMounted(true);
+        setSearchOpen(true);
+        return;
+      }
+
+      if (event.metaKey || event.ctrlKey || event.altKey) {
         return;
       }
       const target = event.target as HTMLElement | null;
@@ -392,8 +553,8 @@ export function Reader({ data }: { data: ChapterPageData }) {
           target.tagName === "TEXTAREA" ||
           target.tagName === "SELECT" ||
           target.isContentEditable ||
-          target.closest('[data-slot="popover-content"]') ||
-          target.closest('[role="dialog"]'))
+          target.closest('[data-slot="popover-content"][data-open]') ||
+          target.closest('[role="dialog"][data-open]'))
       ) {
         return;
       }
@@ -409,7 +570,10 @@ export function Reader({ data }: { data: ChapterPageData }) {
         const targetIndex =
           currentIndex === -1
             ? 0
-            : Math.max(0, Math.min(verseRanges.length - 1, currentIndex + delta));
+            : Math.max(
+                0,
+                Math.min(verseRanges.length - 1, currentIndex + delta),
+              );
         const targetRange = verseRanges[targetIndex];
         if (targetRange) jumpToVerse(targetRange.start);
       } else if (event.key === "[" && previous) {
@@ -422,6 +586,23 @@ export function Reader({ data }: { data: ChapterPageData }) {
         event.preventDefault();
         setSearchMounted(true);
         setSearchOpen(true);
+      } else if (event.key === "g") {
+        event.preventDefault();
+        navTriggerRef.current?.click();
+      } else if (event.key === "c") {
+        event.preventDefault();
+        copyActiveVerse();
+      } else if (event.key === "v") {
+        event.preventDefault();
+        setLibraryMounted(true);
+        setLibraryOpen(true);
+      } else if (event.key === "t") {
+        event.preventDefault();
+        setTheme(resolvedTheme === "dark" ? "light" : "dark");
+      } else if (event.key === "?") {
+        event.preventDefault();
+        setShortcutsMounted(true);
+        setShortcutsOpen(true);
       } else if (event.key === "p") {
         event.preventDefault();
         toggleEnglish();
@@ -439,6 +620,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
   }, [
     activeVerseRef,
     chooseEdition,
+    copyActiveVerse,
     editionId,
     hasEditions,
     hasFurigana,
@@ -446,7 +628,9 @@ export function Reader({ data }: { data: ChapterPageData }) {
     next,
     preferMeiji,
     previous,
+    resolvedTheme,
     router,
+    setTheme,
     toggleEnglish,
     toggleFurigana,
     verseRanges,
@@ -495,10 +679,11 @@ export function Reader({ data }: { data: ChapterPageData }) {
               activeVerseStore={activeVerseStore}
               preferMeiji={preferMeiji}
               onSelectVerse={handleSelectVerse}
+              buttonRef={navTriggerRef}
             />
           </div>
 
-          {/* Right: Search + Parallel view + typography + theme */}
+          {/* Right: Search + Library + Parallel view + typography + theme */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <Button
               ref={searchTriggerRef}
@@ -506,7 +691,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
               size="icon"
               className="size-8.5"
               aria-label="Search Japanese or English scripture"
-              title="Search scripture (/)"
+              title="Search scripture (/ or ⌘K)"
               onPointerEnter={() => setSearchMounted(true)}
               onClick={() => {
                 setSearchMounted(true);
@@ -514,6 +699,30 @@ export function Reader({ data }: { data: ChapterPageData }) {
               }}
             >
               <Search aria-hidden className="size-3.5" />
+            </Button>
+
+            <Button
+              ref={libraryTriggerRef}
+              variant="outline"
+              size="icon"
+              className="relative size-8.5"
+              aria-label="Study library — bookmarks, vocabulary, and offline books"
+              title="Study library (v)"
+              onPointerEnter={() => setLibraryMounted(true)}
+              onClick={() => {
+                setLibraryMounted(true);
+                setLibraryOpen(true);
+              }}
+            >
+              <BookMarked aria-hidden className="size-3.5" />
+              {bookmarks.length + savedWords.length > 0 && (
+                <span
+                  aria-hidden
+                  className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.6rem] font-semibold text-primary-foreground tabular-nums"
+                >
+                  {bookmarks.length + savedWords.length}
+                </span>
+              )}
             </Button>
 
             <Button
@@ -541,6 +750,8 @@ export function Reader({ data }: { data: ChapterPageData }) {
               onToggleFurigana={toggleFurigana}
               showGlossHints={showGlossHints}
               onToggleGlossHints={toggleGlossHints}
+              verticalMode={verticalMode}
+              onToggleVerticalMode={toggleVerticalMode}
             />
 
             <ThemeToggle />
@@ -582,7 +793,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
 
             <nav
               aria-label="Choose a chapter"
-              className="mt-6 flex items-center justify-center gap-2 sm:gap-3"
+              className="print-hidden mt-6 flex items-center justify-center gap-2 sm:gap-3"
             >
               <ChapterArrow
                 direction="previous"
@@ -602,7 +813,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
               />
             </nav>
             {hasStudyAids && (
-              <p className="mt-5 text-xs leading-relaxed text-balance text-muted-foreground">
+              <p className="print-hidden mt-5 text-xs leading-relaxed text-balance text-muted-foreground">
                 Tap a kanji for its English gloss
               </p>
             )}
@@ -624,7 +835,9 @@ export function Reader({ data }: { data: ChapterPageData }) {
                         className={optionClass}
                         aria-pressed={id === editionId}
                         aria-label={`${editionMeta[id].title} (${editionMeta[id].label}), ${editionMeta[id].year}`}
-                        onPointerEnter={id === "meiji" ? ensureMeiji : undefined}
+                        onPointerEnter={
+                          id === "meiji" ? ensureMeiji : undefined
+                        }
                         onClick={() => chooseEdition(id)}
                       >
                         {editionMeta[id].shortTitle}
@@ -724,7 +937,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
             {/* biome-ignore lint/a11y/useKeyWithClickEvents: delegates clicks from focusable child <button class="gloss-token"> elements */}
             <article
               className={cn(
-                "mt-2 sm:mt-3",
+                "scripture-article mt-2 sm:mt-3",
                 !hasFurigana && "edition-no-furigana",
               )}
               onPointerDown={() => {
@@ -753,6 +966,8 @@ export function Reader({ data }: { data: ChapterPageData }) {
                         compareJapanese={isCompareActive}
                         secondaryAligned={secondaryAlignedMap?.get(verse.n)}
                         secondaryLabel={`${secondaryMeta.shortTitle} (${secondaryMeta.year})`}
+                        bookmarked={chapterBookmarkSet.has(verse.n)}
+                        onToggleBookmark={handleToggleBookmark}
                         onJumpToVerse={jumpToVerse}
                       />
                     ))}
@@ -765,7 +980,7 @@ export function Reader({ data }: { data: ChapterPageData }) {
           {/* Bottom Chapter Navigation (spans across book boundaries) */}
           <nav
             aria-label="Chapter navigation"
-            className="mt-14 flex items-center justify-between gap-1 border-t border-border/80 pt-8"
+            className="print-hidden mt-14 flex items-center justify-between gap-1 border-t border-border/80 pt-8"
           >
             {previous ? (
               <Link
@@ -775,7 +990,10 @@ export function Reader({ data }: { data: ChapterPageData }) {
                   "h-11 gap-1 px-2 sm:gap-2 sm:px-4",
                 )}
               >
-                <ChevronLeft aria-hidden className="size-4 text-muted-foreground" />
+                <ChevronLeft
+                  aria-hidden
+                  className="size-4 text-muted-foreground"
+                />
                 <span className="flex items-baseline gap-1.5">
                   <span className="max-[420px]:sr-only text-[0.65rem] tracking-wider text-muted-foreground uppercase">
                     Previous
@@ -809,7 +1027,10 @@ export function Reader({ data }: { data: ChapterPageData }) {
                     <BookLabel book={next.book} /> {next.chapter}
                   </span>
                 </span>
-                <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
+                <ChevronRight
+                  aria-hidden
+                  className="size-4 text-muted-foreground"
+                />
               </Link>
             ) : (
               <div />
@@ -829,6 +1050,23 @@ export function Reader({ data }: { data: ChapterPageData }) {
                 loading={glossLoading || !glosses}
                 error={glossError}
                 fontFace={fontFace}
+                isSaved={
+                  activeGloss ? savedWordKeys.has(activeGloss.glossKey) : false
+                }
+                onToggleSave={
+                  activeGloss && glosses?.[activeGloss.glossKey]
+                    ? () =>
+                        toggleSavedWord(
+                          activeGloss.glossKey,
+                          glosses[activeGloss.glossKey],
+                          {
+                            book,
+                            chapter: chapterNumber,
+                            verse: activeGloss.verse ?? activeVerseRef.current,
+                          },
+                        )
+                    : undefined
+                }
                 onRetry={ensureGlosses}
                 onClose={() => setActiveGloss(null)}
               />
@@ -849,6 +1087,47 @@ export function Reader({ data }: { data: ChapterPageData }) {
                 onSelectVerse={handleSelectVerse}
               />
             </Suspense>
+          )}
+
+          {/* Lazy-Loaded Study Library (Bookmarks, Vocabulary & Offline) */}
+          {libraryMounted && (
+            <Suspense fallback={null}>
+              <StudyLibraryDialog
+                open={libraryOpen}
+                onClose={() => setLibraryOpen(false)}
+                triggerRef={libraryTriggerRef}
+                currentBook={book}
+                currentChapter={chapterNumber}
+                preferMeiji={preferMeiji}
+                bookmarks={bookmarks}
+                savedWords={savedWords}
+                onRemoveBookmark={removeBookmark}
+                onRemoveWord={removeSavedWord}
+                onSelectVerse={handleSelectVerse}
+              />
+            </Suspense>
+          )}
+
+          {/* Lazy-Loaded Keyboard Shortcuts Reference */}
+          {shortcutsMounted && (
+            <Suspense fallback={null}>
+              <ShortcutsDialog
+                open={shortcutsOpen}
+                onClose={() => setShortcutsOpen(false)}
+                hasFurigana={hasFurigana}
+                hasEditions={hasEditions}
+              />
+            </Suspense>
+          )}
+
+          {copyToast && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="print-hidden fixed bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-full border border-border bg-popover px-3.5 py-1.5 text-xs font-medium text-popover-foreground shadow-lg"
+            >
+              {copyToast}
+            </div>
           )}
 
           <ReaderFooter hasEditions={hasEditions} translation={translation} />

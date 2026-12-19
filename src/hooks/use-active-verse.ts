@@ -1,8 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
 import type { ActiveVerseStore } from "@/components/verse-navigator";
-import { verseHash, type BookName, type Edition } from "@/lib/chapter";
+import { type BookName, type Edition, verseHash } from "@/lib/chapter";
 
 export function nearestVerse(): number | undefined {
   if (window.scrollY <= 100) return undefined;
@@ -37,7 +43,10 @@ export function findVerseAnchor(verse: number): HTMLElement | null {
 
 export function restoreVerseInstant(verse: number | undefined) {
   if (!verse) return;
-  findVerseAnchor(verse)?.scrollIntoView({ block: "start", behavior: "instant" });
+  findVerseAnchor(verse)?.scrollIntoView({
+    block: "start",
+    behavior: "instant",
+  });
 }
 
 export function useActiveVerse({

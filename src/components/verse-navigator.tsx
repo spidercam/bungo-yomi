@@ -1,10 +1,11 @@
 "use client";
 
-import { lazy, Suspense, useRef, useState, useSyncExternalStore } from "react";
 import { BookOpen, ChevronDown } from "lucide-react";
+import type * as React from "react";
+import { lazy, Suspense, useRef, useState, useSyncExternalStore } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { loadVerseCounts } from "@/lib/assets";
-import { chapterHref, verseHash, type BookName } from "@/lib/chapter";
+import { type BookName, chapterHref, verseHash } from "@/lib/chapter";
 import { cn } from "@/lib/utils";
 
 export { chapterHref, verseHash };
@@ -68,12 +69,14 @@ export function VerseNavigator({
   activeVerseStore,
   preferMeiji,
   onSelectVerse,
+  buttonRef,
 }: {
   book: BookName;
   chapterNumber: number;
   activeVerseStore: ActiveVerseStore;
   preferMeiji: boolean;
   onSelectVerse: (verse: number) => void;
+  buttonRef?: React.RefObject<HTMLButtonElement | null>;
 }) {
   const activeVerse = useSyncExternalStore(
     activeVerseStore.subscribe,
@@ -82,7 +85,8 @@ export function VerseNavigator({
   );
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const internalRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = buttonRef ?? internalRef;
 
   const warm = () => {
     setMounted(true);
@@ -109,7 +113,10 @@ export function VerseNavigator({
           setOpen((prev) => !prev);
         }}
       >
-        <BookOpen aria-hidden className="hidden size-3.5 text-primary min-[420px]:block" />
+        <BookOpen
+          aria-hidden
+          className="hidden size-3.5 text-primary min-[420px]:block"
+        />
         <span className="font-serif text-sm max-[360px]:text-xs font-medium">
           <BookLabel book={book} /> {chapterNumber}
           <span className="text-muted-foreground">:</span>

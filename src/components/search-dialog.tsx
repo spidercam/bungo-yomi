@@ -1,29 +1,44 @@
 "use client";
 
-import type * as React from "react";
+import { Dialog } from "@base-ui/react/dialog";
+import { ArrowRight, RotateCw, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Dialog } from "@base-ui/react/dialog";
-import { RotateCw, Search, X } from "lucide-react";
+import type * as React from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import japaneseNames from "@/data/japanese-book-names.json";
 import {
   loadBsbSearchBucket,
   loadMeijiNtSearch,
   loadNtReadingsSearch,
   loadSearchBucket,
+  loadVerseCounts,
   type SearchBookTuple,
   type SearchBsbBookTuple,
   type SearchBucketKey,
   type SearchJaBookTuple,
 } from "@/lib/assets";
 import {
+  type BookName,
   bookNames,
   chapterHref,
   findMatchingJaVerse,
+  normalizeForHighlight,
   normalizeJapaneseSearch,
-  verseHash,
-  type BookName,
+  type ParsedReference,
+  parseVerseReference,
+  splitSearchTerms,
   type Translation,
+  testamentFor,
+  testaments,
+  verseHash,
 } from "@/lib/chapter";
 import { cn } from "@/lib/utils";
 
@@ -45,7 +60,7 @@ type SearchHit = {
 const ALL_BUCKETS: SearchBucketKey[] = ["nt", "ot1", "ot2", "ot3", "ot4"];
 const NT_BUCKETS: SearchBucketKey[] = ["nt"];
 const OT_BUCKETS: SearchBucketKey[] = ["ot1", "ot2", "ot3", "ot4"];
-const MAX_RESULTS = 60;
+const RESULTS_PAGE_SIZE = 60;
 
 function hasJapanese(text: string): boolean {
   return /[\u3040-\u30ff\u3400-\u9fff\uF900-\uFAFF]/.test(text);
@@ -99,6 +114,11 @@ export function SearchDialog({
   const [loadError, setLoadError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [resultLimit, setResultLimit] = useState(RESULTS_PAGE_SIZE);
+  const [verseCounts, setVerseCounts] = useState<Record<
+    BookName,
+    number[]
+  > | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -112,20 +132,29 @@ export function SearchDialog({
     if (open) {
       setSearchTranslation(activeTranslation);
       setSearchJaEdition(preferMeiji ? "meiji" : "taisho");
+      loadVerseCounts()
+        .then(setVerseCounts)
+        .catch(() => {});
     }
   }, [open, activeTranslation, preferMeiji]);
 
   const requiredBuckets =
     scope === "nt" ? NT_BUCKETS : scope === "ot" ? OT_BUCKETS : ALL_BUCKETS;
   const trimmedQuery = query.trim();
-  const isJaQuery = hasJapanese(trimmedQuery);
+  const deferredQuery = useDeferredValue(trimmedQuery);
+  const isJaQuery = hasJapanese(deferredQuery);
   const needsMeijiNt = searchJaEdition === "meiji" && scope !== "ot";
   const needsBsb = searchTranslation === "BSB";
   const needsReadings =
     isJaQuery &&
-    hasKana(trimmedQuery) &&
+    hasKana(deferredQuery) &&
     searchJaEdition === "taisho" &&
     scope !== "ot";
+
+  const referenceJump = useMemo<ParsedReference | null>(() => {
+    if (!trimmedQuery || !verseCounts) return null;
+    return parseVerseReference(trimmedQuery, verseCounts, japaneseNames);
+  }, [trimmedQuery, verseCounts]);
 
   // Load core search buckets progressively without cancelling in-flight requests
   useEffect(() => {
@@ -248,16 +277,28 @@ export function SearchDialog({
     return map;
   }, [bsbBuckets, requiredBuckets]);
 
+  const searchTerms = useMemo(
+    () => splitSearchTerms(deferredQuery),
+    [deferredQuery],
+  );
+
   const { hits, truncated } = useMemo(() => {
-    if (!trimmedQuery) return { hits: [] as SearchHit[], truncated: false };
-    if (!isJaQuery && trimmedQuery.length < 2) {
+    if (!deferredQuery || searchTerms.length === 0) {
+      return { hits: [] as SearchHit[], truncated: false };
+    }
+    if (!isJaQuery && deferredQuery.length < 2) {
       return { hits: [] as SearchHit[], truncated: false };
     }
 
-    const needle = isJaQuery ? trimmedQuery : trimmedQuery.toLowerCase();
-    const kanaNeedle = needsReadings
-      ? normalizeJapaneseSearch(trimmedQuery)
-      : "";
+    const enNeedles = isJaQuery
+      ? []
+      : searchTerms.map((term) => term.toLowerCase());
+    const jaNeedles = isJaQuery
+      ? searchTerms.map((term) => normalizeForHighlight(term))
+      : [];
+    const kanaNeedles = needsReadings
+      ? searchTerms.map((term) => normalizeJapaneseSearch(term))
+      : [];
     const results: SearchHit[] = [];
     let more = false;
 
@@ -268,7 +309,9 @@ export function SearchDialog({
         const book = bookNames[bookIndex];
         const isNt = key === "nt";
         const meijiChapters =
-          isNt && searchJaEdition === "meiji" ? meijiByBook?.get(bookIndex) : undefined;
+          isNt && searchJaEdition === "meiji"
+            ? meijiByBook?.get(bookIndex)
+            : undefined;
         const readingChapters =
           isNt && needsReadings ? readingsByBook?.get(bookIndex) : undefined;
         const bsbBookChapters = needsBsb ? bsbByBook.get(bookIndex) : undefined;
@@ -282,16 +325,25 @@ export function SearchDialog({
           if (isJaQuery) {
             for (let vPos = 0; vPos < jaVerses.length; vPos++) {
               const [verseNum, jaText, endVerse] = jaVerses[vPos];
-              const surfaceHit = jaText.includes(needle);
+              const normalizedSurface = normalizeForHighlight(jaText);
+              const surfaceHit = jaNeedles.every((needle) =>
+                normalizedSurface.includes(needle),
+              );
               let readingTextMatch: string | undefined;
 
-              if (!surfaceHit && kanaNeedle && readingVerses) {
+              if (!surfaceHit && kanaNeedles.length > 0 && readingVerses) {
                 const readingEntry = readingVerses[vPos];
-                if (
-                  readingEntry &&
-                  normalizeJapaneseSearch(readingEntry[1]).includes(kanaNeedle)
-                ) {
-                  readingTextMatch = readingEntry[1];
+                if (readingEntry) {
+                  const normalizedReading = normalizeJapaneseSearch(
+                    readingEntry[1],
+                  );
+                  if (
+                    kanaNeedles.every((needle) =>
+                      normalizedReading.includes(needle),
+                    )
+                  ) {
+                    readingTextMatch = readingEntry[1];
+                  }
                 }
               }
 
@@ -307,7 +359,7 @@ export function SearchDialog({
                   matchedIn: surfaceHit ? "ja" : "reading",
                   openInMeiji: isNt && searchJaEdition === "meiji",
                 });
-                if (results.length >= MAX_RESULTS) {
+                if (results.length >= resultLimit) {
                   more = true;
                   break outer;
                 }
@@ -316,7 +368,9 @@ export function SearchDialog({
           } else {
             for (let vIdx = 0; vIdx < enTexts.length; vIdx++) {
               const enText = enTexts[vIdx];
-              if (enText?.toLowerCase().includes(needle)) {
+              if (!enText) continue;
+              const lower = enText.toLowerCase();
+              if (enNeedles.every((needle) => lower.includes(needle))) {
                 const verseNum = vIdx + 1;
                 const jaEntry = findMatchingJaVerse(jaVerses, verseNum);
                 results.push({
@@ -328,7 +382,7 @@ export function SearchDialog({
                   matchedIn: "en",
                   openInMeiji: isNt && searchJaEdition === "meiji",
                 });
-                if (results.length >= MAX_RESULTS) {
+                if (results.length >= resultLimit) {
                   more = true;
                   break outer;
                 }
@@ -343,19 +397,52 @@ export function SearchDialog({
   }, [
     bsbByBook,
     buckets,
+    deferredQuery,
     isJaQuery,
     meijiByBook,
     needsBsb,
     needsReadings,
     readingsByBook,
     requiredBuckets,
+    resultLimit,
     searchJaEdition,
-    trimmedQuery,
+    searchTerms,
   ]);
 
   useEffect(() => {
     setActiveIndex(0);
+    setResultLimit(RESULTS_PAGE_SIZE);
   }, [query, scope, searchTranslation, searchJaEdition]);
+
+  const navigateToReference = useCallback(
+    (ref: ParsedReference) => {
+      onClose();
+      const targetVerse = ref.verse ?? 1;
+      const openInMeiji =
+        searchJaEdition === "meiji" && testamentFor(ref.book) === testaments[1];
+      if (
+        ref.book === currentBook &&
+        ref.chapter === currentChapter &&
+        openInMeiji === preferMeiji
+      ) {
+        onSelectVerse(targetVerse);
+        return;
+      }
+      router.push(
+        chapterHref(ref.book, ref.chapter, openInMeiji) +
+          verseHash(targetVerse),
+      );
+    },
+    [
+      currentBook,
+      currentChapter,
+      onClose,
+      onSelectVerse,
+      preferMeiji,
+      router,
+      searchJaEdition,
+    ],
+  );
 
   const navigateToHit = useCallback(
     (hit: SearchHit) => {
@@ -376,21 +463,28 @@ export function SearchDialog({
     [currentBook, currentChapter, onClose, onSelectVerse, preferMeiji, router],
   );
 
+  const totalNavigable = hits.length + (referenceJump ? 1 : 0);
+
   const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing || hits.length === 0) return;
+    if (event.nativeEvent.isComposing || totalNavigable === 0) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      const next = (activeIndex + 1) % hits.length;
+      const next = (activeIndex + 1) % totalNavigable;
       setActiveIndex(next);
       listRef.current?.children[next]?.scrollIntoView({ block: "nearest" });
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      const next = (activeIndex - 1 + hits.length) % hits.length;
+      const next = (activeIndex - 1 + totalNavigable) % totalNavigable;
       setActiveIndex(next);
       listRef.current?.children[next]?.scrollIntoView({ block: "nearest" });
     } else if (event.key === "Enter") {
       event.preventDefault();
-      const selected = hits[activeIndex];
+      if (referenceJump && activeIndex === 0) {
+        navigateToReference(referenceJump);
+        return;
+      }
+      const hitIdx = referenceJump ? activeIndex - 1 : activeIndex;
+      const selected = hits[hitIdx];
       if (selected) navigateToHit(selected);
     }
   };
@@ -423,7 +517,7 @@ export function SearchDialog({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={handleInputKeyDown}
-              placeholder={`Search Japanese (e.g. 太初, はじめ) or English (${searchTranslation})…`}
+              placeholder={`Jump to verse (John 3:16, 創世記 1:1) or search Japanese / ${searchTranslation}…`}
               aria-label="Search Japanese or English scripture"
               aria-controls="search-results-list"
               className="h-9 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm"
@@ -552,11 +646,19 @@ export function SearchDialog({
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 sm:p-3">
             {!trimmedQuery ? (
               <p className="px-2 py-8 text-center text-sm text-muted-foreground">
-                Search kanji, NT furigana readings (e.g.{" "}
+                Jump directly to a passage (e.g.{" "}
+                <span className="font-medium text-foreground/85">
+                  John 3:16
+                </span>
+                ,{" "}
+                <span lang="ja" className="font-serif text-foreground/85">
+                  創世記 1:1
+                </span>
+                ) or search kanji, kana readings (
                 <span lang="ja" className="font-serif text-foreground/85">
                   はじめ
                 </span>
-                ), or {searchTranslation} English across the Bible. Use{" "}
+                ), or {searchTranslation} English (multi-word supported). Use{" "}
                 <kbd className="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.7rem]">
                   ↑
                 </kbd>{" "}
@@ -570,102 +672,183 @@ export function SearchDialog({
                 </kbd>{" "}
                 to jump.
               </p>
-            ) : !isJaQuery && trimmedQuery.length < 2 ? (
+            ) : !referenceJump && !isJaQuery && trimmedQuery.length < 2 ? (
               <p className="px-2 py-8 text-center text-sm text-muted-foreground">
                 Type at least 2 characters for English search.
               </p>
-            ) : hits.length === 0 ? (
+            ) : !referenceJump && hits.length === 0 ? (
               <p className="px-2 py-8 text-center text-sm text-muted-foreground">
                 {loading ? "Searching…" : "No matching verses found."}
               </p>
             ) : (
-              <ul
-                id="search-results-list"
-                ref={listRef}
-                aria-label="Search results"
-                className="space-y-1"
-              >
-                {hits.map((hit, idx) => {
-                  const isSameChapter =
-                    hit.book === currentBook &&
-                    hit.chapter === currentChapter &&
-                    hit.openInMeiji === preferMeiji;
-                  const verseLabel = hit.endVerse
-                    ? `${hit.verse}–${hit.endVerse}`
-                    : String(hit.verse);
-                  const selected = idx === activeIndex;
-
-                  return (
-                    <li
-                      key={`${hit.book}-${hit.chapter}-${hit.verse}`}
-                      id={`search-hit-${idx}`}
-                    >
+              <>
+                <ul
+                  id="search-results-list"
+                  ref={listRef}
+                  aria-label="Search results"
+                  className="space-y-1"
+                >
+                  {referenceJump && (
+                    <li id="search-hit-ref">
                       <Link
                         href={
-                          chapterHref(hit.book, hit.chapter, hit.openInMeiji) +
-                          verseHash(hit.verse)
+                          chapterHref(
+                            referenceJump.book,
+                            referenceJump.chapter,
+                            searchJaEdition === "meiji" &&
+                              testamentFor(referenceJump.book) ===
+                                testaments[1],
+                          ) + verseHash(referenceJump.verse ?? 1)
                         }
                         prefetch={false}
-                        aria-current={selected ? "true" : undefined}
-                        onMouseEnter={() => setActiveIndex(idx)}
+                        aria-current={activeIndex === 0 ? "true" : undefined}
+                        onMouseEnter={() => setActiveIndex(0)}
                         onNavigate={(event) => {
                           onClose();
-                          if (isSameChapter) {
+                          const openInMeiji =
+                            searchJaEdition === "meiji" &&
+                            testamentFor(referenceJump.book) === testaments[1];
+                          if (
+                            referenceJump.book === currentBook &&
+                            referenceJump.chapter === currentChapter &&
+                            openInMeiji === preferMeiji
+                          ) {
                             event.preventDefault();
-                            onSelectVerse(hit.verse);
+                            onSelectVerse(referenceJump.verse ?? 1);
                           }
                         }}
                         className={cn(
-                          "block rounded-xl px-3 py-2.5 transition-colors focus-visible:outline-none",
-                          selected
-                            ? "bg-muted/90 ring-1 ring-primary/30"
-                            : "hover:bg-muted/75 focus-visible:bg-muted/80",
+                          "flex items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2.5 transition-colors focus-visible:outline-none",
+                          activeIndex === 0
+                            ? "bg-primary/10 ring-1 ring-primary/40"
+                            : "hover:bg-primary/10",
                         )}
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-primary">
-                            {hit.book} {hit.chapter}:{verseLabel}
+                        <div className="min-w-0">
+                          <span className="text-[0.65rem] font-semibold tracking-wider text-primary uppercase">
+                            Jump to passage
                           </span>
-                          {hit.matchedIn === "reading" && (
-                            <span className="rounded bg-secondary px-1.5 py-0.5 text-[0.65rem] font-medium text-secondary-foreground">
-                              Reading match
+                          <p className="mt-0.5 text-sm font-semibold text-foreground">
+                            {referenceJump.book} {referenceJump.chapter}
+                            {referenceJump.verse !== undefined
+                              ? `:${referenceJump.verse}`
+                              : ""}
+                            <span
+                              lang="ja"
+                              className="ml-2 font-serif text-xs font-normal text-muted-foreground"
+                            >
+                              {japaneseNames[referenceJump.book]}
                             </span>
-                          )}
-                        </div>
-                        <p
-                          lang="ja"
-                          className="mt-1 line-clamp-2 font-serif text-sm leading-relaxed text-foreground"
-                        >
-                          <HighlightedText
-                            text={hit.ja}
-                            query={hit.matchedIn === "ja" ? trimmedQuery : ""}
-                          />
-                        </p>
-                        {hit.readingMatch && (
-                          <p
-                            lang="ja"
-                            className="mt-0.5 line-clamp-1 font-serif text-xs text-muted-foreground"
-                          >
-                            <HighlightedText
-                              text={hit.readingMatch}
-                              query={trimmedQuery}
-                            />
                           </p>
-                        )}
-                        <p
-                          lang="en"
-                          className="mt-0.5 line-clamp-2 font-en-serif text-xs leading-relaxed text-muted-foreground"
-                        >
-                          <HighlightedText
-                            text={hit.en}
-                            query={hit.matchedIn === "en" ? trimmedQuery : ""}
-                          />
-                        </p>
+                        </div>
+                        <ArrowRight
+                          aria-hidden
+                          className="size-4 shrink-0 text-primary"
+                        />
                       </Link>
                     </li>
-                  );
-                })}
-              </ul>
+                  )}
+
+                  {hits.map((hit, idx) => {
+                    const navIdx = referenceJump ? idx + 1 : idx;
+                    const isSameChapter =
+                      hit.book === currentBook &&
+                      hit.chapter === currentChapter &&
+                      hit.openInMeiji === preferMeiji;
+                    const verseLabel = hit.endVerse
+                      ? `${hit.verse}–${hit.endVerse}`
+                      : String(hit.verse);
+                    const selected = navIdx === activeIndex;
+
+                    return (
+                      <li
+                        key={`${hit.book}-${hit.chapter}-${hit.verse}`}
+                        id={`search-hit-${idx}`}
+                      >
+                        <Link
+                          href={
+                            chapterHref(
+                              hit.book,
+                              hit.chapter,
+                              hit.openInMeiji,
+                            ) + verseHash(hit.verse)
+                          }
+                          prefetch={false}
+                          aria-current={selected ? "true" : undefined}
+                          onMouseEnter={() => setActiveIndex(navIdx)}
+                          onNavigate={(event) => {
+                            onClose();
+                            if (isSameChapter) {
+                              event.preventDefault();
+                              onSelectVerse(hit.verse);
+                            }
+                          }}
+                          className={cn(
+                            "block rounded-xl px-3 py-2.5 transition-colors focus-visible:outline-none",
+                            selected
+                              ? "bg-muted/90 ring-1 ring-primary/30"
+                              : "hover:bg-muted/75 focus-visible:bg-muted/80",
+                          )}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-primary">
+                              {hit.book} {hit.chapter}:{verseLabel}
+                            </span>
+                            {hit.matchedIn === "reading" && (
+                              <span className="rounded bg-secondary px-1.5 py-0.5 text-[0.65rem] font-medium text-secondary-foreground">
+                                Reading match
+                              </span>
+                            )}
+                          </div>
+                          <p
+                            lang="ja"
+                            className="mt-1 line-clamp-2 font-serif text-sm leading-relaxed text-foreground"
+                          >
+                            <HighlightedText
+                              text={hit.ja}
+                              terms={hit.matchedIn === "ja" ? searchTerms : []}
+                            />
+                          </p>
+                          {hit.readingMatch && (
+                            <p
+                              lang="ja"
+                              className="mt-0.5 line-clamp-1 font-serif text-xs text-muted-foreground"
+                            >
+                              <HighlightedText
+                                text={hit.readingMatch}
+                                terms={searchTerms}
+                              />
+                            </p>
+                          )}
+                          <p
+                            lang="en"
+                            className="mt-0.5 line-clamp-2 font-en-serif text-xs leading-relaxed text-muted-foreground"
+                          >
+                            <HighlightedText
+                              text={hit.en}
+                              terms={hit.matchedIn === "en" ? searchTerms : []}
+                            />
+                          </p>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {truncated && (
+                  <div className="mt-2 flex justify-center pb-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setResultLimit((prev) => prev + RESULTS_PAGE_SIZE)
+                      }
+                      className="rounded-lg border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-muted"
+                    >
+                      Show more matches
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </Dialog.Popup>
@@ -674,44 +857,70 @@ export function SearchDialog({
   );
 }
 
-function HighlightedText({ text, query }: { text: string; query: string }) {
-  if (!query) return text;
-  const lower = text.toLowerCase();
-  const needle = query.toLowerCase();
-  const firstIdx = lower.indexOf(needle);
-  if (firstIdx === -1) return text;
+function HighlightedText({ text, terms }: { text: string; terms: string[] }) {
+  if (terms.length === 0) return text;
+  const normalized = normalizeForHighlight(text);
+  const needles = terms
+    .map((term) => normalizeForHighlight(term))
+    .filter(Boolean);
+  if (needles.length === 0) return text;
+
+  const findNext = (
+    haystack: string,
+    from: number,
+  ): { idx: number; len: number } | null => {
+    let bestIdx = -1;
+    let bestLen = 0;
+    for (const needle of needles) {
+      const idx = haystack.indexOf(needle, from);
+      if (
+        idx !== -1 &&
+        (bestIdx === -1 ||
+          idx < bestIdx ||
+          (idx === bestIdx && needle.length > bestLen))
+      ) {
+        bestIdx = idx;
+        bestLen = needle.length;
+      }
+    }
+    return bestIdx === -1 ? null : { idx: bestIdx, len: bestLen };
+  };
+
+  const firstMatch = findNext(normalized, 0);
+  if (!firstMatch) return text;
 
   // If the first match is deep into a long verse, excerpt around it so
   // line-clamp-2 never clips the matched phrase out of view.
   const WINDOW_BEFORE = 36;
   let displayText = text;
+  let displayNorm = normalized;
   let prefix = "";
-  if (firstIdx > 72) {
-    const start = Math.max(0, firstIdx - WINDOW_BEFORE);
+  if (firstMatch.idx > 72) {
+    const start = Math.max(0, firstMatch.idx - WINDOW_BEFORE);
     displayText = text.slice(start);
+    displayNorm = normalized.slice(start);
     prefix = "…";
   }
 
-  const displayLower = displayText.toLowerCase();
   const parts: React.ReactNode[] = [];
   let cursor = 0;
-  let matchIdx = displayLower.indexOf(needle, cursor);
+  let match = findNext(displayNorm, cursor);
   let key = 0;
 
-  while (matchIdx !== -1) {
-    if (matchIdx > cursor) {
-      parts.push(displayText.slice(cursor, matchIdx));
+  while (match) {
+    if (match.idx > cursor) {
+      parts.push(displayText.slice(cursor, match.idx));
     }
     parts.push(
       <mark
         key={key++}
         className="rounded-xs bg-secondary px-0.5 text-secondary-foreground"
       >
-        {displayText.slice(matchIdx, matchIdx + query.length)}
+        {displayText.slice(match.idx, match.idx + match.len)}
       </mark>,
     );
-    cursor = matchIdx + query.length;
-    matchIdx = displayLower.indexOf(needle, cursor);
+    cursor = match.idx + match.len;
+    match = findNext(displayNorm, cursor);
   }
   if (cursor < displayText.length) {
     parts.push(displayText.slice(cursor));
